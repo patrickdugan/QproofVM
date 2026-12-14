@@ -81,7 +81,7 @@ async function main(){
       ok(r.allowed===expected,"mempool "+label+": "+JSON.stringify(r));
       return tx;
     }
-    let selected,alternative;
+    let selected,alternative,bridgeResult=null;const selectedFraud=[];
     for(const c of cases){
       const expected=["hash_gate","add_fraud","xor_fraud"].includes(c.name);
       ok(k.checkP2WSH(k.bytes(c.spk),c.fullWitness).ok===expected,"reference "+c.name);
@@ -92,19 +92,35 @@ async function main(){
         selected=left;alternative=right;
         accept("hash_gate_bad_preimage",spend(c,payoutA,[k.bytes("22".repeat(32)),c.script]),false);
       }
-      if(c.name==="add_fraud")accept("add_bad_opening",spend(c,payoutA,[k.num(250),k.num(3),c.script]),false);
-      if(c.name==="xor_fraud")accept("xor_bad_opening",spend(c,payoutA,[k.num(164),k.num(152),c.script]),false);
+      if(c.name==="add_fraud"){accept("add_bad_opening",spend(c,payoutA,[k.num(250),k.num(3),c.script]),false);selectedFraud.push({c,selected:right,alternative:left});}
+      if(c.name==="xor_fraud"){accept("xor_bad_opening",spend(c,payoutA,[k.num(164),k.num(152),c.script]),false);selectedFraud.push({c,selected:right,alternative:left});}
     }
-    ok(rpc("sendrawtransaction",selected.hex)===selected.txid,"broadcast first alternative");
+    if(process.argv[2]){
+      const {directFixture}=require("./direct.cjs"),c=cases[0];
+      bridgeResult=await directFixture(process.argv[2],funding,c.vout,rpc("getblockhash",0),k,hash,c.spk,c.fullWitness,payoutB);
+      ok(bridgeResult.overlay.honest==="VALID_EVIDENCE"&&bridgeResult.overlay.redirected==="INVALID_EVIDENCE","real PQ-signed intent distinguishes native payouts");
+      alternative=accept("direct_bridge_authorized",bridgeResult.honest,true);
+      selected=accept("direct_bridge_redirected",bridgeResult.redirected,true);
+    }
+    ok(rpc("sendrawtransaction",selected.hex)===selected.txid,bridgeResult?"broadcast PQ-rejected alternative":"broadcast first alternative");
+    for(const f of selectedFraud)ok(rpc("sendrawtransaction",f.selected.hex)===f.selected.txid,"broadcast fraud payout B "+f.c.name);
     const block=rpc("generatetoaddress",1,mining)[0];
     const c=cases[0];
     ok(rpc("gettxout",funding,c.vout,false)===null,"seal consumed on canonical chain");
     accept("alternative_after_confirmation",alternative,false);
+    if(bridgeResult)ok(rpc("gettxout",selected.txid,0,false)?.scriptPubKey.hex===payoutB,"PQ-rejected payout confirmed in native block");
+    for(const f of selectedFraud){
+      ok(rpc("gettxout",funding,f.c.vout,false)===null,"fraud seal consumed "+f.c.name);
+      ok(rpc("gettxout",f.selected.txid,0,false)?.scriptPubKey.hex===payoutB,"fraud payout B confirmed "+f.c.name);
+      accept(f.c.name+"_alternative_after_confirmation",f.alternative,false);
+    }
     rpc("invalidateblock",block);
     ok(rpc("gettxout",funding,c.vout,false)!==null,"chain-only UTXO restored after invalidation");
+    for(const f of selectedFraud)ok(rpc("gettxout",funding,f.c.vout,false)!==null,"fraud seal restored "+f.c.name);
     rpc("reconsiderblock",block);
     ok(rpc("gettxout",funding,c.vout,false)===null,"seal consumed after reconsideration");
-    return {status:"PASS",chain:"regtest",core_version:version,checks:checks.length,check_labels:checks,observations,funding_txid:funding,selected_txid:selected.txid,alternative_txid:alternative.txid,limitations:["synthetic isolated wallet, no actual Q-Proof enrollment on regtest","reference and Core gates use fixed endpoint commitments, not dynamic Merkle authentication","mempool acceptance includes standardness; rejected cases are not independently classified as consensus invalid"]};
+    for(const f of selectedFraud)ok(rpc("gettxout",funding,f.c.vout,false)===null,"fraud seal consumed again "+f.c.name);
+    return {status:"PASS",chain:"regtest",core_version:version,checks:checks.length,check_labels:checks,observations,funding_txid:funding,selected_txid:selected.txid,alternative_txid:alternative.txid,direct_bridge:bridgeResult,limitations:["synthetic isolated wallet, no actual Q-Proof enrollment on regtest","reference and Core gates use fixed endpoint commitments, not dynamic Merkle authentication","mempool acceptance includes standardness; rejected cases are not independently classified as consensus invalid"]};
   } finally {
     if(running){
       try{rpc("stop")}catch(e){console.error("regtest shutdown:",e.message)}

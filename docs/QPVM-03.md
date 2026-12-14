@@ -2,9 +2,9 @@
 
 ## Verdict
 
-REFERENCE_PASS / NATIVE_REGTEST_PENDING. QproofVM remains entirely contract-local. There is no federation, auxiliary consensus or EspressoVM dependency. The experiment separates a hash-based computation predicate from control of the spending transaction's outputs.
+REFERENCE_PASS / NATIVE_REGTEST_PASS (initial run). QproofVM remains entirely contract-local. There is no federation, auxiliary consensus or EspressoVM dependency. The experiment separates a hash-based computation predicate from control of the spending transaction's outputs.
 
-Local Bitcoin Core execution was blocked: bitcoind and bitcoin-cli are absent and the process container cannot resolve bitcoincore.org; the attempted download of the official checksum file also failed. The checked-in regtest harness has not yet executed against Core. No funded or mainnet security claim follows from these results.
+Local Bitcoin Core execution was blocked: bitcoind and bitcoin-cli are absent and the process container cannot resolve bitcoincore.org; the attempted download of the official checksum file also failed. The original harness ran successfully in GitHub Actions on a hash-pinned Core 31.3 binary. Only disposable regtest funds were used. No mainnet security claim follows.
 
 ## Test results
 
@@ -17,7 +17,7 @@ Local Bitcoin Core execution was blocked: bitcoind and bitcoin-cli are absent an
 | Competing synthetic payout transactions | 6 assertions |
 | Total restricted reference interpreter checks | 153,882 |
 | Real SLH-DSA/Q-Proof-to-Script bridge | 11 additional assertions, prior 2,383 fixture checks replayed |
-| Bitcoin Core regtest | Pending |
+| Bitcoin Core regtest (initial run) | PASS, 68 assertions; 16 mempool cases, 6 accepted and 10 rejected |
 
 The script tests were executed against the pinned upstream SHA-256 implementation in the JS research runtime. The bridge replayed QPVM-02's actual pinned upstream browser-bundle cryptography and creates another genuinely SLH-DSA-signed manifest and transition. Both receipts are deterministic. The supplied Node CLI entry points use Node crypto for the standalone reference suite and the pinned upstream bundle for the bridge.
 
@@ -72,10 +72,25 @@ diff -u receipts/qpvm03-bridge.json /tmp/qpvm03-bridge.json
 node settlement/regtest.cjs > /tmp/qpvm03-core.json
 ```
 
-For native tests use a verified Bitcoin Core binary, preferably v31.3 (source commit 107ecee166a4ddf7acb8d9cc9b8627888becea91). The regtest harness has not been executed in this runtime. BITCOIND and BITCOIN_CLI environment variables may select explicit binary paths. KEEP_QPVM_REGTEST=1 retains synthetic debugging data locally.
+For native tests use a verified Bitcoin Core binary, preferably v31.3 (source commit 107ecee166a4ddf7acb8d9cc9b8627888becea91). The initial harness passed in GitHub Actions; local Core remains unavailable. BITCOIND and BITCOIN_CLI environment variables may select explicit binary paths. KEEP_QPVM_REGTEST=1 retains synthetic debugging data locally.
+
+## Verified first Core run
+
+Tested source commit: 117343b701a9c279a67e1b3579991f5a611e90b2. [Actions run 49191607139](https://github.com/patrickdugan/QproofVM/actions/runs/49191607139) passed every step, including deterministic receipt replay and the Core 31.3 binary checksum check. The archive was downloaded and its exact SHA-256 verified: e237e9ec3ca4ad588634b4eeabd0e8aec37234ea7f75b9a9082d8ab3fc3b6649. All four contained receipt Git blob IDs matched the expected committed or log-derived IDs. The native receipt is retained at receipts/qpvm03-core-initial.json.
+
+| Case | Core result | vsize on success |
+|---|---|---:|
+| Hash gate, either payout | Both accepted | 147 vB |
+| ADD fraud, either payout | Both accepted | 157 vB |
+| XOR fraud, either payout | Both accepted | 182 vB |
+| Honest ADD and XOR, either payout | Rejected | |
+| Wrong preimage, substituted openings, invalid range | Rejected | |
+| Competing hash-gate spend after first confirmed | Rejected (missing inputs) | |
+
+The selected hash-gate spend was mined and a block invalidation restored the chain-only UTXO; reconsideration consumed it again. The first native run tested fraud spends in the mempool only. The next harness revision adds actual mining of both fraud predicates and a test-only direct bridge: synthetic signet enrollment plus a real isolated regtest execution outpoint and genesis chain ID. This deliberately split namespace is not supported for production use. A single signed-intent pair will be tested for both client and Core validity.
 
 ## Next questions (QPVM-04)
 
-1. Obtain real Core receipts; distinguish policy failures from consensus failures and inspect any reference/interpreter disagreement.
+1. Expand the real Core tests to a single transaction pair with actual PQ evidence and confirmed alternate payout; distinguish policy failures from consensus failures.
 2. Develop a binding bridge from a pre-funded dispute output to a post-funding trace commitment. Quantify static per-step outputs vs a BitVM-style one-time commitment and interactive challenge; do not assume an unimplemented OP_CAT or arbitrary Merkle verification.
 3. Establish what an ECC-free reward/slash path can guarantee when the successful witness becomes public and a second transaction redirects the reward. Explore explicit economic/availability assumptions as separate overlay modes. Preserve the native output-binding failure until a constructive surviving mechanism exists.
