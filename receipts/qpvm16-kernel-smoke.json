@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "checks": 12,
+  "limitations": [
+    "symbolic hash, selection, plan/claim and chain dependencies; not native or storage qualification"
+  ],
+  "execution": "isolated V8, exact checked-in smoke source",
+  "node_posix_model": "PENDING",
+  "native": "PENDING",
+  "syntax_checked": [
+    "settlement/lifecycle-grant-store.cjs",
+    "settlement/delegated-successor.cjs",
+    "settlement/delegated-successor-test.cjs",
+    "settlement/delegated-successor-regtest.cjs",
+    "settlement/delegated-anchor-replay.cjs",
+    "settlement/delegated-anchor-kernel-test.cjs"
+  ]
+}

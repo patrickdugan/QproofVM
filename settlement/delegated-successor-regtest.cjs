@@ -10,6 +10,7 @@ const {createCompactForkKit,createFragmentKit,createChoiceKit}=require("./lifecy
 const {createLifecycleGrantKit}=require("./lifecycle-grant.cjs"),{initializeGrantArchive,openGrantArchive}=require("./lifecycle-grant-store.cjs"),{createSuccessorKit}=require("./delegated-successor.cjs");
 
 async function main(){
+  const replay16=process.env.QPVM16_REPLAY==="1";
   const fixture=fs.readFileSync(process.argv[2]);
   const blob=crypto.createHash("sha1").update("blob "+fixture.length+"\0").update(fixture).digest("hex");
   if(blob!=="e1f2b963f4f2497b9db97cd1c4bed5f394ed8434")throw Error("wrong upstream bundle");
@@ -109,6 +110,7 @@ async function main(){
     const configFor=name=>({...config,archives:{history:dir("history"),journal:dir("root-journal"),old_archive:dir("old"),grant_archive:dir(name+"-grant"),successor_archive:dir(name+"-key")}});
     const mkObserver=name=>({name,store:successorKit.initialize(dir(name),configFor(name)),grantArchive:initializeGrantArchive(dir(name+"-grant"),session),successorArchive:initializeSyncArchive(dir(name+"-key"),keyA,sync,retirement)});
     const main=mkObserver("main"),peer=mkObserver("peer"),revoked=mkObserver("revoked"),other=mkObserver("other");
+    const postConflict=replay16?mkObserver("post-conflict"):null,postRevoked=replay16?mkObserver("post-revoked"):null;
     function reopen(x){x.store=successorKit.open(dir(x.name),configFor(x.name));x.grantArchive=openGrantArchive(dir(x.name+"-grant"),session);x.successorArchive=openSyncArchive(dir(x.name+"-key"),keyA,sync,retirement)}
     function env(x){return {history,journal,oldArchive,grantArchive:x.grantArchive,successorArchive:x.successorArchive}}
     function scan(){
@@ -119,7 +121,7 @@ async function main(){
         for(let ti=0;ti<block.tx.length;ti++){const tx=block.tx[ti];for(const o of tx.vout)if(o.value===0&&o.scriptPubKey.hex.startsWith("6a"))events.push({height:h,tx_index:ti,vout:o.n,txid:tx.txid,script:o.scriptPubKey.hex})}
       }
       if(rpc("getbestblockhash")!==tip)throw Error("unstable scan");
-      return {tip_height:height,complete_from:from,complete_through:height,events};
+      return {tip_height:height,tip_hash:tip,complete_from:from,complete_through:height,events};
     }
     const parentUnspent=()=>!!rpc("gettxout",funding,sealVout,false);
     const context=v=>({tip_height:v.tip_height,parent_unspent:parentUnspent(),no_accepted_successor:history.load().steps.length===0,approved_grant:grant_pin,approved_choice:approved.choice_id});
@@ -142,7 +144,7 @@ async function main(){
     const adoptionTx=publish("delegated_choice",session.payload(a),session.script(a));
     ok(adopt(main).status==="LIFECYCLE_WINDOW_UNSETTLED","premature adoption blocked");
     mineEmpty();mineEmpty();
-    for(const x of [main,peer,revoked,other]){
+    for(const x of [main,peer,revoked,other,...(replay16?[postConflict,postRevoked]:[])]){
       const adopted=adopt(x);ok(adopted.status==="DELEGATED_SUCCESSOR_ADOPTED"&&adopted.adoption.successor_id===sid,"explicit adoption "+x.name);
     }
     ok(history.load().head.generation===0&&parentUnspent(),"legacy history and native parent unchanged");
@@ -185,6 +187,37 @@ async function main(){
     const anchorBlock=rpc("generateblock",mining,[anchor.hex]).hash,anchorHeight=rpc("getblockcount");
     ok(rpc("getrawtransaction",anchor.txid,true,anchorBlock).hex===anchor.hex&&!parentUnspent(),"exact anchor mined, parent consumed");
     ok(select(main).status==="RECOVERY_GUARD_FAILED","no new registration after parent consumed");
+    function replaySnapshot(){
+      const v=scan(),bh=rpc("getblockhash",anchorHeight),block=rpc("getblock",bh,2);
+      const spenders=block.tx.filter(t=>t.vin.some(i=>i.txid===prior.seal.txid&&i.vout===prior.seal.vout));
+      if(spenders.length!==1||spenders[0].txid!==anchor.txid)throw Error("canonical parent spend unavailable");
+      const now=fundingView(),past=copy(now),spent=new Set(),start=rpc("getblockheader",fundBlock).height;
+      if(anchorHeight-start<6)throw Error("historical funding depth");
+      for(let h=start;h<anchorHeight;h++){
+        const hash=rpc("getblockhash",h),b=rpc("getblock",hash,2);
+        if(b.hash!==hash||b.height!==h)throw Error("unstable historical block");
+        for(const tx of b.tx)for(const i of tx.vin)if(i.txid===funding)spent.add(i.vout);
+      }
+      for(const o of past.outputs)o.unspent=!spent.has(o.vout);
+      // Known local fixture state: the fraudulent anchor was never accepted.
+      const snapshot={tip_height:v.tip_height,tip_hash:v.tip_hash,parent:prior.seal,
+        anchor:{txid:spenders[0].txid,height:anchorHeight,block_hash:bh,raw:rpc("getrawtransaction",spenders[0].txid,true,bh).hex},
+        before:{height:anchorHeight-1,block_hash:rpc("getblockhash",anchorHeight-1),parent_unspent:!spent.has(sealVout),
+          no_accepted_successor:true,funding:past},funding_now:now,min_anchor_depth:1,accepted_successor:null};
+      if(parentUnspent()||rpc("getbestblockhash")!==v.tip_hash)throw Error("unstable consumed-parent snapshot");
+      return {v,snapshot};
+    }
+    function replay(x){
+      let r;try{r=replaySnapshot()}catch(e){return {status:"UNKNOWN_ANCHOR_VIEW",reason:e.message}}
+      return x.store.replayAnchor(env(x),context(r.v),r.v,local,header,r.snapshot,q);
+    }
+    let replayReceipt=null;
+    if(replay16){
+      const r=replay(main);
+      ok(r.status==="DELEGATED_ANCHOR_AUTHORIZATION_REPLAYED"&&r.computation==="NOT_VERIFIED"&&r.funding_state==="ALL_UNSPENT","actual canonical consumed-anchor authorization replay");
+      reopen(main);ok(replay(main).evidence_id===r.evidence_id,"reopened replay reproduces ID");
+      replayReceipt=r;
+    }
     const audit=rootAudit.start(local,header),answer=r=>r.kind==="opening"?{merkle:tree.opening(r.index),opening:d.open(slotsA[r.index].secrets,bad[r.index]).map(k.hex)}:tree.split(r.level,r.index);
     let st=audit.state(),rounds=0;
     while(st.status==="REQUEST"){st=audit.accept(answer(st.request));rounds++}
@@ -196,9 +229,24 @@ async function main(){
     ok(rpc("testmempoolaccept",[left.hex])[0].allowed&&rpc("testmempoolaccept",[right.hex])[0].allowed,"native payout boundary reproduced");
     const fraudBlock=rpc("generateblock",mining,[right.hex]).hash;
     ok(rpc("getblock",fraudBlock,1).tx.includes(right.txid)&&rpc("gettxout",funding,mapA[row],false)===null,"mapped native fraud witness mined");
+    if(replay16){
+      const r=replay(main);
+      ok(r.status==="DELEGATED_ANCHOR_AUTHORIZATION_REPLAYED"&&r.funding_state==="SOME_SPENT"&&r.evidence_id===replayReceipt.evidence_id,"historical replay after mined fraud");
+      const lc=publish("post_anchor_conflict",session.proofPayload(conflict),session.proofScript(conflict));
+      ok(replay(postConflict).status==="DELEGATED_CHOICE_CONFLICT","canonical late conflict after consumed parent");
+      rpc("invalidateblock",lc.block);reopen(postConflict);
+      ok(replay(postConflict).status==="DELEGATED_CHOICE_CONFLICT","post-anchor conflict survives orphan and reopen");
+      const rv=sign(session.revocation(),grantKit.R),lr=publish("post_anchor_revocation",session.revokePayload(rv),session.revokeScript(rv));
+      ok(replay(postRevoked).status==="LIFECYCLE_GRANT_REVOKED","canonical late revocation after consumed parent");
+      rpc("invalidateblock",lr.block);reopen(postRevoked);
+      ok(replay(postRevoked).status==="LIFECYCLE_GRANT_REVOKED","post-anchor revocation survives orphan and reopen");
+      ok(replay(main).evidence_id===replayReceipt.evidence_id,"observer lacking late evidence still replays");
+      replayReceipt={before_fraud:replayReceipt,after_fraud:r,late_conflict:replay(postConflict).status,late_revocation:replay(postRevoked).status};
+    }
     // Counterfactual branches after the positive experiment. No further
     // accepted successor or payout is made after exposing conflicting evidence.
     rpc("invalidateblock",anchorBlock);
+    if(replay16)ok(replay(main).status==="UNKNOWN_ANCHOR_VIEW","orphaned anchor unavailable for replay");
     ok(parentUnspent()&&bind(main,bundleA).status==="DELEGATED_PLAN_BOUND","counterfactual restores unspent parent and plan");
     const late=publish("late_delegated_conflict",session.proofPayload(conflict),session.proofScript(conflict));
     ok(select(main).status==="DELEGATED_CHOICE_CONFLICT","late conflict blocks adopted registration");
@@ -225,7 +273,7 @@ async function main(){
     const rootFork=fork.compare(trust,genesis,[rootStep],[rootAlt]);
     ok(journal.importProof(rootFork.evidence).status==="LIFECYCLE_FORK"&&select(main).status==="LIFECYCLE_FORK","original root fork retains precedence");
     ok(history.load().head.generation===0,"legacy history was never promoted");
-    return {status:"PASS",chain:"regtest",core_version:version,checks:checks.length,check_labels:checks,authorization:{grant_pin,grant_json_bytes:p.canonical(grant).length,grant_raw_signature_bytes:17088,old_proof_bytes:retirement.proofPayload(evidence).length,successor_id:sid,legacy_descriptor_id:tickets.id(approved.next),adoption:main.store.adoption().adoption,selected_body:bodyA,plan_pin:bound.pin,activation_height:activation,legacy_generation:history.load().head.generation},carriers,audit:{steps:n,rounds,anchor_height:anchorHeight,anchor_txid:anchor.txid,fraud_txid:right.txid,fraud_vsize:Math.ceil(right.weight/4),fraud_block:fraudBlock,payload_bytes:st.response_json_bytes??null,publication:"off-chain authenticated openings; actual anchor and fraud mined"},outcomes:{conflict:main.grantArchive.status().status,revocation:revoked.grantArchive.status().status,grant_conflict:"ROOT_GRANT_CONFLICT",successor_reuse:peer.successorArchive.status().status,root_fork:journal.status().status},limitations:["synthetic upstream enrollment, public fixture keys and isolated regtest","one terminal delegated hop; no mixed-mode legacy history promotion","complete local stable chain view and trusted nonrollback archive association; explicit local approval required","post-anchor dispute replay uses pinned pre-anchor verified plan; no new post-spend adoption","native payout and response-dependent penalty unresolved"]};
+    return {status:"PASS",chain:"regtest",core_version:version,checks:checks.length,check_labels:checks,...(replay16?{anchor_replay:replayReceipt}:{}),authorization:{grant_pin,grant_json_bytes:p.canonical(grant).length,grant_raw_signature_bytes:17088,old_proof_bytes:retirement.proofPayload(evidence).length,successor_id:sid,legacy_descriptor_id:tickets.id(approved.next),adoption:main.store.adoption().adoption,selected_body:bodyA,plan_pin:bound.pin,activation_height:activation,legacy_generation:history.load().head.generation},carriers,audit:{steps:n,rounds,anchor_height:anchorHeight,anchor_txid:anchor.txid,fraud_txid:right.txid,fraud_vsize:Math.ceil(right.weight/4),fraud_block:fraudBlock,payload_bytes:st.response_json_bytes??null,publication:"off-chain authenticated openings; actual anchor and fraud mined"},outcomes:{conflict:main.grantArchive.status().status,revocation:revoked.grantArchive.status().status,grant_conflict:"ROOT_GRANT_CONFLICT",successor_reuse:peer.successorArchive.status().status,root_fork:journal.status().status},limitations:["synthetic upstream enrollment, public fixture keys and isolated regtest","one terminal delegated hop; no mixed-mode legacy history promotion","complete local stable chain view and trusted nonrollback archive association; explicit local approval required","post-anchor dispute replay uses pinned pre-anchor verified plan; no new post-spend adoption","native payout and response-dependent penalty unresolved"]};
   }finally{
     keys.secretKey.fill(0);
     await stopAndClean(node,rpc,datadir,!!process.env.KEEP_QPVM_REGTEST);

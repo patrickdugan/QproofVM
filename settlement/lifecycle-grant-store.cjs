@@ -60,7 +60,7 @@ function initializeGrantArchive(dir,session){
   put(dir,{version:1,grant:session.pin,records:[],revocation:null},true);
   return openGrantArchive(dir,session);
 }
-function evaluateCandidate(session,archive,history,journal,oldArchive,local,view,adopted){
+function evaluateCandidate(session,archive,history,journal,oldArchive,local,view,adopted,requireRecovery=true){
   try{
     const root=journal.status();
     if(root.status!=="NO_OBSERVED_FORK")return {status:root.status==="LIFECYCLE_FORK"?root.status:"UNKNOWN_ROOT_LIFECYCLE"};
@@ -88,7 +88,7 @@ function evaluateCandidate(session,archive,history,journal,oldArchive,local,view
     }
     const state=archive.status();
     if(terminal(state))return state;
-    if(local.parent_unspent!==true||local.no_accepted_successor!==true)return {status:"RECOVERY_GUARD_FAILED"};
+    if(requireRecovery&&(local.parent_unspent!==true||local.no_accepted_successor!==true))return {status:"RECOVERY_GUARD_FAILED"};
     if(view.tip_height<g.publication_end+g.min_depth-1)return {status:"LIFECYCLE_WINDOW_UNSETTLED"};
     for(const e of events){
       if(e.height<=g.publication_from||e.height>g.publication_end)continue;
@@ -122,4 +122,9 @@ function revalidateCandidate(session,archive,history,journal,oldArchive,local,vi
   if(!adopted||typeof adopted!=="object")return {status:"ADOPTION_REQUIRED"};
   return evaluateCandidate(session,archive,history,journal,oldArchive,local,view,adopted);
 }
-module.exports={initializeGrantArchive,openGrantArchive,authorizeCandidate,revalidateCandidate};
+// Evidence replay only; insufficient for new adoption or registration.
+function revalidateAdoptedEvidence(session,archive,history,journal,oldArchive,local,view,adopted){
+  if(!adopted||typeof adopted!=="object")return {status:"ADOPTION_REQUIRED"};
+  return evaluateCandidate(session,archive,history,journal,oldArchive,local,view,adopted,false);
+}
+module.exports={initializeGrantArchive,openGrantArchive,authorizeCandidate,revalidateCandidate,revalidateAdoptedEvidence};
