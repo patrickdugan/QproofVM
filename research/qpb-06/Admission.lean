@@ -33,10 +33,10 @@ def Eligible (fund anchor cutoff tip depth : Nat) : Prop :=
   fund < anchor ∧ anchor ≤ cutoff ∧ depth ≤ tip + 1 - anchor
 theorem late_anchor_refused (f a c t d : Nat) (h : c < a) : ¬ Eligible f a c t d := by
   intro ha
-  omega
+  exact (Nat.not_le_of_lt h) ha.2.1
 theorem depth_loss_refused (f a c t d : Nat) (h : t + 1 - a < d) : ¬ Eligible f a c t d := by
   intro ha
-  omega
+  exact (Nat.not_le_of_lt h) ha.2.2
 
 def Admitted (pinOk consent anchor ancestry : Prop) : Prop :=
   pinOk ∧ consent ∧ anchor ∧ ancestry
