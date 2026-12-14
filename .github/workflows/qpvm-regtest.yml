@@ -52,6 +52,9 @@ jobs:
           diff -u receipts/qpvm09-registration.json run-receipts/qpvm09-registration.json
           node settlement/lms-test.cjs | tee run-receipts/qpvm09-slots.json
           node settlement/lms-ledger.cjs | tee run-receipts/qpvm09-ledger.json
+          node settlement/lms-retirement-test.cjs > run-receipts/qpvm10-policy.json
+          diff -u receipts/qpvm10-policy.json run-receipts/qpvm10-policy.json
+          node settlement/lms-retirement-test.cjs storage | tee run-receipts/qpvm10-storage.json
       - name: Verify signed dynamic slot plan and transcript
         run: |
           set -euo pipefail
@@ -116,10 +119,17 @@ jobs:
         run: |
           set -euo pipefail
           node settlement/lms-regtest.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm09-core.json
+      - name: Execute persistent LMS retirement and recovery on isolated regtest
+        env:
+          BITCOIND: /tmp/bitcoin-31.3/bin/bitcoind
+          BITCOIN_CLI: /tmp/bitcoin-31.3/bin/bitcoin-cli
+        run: |
+          set -euo pipefail
+          node settlement/lms-retirement-regtest.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm10-core.json
       - name: Retain public synthetic receipts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: qpvm09-receipts
+          name: qpvm10-receipts
           path: run-receipts/
           if-no-files-found: ignore

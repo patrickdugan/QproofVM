@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "checks": 2981,
+  "subsets": 64,
+  "proof_bytes": 2772,
+  "limitations": [
+    "symbolic signature oracle for policy only",
+    "real LMS and SLH tested separately on native regtest",
+    "retirement conditional on observed evidence and trusted nonrollback history"
+  ]
+}
