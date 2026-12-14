@@ -1,0 +1,56 @@
+name: QPVM reference and isolated Core regtest
+on:
+  push:
+    branches: [research/qproofvm-01]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qpvm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact upstream fixture
+        run: |
+          set -euo pipefail
+          mkdir -p run-receipts
+          curl --fail --location --retry 3 'https://raw.githubusercontent.com/timechainimmortality/q-proof/415fe22f85de662fc7afa2a175ae870996ee83dc/explorer/dist/receipt-verifier.js' -o /tmp/qpvm-upstream.js
+          test "$(git hash-object /tmp/qpvm-upstream.js)" = e1f2b963f4f2497b9db97cd1c4bed5f394ed8434
+      - name: Reproduce deterministic receipts
+        run: |
+          set -euo pipefail
+          node --version
+          node model/test.cjs
+          node qpvm/test.cjs /tmp/qpvm-upstream.js > run-receipts/qpvm02.json
+          diff -u receipts/qpvm02.json run-receipts/qpvm02.json
+          node settlement/test.cjs > run-receipts/qpvm03-reference.json
+          diff -u receipts/qpvm03-reference.json run-receipts/qpvm03-reference.json
+          node settlement/bridge.cjs /tmp/qpvm-upstream.js > run-receipts/qpvm03-bridge.json
+          diff -u receipts/qpvm03-bridge.json run-receipts/qpvm03-bridge.json
+      - name: Fetch hash-pinned Core 31.3 binary
+        run: |
+          set -euo pipefail
+          # Matching Guix build manifests: fanquake, achow101 and Sjors,
+          # bitcoin-core/guix.sigs@60f2aedd4bc988f491aea0f0436bd59fa8661ebc.
+          archive=bitcoin-31.3-x86_64-linux-gnu.tar.gz
+          curl --fail --location --retry 3 "https://bitcoincore.org/bin/bitcoin-core-31.3/$archive" -o "/tmp/$archive"
+          echo "864a06a5106e437a1b87b3c048cd7f14ee6140555262aae9d0e9e3b7bea87568  /tmp/$archive" | sha256sum --check
+          tar -xzf "/tmp/$archive" -C /tmp
+          /tmp/bitcoin-31.3/bin/bitcoind --version
+      - name: Execute isolated Bitcoin Core regtest
+        env:
+          BITCOIND: /tmp/bitcoin-31.3/bin/bitcoind
+          BITCOIN_CLI: /tmp/bitcoin-31.3/bin/bitcoin-cli
+        run: |
+          set -euo pipefail
+          node settlement/regtest.cjs | tee run-receipts/qpvm03-core.json
+      - name: Retain public synthetic receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qpvm03-receipts
+          path: run-receipts/
+          if-no-files-found: ignore
