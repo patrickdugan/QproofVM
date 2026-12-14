@@ -15,3 +15,5 @@ PR #1 merged both lineages on `main` at [1a8600e51e7f414fa20a417c5f658006dc74ecd
 The integrated Q08 receipt archive (artifact 16723813166, 717 bytes) was downloaded and verified against SHA-256 `1b51510b8c40d0e95a2e62a356c3865ee2a6d83067afba86d68a3734efd71e07`. The QPVM archive (artifact 16723687300, 294,616 bytes, 31 files) was downloaded and verified against SHA-256 `f88c89d0947822cacc8d4335300feaec89b3976298d9b0f5cea9bb5cc21f5930`. ZIP integrity and JSON result status were checked. The Q08 baseline/adversarial exact compact sizes reproduced as 257,081/319,720 bytes. QPVM-12's integrated native campaign passed its 233 checks.
 
 QPVM-13 begins on a new research branch from the merged commit, after the integration.
+
+The local combined merged-baseline archive packages both verified original CI archives with a manifest (SHA-256 `720e679d327dc700a5693c905401349c9726b3d9d99ad2dc388308fc095f43da`). QPVM-13's final verification is recorded separately in [QPVM-13](QPVM-13.md). The concurrent new QPROOF-09 draft appeared after the requested baseline integration and is outside this merge.

@@ -1,0 +1,153 @@
+{
+  "tested_commit": "ee6c10627ab5e641efb2718ba0c89febbfafe5d2",
+  "run_id": 49230202129,
+  "job_id": 151452100255,
+  "artifact_id": 16725355018,
+  "archive_size": 296446,
+  "archive_sha256": "97519e10a468d9503dbc35c3f99ffc435da7c2aa72822d41d625eaa38b511c3d",
+  "downloaded_sha256_verified": true,
+  "files": {
+    "qpvm02.json": {
+      "blob": "ea8eaa9478a8f810d851879c44470676710399fa",
+      "sha256": "69ffb1e86341fdf8249067f5d1e193ff19a253c447c5753524458cb3e872336c"
+    },
+    "qpvm03-bridge.json": {
+      "blob": "fe411c92a75b5e70f9f2ff0b42ec6a55f60ed924",
+      "sha256": "8ee14fcb192844500b14f2a8ffa9ece27587b1c440fab6eac712f126e413ddff"
+    },
+    "qpvm03-core.json": {
+      "blob": "778a817ba655cc8be1858e489f24b587e41b040d",
+      "sha256": "3f953f9bd18e558a22ff17ad9f0fd981da10194a5e5fa62eaf1e9a3762113ac5"
+    },
+    "qpvm03-reference.json": {
+      "blob": "14923606e9762d626b01c14b8b6dbe07e60cad58",
+      "sha256": "948c59cf17d28d5eaa51cf068dfb57b2bbe84f80011798f2fda6d8cef2651e81"
+    },
+    "qpvm04-binding.json": {
+      "blob": "7cbbeadbb8d637245f992d7c220502cc22b909c4",
+      "sha256": "ec0b73cbd34d16a20e471d5f257c92cc08b0c3cc02fc52001eabbeab020ffc76"
+    },
+    "qpvm04-core.json": {
+      "blob": "f0a816ef78ba4e5f5dc30145e37f495079fd5780",
+      "sha256": "95db9ae7b80b73de3c94b8463d765ac4b56959ed5c7ba7cc5a4958400428bb39"
+    },
+    "qpvm04-reference.json": {
+      "blob": "d4f4f8822d8686cebf111e62599ac1b46a92f4d9",
+      "sha256": "77d02323a6b0bcbe5724f26b1f7cc90d4c7f88d57d5d10da99b52c86300ec05a"
+    },
+    "qpvm05-compact.json": {
+      "blob": "d53c4ca67a2b56d4e5a3cebe1d37c346a2890af7",
+      "sha256": "d9095fd6aae9252586bd122275f4a2db30f1c5133158a7b5fa452f8ffa40b090"
+    },
+    "qpvm05-core.json": {
+      "blob": "0c3e7356ecf198ef18727a0387de009c5560c921",
+      "sha256": "4bb362a77401b7fae8b9f734f2a98ddd0a7ad1a92e4353c62d2e180155ff73b8"
+    },
+    "qpvm05-localization.json": {
+      "blob": "1972739a1f56abbee008c133da64083889c64514",
+      "sha256": "52171c2cf69058eac335fab0c0f8cf39321ca4d50f6d2e1179094aa0f4087548"
+    },
+    "qpvm06-clock.json": {
+      "blob": "b84fa1fb23feff8fb0c647f0b857b41971961ec9",
+      "sha256": "a061f8bf8dc6b3886e7f52e55c382e0f8573f8cc7b3c931f20d543dfa3a1a79a"
+    },
+    "qpvm06-core.json": {
+      "blob": "bab2920cc272010827f83bde17b366fcac1d69ca",
+      "sha256": "15cc0af7a6b3f399b8585c091f0b7081bf6f5ff2ad5be3c167b87d87591dc050"
+    },
+    "qpvm06-root-model.json": {
+      "blob": "e482c35043787874362cb420487a7e0bb4b7f96c",
+      "sha256": "70ec00f978d5f736090cc0c3b659874ad09220d6c7b8fbe95e2d2e8870cf0c9c"
+    },
+    "qpvm07-core.json": {
+      "blob": "0f496a6cf5bd397e7e0c1b5e7fdad6e2e49bb963",
+      "sha256": "707cfb4cb78fa5c243c3a8ca47883c7dd2c6d3f06686de9baaa23cb0710eaa9b"
+    },
+    "qpvm07-pin.json": {
+      "blob": "216c53d4d28d79e1941cb7b0474f1a81e048891f",
+      "sha256": "d05c3f745fa96dc85032183daf8f9fe5efd485646e44b5d8afdec2e2de3b75cf"
+    },
+    "qpvm07-wire.json": {
+      "blob": "56bec43254c8c2f02ad99af27b9042d7e66be390",
+      "sha256": "e17855cc14321eef8cd1ae9a2d966d045b83465117ad7f0c494171ffb6c08593"
+    },
+    "qpvm08-core.json": {
+      "blob": "971f94f4f4f464a112eb8b0124afa90b9d6fb711",
+      "sha256": "58fb5bcdded795c64977d9f5dd5fa52340ac1cc00b56c08ff50cbf6e61b11c48"
+    },
+    "qpvm08-ticket.json": {
+      "blob": "0bec551581a2d82904fa6c82864d5ef06c8ddfa6",
+      "sha256": "f0125064ba0e98c75e220df24741082fa67e7a2232f163db36427af0c9227b86"
+    },
+    "qpvm09-core.json": {
+      "blob": "9c16622b965d9ee185812e50aa94c0740ac6c6a8",
+      "sha256": "cce1ef1fb40f75d8cf2ee69686038c18a47f1a661de19934a097dd5ef4900a76"
+    },
+    "qpvm09-ledger.json": {
+      "blob": "91884505680ac5cfdf30f5dbdbf452c625152d89",
+      "sha256": "132834c1178caf66f350466accb31454a64da773c766d3ae36d21a9111182d0c"
+    },
+    "qpvm09-registration.json": {
+      "blob": "79542b97739234ce0c4ff8ec61c087611905ee78",
+      "sha256": "02e61926c16f3458d99f6945fdc673b83abf2c0eaf0ea63bc2af313a1714bfed"
+    },
+    "qpvm09-slots.json": {
+      "blob": "603ac21de701a4e6c2ff651954b0b50810315f02",
+      "sha256": "13756d8f83cf7cbc2a09f2eecc3f2a6215e52033c28ae945afd04d052ce76bd4"
+    },
+    "qpvm09-vectors.json": {
+      "blob": "867b44e811c58a6c92007fee80d13bab5e57a7f6",
+      "sha256": "015b18c842fbdaebdbf9125af937c0e1b646eeb8988d51043da1e58c2bdfb72b"
+    },
+    "qpvm10-core.json": {
+      "blob": "4e8a671b3e029ac5cab719d91df0fb0c607b2a84",
+      "sha256": "589bac23acbaa338ac74038d4a2dada01977803afa84a791d318e51ded5e7bcd"
+    },
+    "qpvm10-policy.json": {
+      "blob": "ed64cf9f6b99065de57f9da19b460398ca763d46",
+      "sha256": "55c1d3ff60a181ae492750097cf32d71af8c408d3b0788b14536bc2a4c3da67c"
+    },
+    "qpvm10-storage.json": {
+      "blob": "ae382432bae17584d69c7b466d6131692b512b1e",
+      "sha256": "d0d7066e6bc99823710dc974c0f12811e119afe6a22a559c6fbc6337030c4410"
+    },
+    "qpvm11-core.json": {
+      "blob": "65550ae981e279e5f136f3a539221406e1d9e1fc",
+      "sha256": "5a3fccab0716edf05daa9852b0a0f61af9de18e754ba3d0d1d6676ffe4d81f44"
+    },
+    "qpvm11-model.json": {
+      "blob": "bfdaeb70d9d009b13f2861b4c6756a392c21fdab",
+      "sha256": "04a844d8d1d8a332d615049a5ad039c813dc572d2ad45bf4a50cc259c6ec9ec3"
+    },
+    "qpvm11-storage.json": {
+      "blob": "2e68b3aa4f519a883ced171c806013513aaa4e30",
+      "sha256": "d9807e24515daf599118fcbcce1ad54211eebbfead6ed28057138e7cc2401040"
+    },
+    "qpvm12-core.json": {
+      "blob": "ff906e32b3d9148d6f9cf2ea8766981389ea19a6",
+      "sha256": "f7e73351ba7dc282c4253060e7d41b9cb6d60b2cf0b8f8e0b3297519517b9901"
+    },
+    "qpvm12-model.json": {
+      "blob": "6339405bf9afb44ef2ce3aa2d8a2bcc0733f3c41",
+      "sha256": "ae36863870f9ae4500f791f8130942db7416bb0516f9000d79990a252e2719b4"
+    },
+    "qpvm13-core.json": {
+      "blob": "0e4c54486481790317f07b684f25643251c3c758",
+      "sha256": "55ef71cc25e2b5e147ce087b75efb018c4ea3b37d19500bdfca7a14cd32fb1dc"
+    },
+    "qpvm13-model.json": {
+      "blob": "6348496e16cf99ce30623b9d416f86b383115d17",
+      "sha256": "83caa782f7d0adba07cfb0700f82154f4caa0cab653ca0d30ebc30bf9f972d6f"
+    }
+  },
+  "prior_failed_attempt": {
+    "tested_commit": "bc0e3f6a909a0a60b32596a8c67886a1ecd189d7",
+    "run_id": 49229692635,
+    "job_id": 151450440685,
+    "artifact_id": 16724369136,
+    "archive_size": 197105,
+    "archive_sha256": "c9cd153d5d99e517314709a8f39f8ac9454dcd15ec606234e96a49cba7e0f433",
+    "downloaded_sha256_verified": true,
+    "failure": "QPVM12 ENOTEMPTY during Core datadir teardown; QPVM13 native skipped; all deterministic receipts passed"
+  }
+}

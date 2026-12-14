@@ -2,7 +2,7 @@
 
 ## Status
 
-REFERENCE_MODEL_PASS (75 checks); real-signature and native transport campaign submitted to CI. Research starts from the merged `main` commit 1a8600e51e7f414fa20a417c5f658006dc74ecd9. The QPROOF and QPVM tracks remain independent implementations. All keys and native carrier funds in these experiments are public synthetic fixtures; no production signing or settlement.
+REFERENCE_MODEL_PASS / REAL_SIGNATURE_PASS / NATIVE_TRANSPORT_PASS. All 112 new checks passed (75 model, 37 actual-signature and Core-backed native). Research starts from the merged `main` commit 1a8600e51e7f414fa20a417c5f658006dc74ecd9. The QPROOF and QPVM tracks remain independent implementations. All keys and native carrier funds in these experiments are public synthetic fixtures; no production signing or settlement.
 
 ## Exact conditional proof
 
@@ -43,7 +43,7 @@ node settlement/known-arm-regtest.cjs upstream-q-proof/explorer/dist/receipt-ver
 
 The model exercises all three modes, both known arms, alternate valid signature encodings, missing and wrong cache, canonical framing, tampered fields, invalid evidence, repeated keys/identifiers, overlapping windows, sparse history, defensive copies, generations 2–128, older conflicts after later history, incomplete and reordered fragments, and full journal import. Signature oracles are symbolic in this suite.
 
-The real campaign uses the exact retained QPVM-12 signed fork (Git blob 37c6b6f242196bdba6744602d2700f45c7f302d9), verifies both SLH signatures on the newly supplied arm, builds an actual signed generation-two conflict using public fixture keys, and measures signature verifier invocations. It publishes two authenticated QPK3 fragments on a fresh isolated Core 31.3 instance solely as an evidence transport test. The historical contract parent is not asserted to exist on that chain. The campaign verifies that partial transport or an absent known arm cannot latch, and that a complete verified proof retains the existing durable freeze and retirement across a reorg and reopening. CI verification pending.
+The real campaign uses the exact retained QPVM-12 signed fork (Git blob 37c6b6f242196bdba6744602d2700f45c7f302d9), verifies both SLH signatures on the newly supplied arm, builds an actual signed generation-two conflict using public fixture keys, and measures signature verifier invocations. It publishes two authenticated QPK3 fragments on a fresh isolated Core 31.3 instance solely as an evidence transport test. The historical contract parent is not asserted to exist on that chain. The campaign verifies that partial transport or an absent known arm cannot latch, and that a complete verified proof retains the existing durable freeze and retirement across a reorg and reopening. CI verification passed in full.
 
 ## Boundaries
 
@@ -52,3 +52,20 @@ No automatic conflict resolution, production state custody, global evidence deli
 ## Regression log
 
 Initial run 49229692635 reproduced the deterministic receipts including all 75 new model checks and passed QPVM-03 through QPVM-11 native campaigns. QPVM-12 exited during temporary-directory teardown with ENOTEMPTY after Core cookie removal; QPVM-13 native step was skipped. The retry tracks the foreground Core child and awaits its actual exit before removing the datadir in the two lifecycle transport harnesses. No cryptographic or protocol check was weakened.
+
+## Verified QPVM-13 results
+
+The fixed source [ee6c10627ab5e641efb2718ba0c89febbfafe5d2](https://github.com/patrickdugan/QproofVM/tree/ee6c10627ab5e641efb2718ba0c89febbfafe5d2) passed the complete [QPVM reference and isolated Core campaign](https://github.com/patrickdugan/QproofVM/actions/runs/49230202129). All earlier native suites through QPVM-12 passed again. The Core version is 310300 (31.3). Actual signed historical generation-one evidence and freshly signed synthetic generation-two evidence were tested.
+
+| Generation | Full QPF2 | Conditional QPK3 | Full verifier SLH calls | Cache construction SLH calls | Hot decode SLH calls |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 71,288 B | 34,308 B | 7 | 3 | 2 |
+| 2 | 105,527 B | 34,308 B | 13 | 5 | 2 |
+
+Both reconstructed evidence IDs matched the original full proof; cache-free decoding and an altered actual SLH signature were rejected. Two fragments (34,456 payload bytes) were mined in reverse order, totaling 34,719 vB. Incomplete transport did not latch a fork, and a complete transport did not supply an absent known arm. A locally verified complete proof latched the existing durable fork journal. After orphaning and reopening, the fork and LMS retirement persisted; no history was adopted. These are actual native carrier tests on a fresh isolated chain, not a spend of the historical contract parent.
+
+The verified 33-file CI artifact 16725355018 has SHA-256 `97519e10a468d9503dbc35c3f99ffc435da7c2aa72822d41d625eaa38b511c3d`. Its ZIP integrity and all PASS receipts were checked. Per-file blob IDs and SHA-256 digests, including the retained initial teardown failure record, are in [qpvm13-ci.json](../receipts/qpvm13-ci.json). Model and native receipts are [qpvm13-model.json](../receipts/qpvm13-model.json) and [qpvm13-core.json](../receipts/qpvm13-core.json). The full-proof fallback remains necessary when the recipient lacks the authenticated local arm.
+
+## Next gate
+
+QPVM-14 should evaluate a separately scoped root-authorized lifecycle key as an explicit authorization change, compared against QPF2 and QPK3. Require root-signed scope, predecessor, generation and choice binding, independent revocation and fork evidence, and preservation of historical key/identifier exclusions. The experiment must not allow a delegated key to reset the original root conflict latch. Native payout authorization under complete ECC compromise remains unresolved.
