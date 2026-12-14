@@ -11,7 +11,7 @@ use winterfell::{
     matrix::ColMatrix, AcceptableOptions, Air, AirContext, Assertion, AuxRandElements,
     BatchingMethod, CompositionPoly, CompositionPolyTrace, ConstraintCompositionCoefficients,
     DefaultConstraintCommitment, DefaultConstraintEvaluator, DefaultTraceLde, EvaluationFrame,
-    FieldExtension, PartitionOptions, Proof, ProofOptions, Prover, StarkDomain, Trace,
+    FieldExtension, PartitionOptions, Proof, ProofOptions, Prover, StarkDomain,
     TraceInfo, TracePolyTable, TraceTable, TransitionConstraintDegree,
 };
 type H = Blake3_256<B>;
@@ -237,8 +237,8 @@ fn profile(label:&str,p:&Instance)->serde_json::Value{
     let mut wrong=p.clone();wrong.total_burn+=1;assert!(!verify_bytes(&wrong,&bytes));controls.push("burn");
     let mut wrong=p.clone();wrong.initial_standing[0]-=1;assert!(!verify_bytes(&wrong,&bytes));controls.push("initial standing");
     let mut wrong=p.clone();wrong.outputs[0][0]-=1;assert!(!verify_bytes(&wrong,&bytes));controls.push("capacity");
-    if p.outputs[0].len()>1 {
-        let mut wrong=p.clone();wrong.outputs[0].swap(0,1);
+    if let Some(j)=(1..p.outputs[0].len()).find(|&j|p.outputs[0][0]!=p.outputs[0][j]) {
+        let mut wrong=p.clone();wrong.outputs[0].swap(0,j);
         assert_ne!(wrong.outputs,p.outputs);assert!(!verify_bytes(&wrong,&bytes));controls.push("ordered capacity");
     }
     let mut wrong=p.clone();wrong.outputs[0][0]=MONEY;assert!(!verify_bytes(&wrong,&bytes));controls.push("inflated value");

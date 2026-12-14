@@ -25,8 +25,12 @@ Reproduce Q07 on Core 31.3 and instrument a disposable copy of the regtest code 
 
 ## Reproduction
 
-Use Q07 pinned upstream/Core/Lean setup. Run `bash research/qproof-09/run.sh` with BITCOIND and UPSTREAM set; all original Q07 source hashes verified first. Build `cd research/qproof-09/stark; cargo build --release --locked` once Cargo.lock is retained; run executable with path to research/qproof-07/evidence/replay.json. The CI pins the top-level Winterfell version, retains dependency resolution and test results. No GPU, network wallets or real funds. Both arms require independent successful execution before claiming pass.
+Use Q07 pinned upstream/Core/Lean setup. Run `bash research/qproof-09/run.sh` with BITCOIND and UPSTREAM set; all original Q07 source hashes verified first. Build `cd research/qproof-09/stark; cargo build --release --locked` once Cargo.lock is retained; run executable with path to research/qproof-07/evidence/replay.json. Cargo.lock retains the complete initial CI resolution; subsequent builds use --locked. No GPU, network wallets or real funds. Both arms require independent successful execution before claiming pass.
 
 ## Full-custody next gate
 
 Develop a composable cryptographic verifier trace that binds SHA2 compression, SLH verification and exact canonical signed messages to the actual Q07 statement. Test one genuine SLH signature proof first; benchmark all hash/circuit work and verify omitted-signature negative controls. Full G6 also needs authenticated outpoint DAG, chain evidence, root timestamp and observed conflict rules, budget/cache trace and external view freshness. Treat a proof over host-asserted booleans as a negative control, never a complete proof. Keep the parallel contract track and EspressoVM separate.
+
+## First CI outcome
+
+Run 49228794852, STARK job 151447571500, compiled successfully; the Q07-A proof and preceding public-input mutations reached the ordered-capacity negative control, which mistakenly swapped two identical 100000-satoshi capacities. The test asserted that the mutation must differ and stopped. Repaired the mutation to choose an actually unequal pair; retained the lockfile and failure receipt. Final proof benchmark pending the rerun.

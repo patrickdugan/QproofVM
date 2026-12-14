@@ -62,7 +62,6 @@ jobs:
           rustc --version
           cargo --version
           cd research/qproof-09/stark
-          cargo generate-lockfile
           cargo build --release --locked
           cargo tree --locked
       - name: Run proof frontier
