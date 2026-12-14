@@ -5,7 +5,7 @@ Base: 4aa4caff91ab40b7c2c4ddd320ceb3839af5bb86. Independent QproofVM. No actual 
 ## Status
 
 - Native synthetic SLH-DSA-SHA2-128f: 24/24 checks; exact deterministic receipt replay on OpenSSL 3.5.5. Ephemeral key generation; no key material committed.
-- Lean source: candidate, no compiler available locally, no successful Lean build claimed. Lean 4.19.0 target, no Mathlib dependency, no sorry or axioms declared in the source.
+- Lean 4.19.0 compilation: PASS in GitHub Actions at f388b3ca872e041d7943991b09ac6b99c98a8def (run 49189102346). 17 public theorems and one private arithmetic helper compiled. No Mathlib dependency, no sorry or custom axioms. Selected axiom audit in lean-ci.json. One unused-variable warning, no errors.
 - Bitcoin adapter, upstream root verification, actual script-recipient binding, zero-resolution authentication, wire decoder, reorg handling, global graph replay: outstanding.
 - Parallel research branch research/qproofvm-01 at 28cdf8da7d03a82d96809ed6984305a77e8d6275 (PR #1) designs a Q-Proof-native computation/optimistic contract layer. This branch is the lower-level standing kernel on PR #2's lineage. No changes to that branch. The contract layer can consume validated standing evidence; its seal uniqueness and native settlement gates remain separate.
 
@@ -40,4 +40,4 @@ Implement a pure verified-input adapter for upstream Type B receipts and canonic
 
 ## Lean
 
-Run lean Lean/QproofVM.lean from repository root on Lean 4.19.0. Inspect the printed axiom sets for all listed lemmas. Compilation and semantic audit remain required. In this research environment neither lean nor lake nor elan is installed, and GitHub DNS resolution from the container fails. The source is submitted for compilation, not represented as verified.
+Run lean Lean/QproofVM.lean from repository root on Lean 4.19.0. Inspect the printed axiom sets for all listed lemmas. Compilation passed on GitHub Actions; a semantic correspondence audit remains required. In this research environment neither lean nor lake nor elan is installed, and GitHub DNS resolution from the container fails; the compiler evidence comes from the pinned CI run recorded in lean-ci.json.
