@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "checks": 171,
+  "accepted_epochs": 8,
+  "continuations": 7,
+  "revocation_payload_bytes": 17124,
+  "limitations": [
+    "symbolic root/LMS signatures, parent replay and RAM archive; actual protocol codec, selection, and full execution replay",
+    "first epoch is a trusted fixture; epochs two through eight execute the continuation relation",
+    "native and integrated durable recursion qualification separate"
+  ],
+  "execution": "isolated V8; deterministic noncryptographic fixture hash, symbolic root/LMS oracles and RAM I/O; actual protocol codec, authorization and computation",
+  "node_sha256": "PENDING",
+  "native": "PENDING",
+  "syntax_checked": [
+    "settlement/epoch-continuation.cjs",
+    "settlement/delegated-successor.cjs",
+    "settlement/epoch-continuation-test.cjs",
+    "settlement/epoch-permit-revocation.cjs",
+    "settlement/bounded-lineage.cjs"
+  ]
+}
