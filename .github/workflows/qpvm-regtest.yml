@@ -36,6 +36,10 @@ jobs:
           diff -u receipts/qpvm05-compact.json run-receipts/qpvm05-compact.json
           node settlement/interactive.cjs > run-receipts/qpvm05-localization.json
           diff -u receipts/qpvm05-localization.json run-receipts/qpvm05-localization.json
+          node settlement/root-audit.cjs > run-receipts/qpvm06-root-model.json
+          diff -u receipts/qpvm06-root-model.json run-receipts/qpvm06-root-model.json
+          node settlement/audit-clock.cjs > run-receipts/qpvm06-clock.json
+          diff -u receipts/qpvm06-clock.json run-receipts/qpvm06-clock.json
       - name: Verify signed dynamic slot plan and transcript
         run: |
           set -euo pipefail
@@ -72,10 +76,17 @@ jobs:
         run: |
           set -euo pipefail
           node settlement/interactive-regtest.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm05-core.json
+      - name: Execute reconvergent trace audit and publication deadlines on regtest
+        env:
+          BITCOIND: /tmp/bitcoin-31.3/bin/bitcoind
+          BITCOIN_CLI: /tmp/bitcoin-31.3/bin/bitcoin-cli
+        run: |
+          set -euo pipefail
+          node settlement/root-regtest.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm06-core.json
       - name: Retain public synthetic receipts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: qpvm05-receipts
+          name: qpvm06-receipts
           path: run-receipts/
           if-no-files-found: ignore

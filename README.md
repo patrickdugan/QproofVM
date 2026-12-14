@@ -49,3 +49,7 @@ Upstream inspiration: [David Chaum's Q-Proof](https://github.com/timechainimmort
 ## QPVM-05
 
 [Compact checked XOR and authenticated interactive localization](docs/QPVM-05.md): full-byte checked XOR fits 193 opcodes and passed native Core 31.3. A signed 15-step funded plan localized a fault using six authenticated openings; the identical full-publication fraud witness was mined. All 126,199 new checks passed. Output authorization remains unresolved.
+
+## QPVM-06
+
+[Root-difference localization and canonical publication deadlines](docs/QPVM-06.md): a signed root audit finds reconvergent errors with logarithmic split queries and at most four authenticated state openings. Full-record chain publication supplies a reorg-sensitive local deadline policy. Reference suites passed; combined native campaign pending CI. Native payout and response-dependent penalties remain unresolved.

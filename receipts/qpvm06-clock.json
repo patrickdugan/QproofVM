@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "checks": 680,
+  "timing_grid_cases": 660,
+  "round_bound": 16,
+  "limitations": [
+    "verified local canonical chain scan assumed",
+    "full record publication; no opaque hash can satisfy response",
+    "deadlines measure inclusion, not responsibility",
+    "no consensus-enforced response penalty"
+  ]
+}
