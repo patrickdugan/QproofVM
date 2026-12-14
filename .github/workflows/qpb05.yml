@@ -1,0 +1,54 @@
+name: QPB-05 batched setup consent
+on:
+  push:
+    branches: ['research/qpb-05-batched-enrollment']
+    paths: ['research/qpb-05/**', '.github/workflows/qpb05.yml']
+  pull_request:
+    paths: ['research/qpb-05/**', '.github/workflows/qpb05.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  consent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: timechainimmortality/q-proof
+          ref: a87198d203ce30a7cd6c1361e1fa200554266688
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - name: Test genuine independent batch approvals
+        run: |
+          set -euo pipefail
+          test "$(git -C upstream rev-parse HEAD)" = a87198d203ce30a7cd6c1361e1fa200554266688
+          npm ci --prefix upstream/core --ignore-scripts --no-audit --no-fund
+          mkdir -p research/qpb-05/run-receipts
+          out="$PWD/research/qpb-05/run-receipts"
+          cp research/qpb-05/batch.ts upstream/core/qpb05-batch.ts
+          cp research/qpb-05/batch.test.ts upstream/core/qpb05-batch.test.ts
+          cd upstream/core
+          printf '%s\n' '{"extends":"./tsconfig.json","include":["qpb05-batch.ts","qpb05-batch.test.ts"]}' > tsconfig.qpb05.json
+          ./node_modules/.bin/tsc --project tsconfig.qpb05.json --noEmit
+          node --import tsx qpb05-batch.test.ts | tee "$out/consent.json"
+      - name: Compile conditional consent and signature-count theorems
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe  $RUNNER_TEMP/lean.tar.zst" | sha256sum --check
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/lean-4.19.0-linux/bin/lean" research/qpb-05/Consent.lean | tee research/qpb-05/run-receipts/lean.log
+          if grep -q sorryAx research/qpb-05/run-receipts/lean.log; then exit 1; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: qpb05-consent
+          path: research/qpb-05/run-receipts/
+          if-no-files-found: ignore
