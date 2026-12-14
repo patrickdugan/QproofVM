@@ -1,0 +1,312 @@
+{
+  "status": "QPROOF11_COMPONENT_SNARK_PASS",
+  "tested_source": "bb55dd5023e0b1332f30b8574be9e16d5223bcfd",
+  "backend": "ethereum/spartan-whir@14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+  "upstream": "415fe22f85de662fc7afa2a175ae870996ee83dc",
+  "jobs": [
+    {
+      "run_id": 49266292711,
+      "job_id": 151572797521,
+      "event": "push",
+      "run_url": "https://github.com/patrickdugan/QproofVM/actions/runs/49266292711",
+      "conclusion": "success",
+      "component": "hmsg",
+      "result": {
+        "backend": "ethereum/spartan-whir@14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+        "first_fors_root": "50cc5fb3e2d715765956230dace1cb53",
+        "fixture_sha256": "fc3cf3e8bc02a548eafb07af56e31ddf4c59dc5c9742d6c761478a955adba5c8",
+        "full_custody_proof": false,
+        "full_signature_proof": false,
+        "hmsg": "5d020338813b126cf929e54125ad9660b1936fdd02ef1d388b44b3ba8e952c10d506",
+        "profile": {
+          "changed_public_fields": [
+            "R",
+            "seed",
+            "public root",
+            "context",
+            "message",
+            "digest"
+          ],
+          "constraint_mutations_rejected": 6,
+          "constraints": 601373,
+          "label": "hmsg",
+          "malformed_proofs_rejected": 3,
+          "matrix_nonzeros": 3280552,
+          "median_verify_ms": 141.956042,
+          "pq_soundness_certified": false,
+          "precheck_ms": 209.702631,
+          "proof_bytes": 488235,
+          "proof_sha256": "3545200c05a511af60294ffccaf110c00a694b9413d54239375d15c5c2b31876",
+          "proof_statement_mutations_rejected": 12,
+          "prove_ms": 413.96954600000004,
+          "public_field_elements": 1037,
+          "public_raw_bytes": 1037,
+          "public_sha256": "0beb39e91e2e9127d7bfd1d1c9f4c5abe29b270483c9705f6f45e2a496371bf1",
+          "relation_sha256": "d6eb7bb57145e6ae8596ede249cd044a5b82dd20cd1218941fff754604d17870",
+          "security_config_classical_target_bits": 116,
+          "setup_ms": 269.702405,
+          "sha256_compressions": 20,
+          "status": "PASS",
+          "verifying_key_serialized_bytes": 65611473,
+          "witness_variables": 590416,
+          "zero_knowledge": false
+        },
+        "status": "QPROOF11_COMPONENT_SNARK_PASS"
+      },
+      "resources": [
+        "2026-12-14T10:34:31.4014765Z rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "2026-12-14T10:34:31.4114408Z cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "2026-12-14T10:36:07.8983179Z \tElapsed (wall clock) time (h:mm:ss or m:ss): 0:01.56",
+        "2026-12-14T10:36:07.8984915Z \tMaximum resident set size (kbytes): 480488"
+      ],
+      "artifact_metadata": [
+        {
+          "id": 16739638721,
+          "name": "qproof11-hmsg",
+          "size_in_bytes": 369539,
+          "digest": "sha256:95498d490b7034078f5c67713ede369ba0ae42274eb75fa633d643d36ec9c4bd",
+          "expired": false
+        }
+      ]
+    },
+    {
+      "run_id": 49266292711,
+      "job_id": 151572798085,
+      "event": "push",
+      "run_url": "https://github.com/patrickdugan/QproofVM/actions/runs/49266292711",
+      "conclusion": "success",
+      "component": "fors",
+      "result": {
+        "backend": "ethereum/spartan-whir@14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+        "first_fors_root": "50cc5fb3e2d715765956230dace1cb53",
+        "fixture_sha256": "fc3cf3e8bc02a548eafb07af56e31ddf4c59dc5c9742d6c761478a955adba5c8",
+        "full_custody_proof": false,
+        "full_signature_proof": false,
+        "hmsg": "5d020338813b126cf929e54125ad9660b1936fdd02ef1d388b44b3ba8e952c10d506",
+        "profile": {
+          "changed_public_fields": [
+            "seed",
+            "FORS index",
+            "tree",
+            "keypair",
+            "secret element",
+            "last sibling",
+            "root"
+          ],
+          "constraint_mutations_rejected": 7,
+          "constraints": 236486,
+          "label": "fors",
+          "malformed_proofs_rejected": 3,
+          "matrix_nonzeros": 1289956,
+          "median_verify_ms": 56.410659,
+          "pq_soundness_certified": false,
+          "precheck_ms": 120.344651,
+          "proof_bytes": 294463,
+          "proof_sha256": "b29d30f8d671e4711b63851a46341e9d20d3f21ff50bd10e648fbb52c6b8e48d",
+          "proof_statement_mutations_rejected": 14,
+          "prove_ms": 2067.150855,
+          "public_field_elements": 178,
+          "public_raw_bytes": 178,
+          "public_sha256": "83011408598018e445f73fd4ae781c4ee6c2f40e731a8db18075ff9ecccc529b",
+          "relation_sha256": "fb4c592f3ffbabbf763aaeeb9afed34992870dceea8024f6efc39b8f6b7e4ca5",
+          "security_config_classical_target_bits": 116,
+          "setup_ms": 132.67589199999998,
+          "sha256_compressions": 8,
+          "status": "PASS",
+          "verifying_key_serialized_bytes": 25799493,
+          "witness_variables": 232340,
+          "zero_knowledge": false
+        },
+        "status": "QPROOF11_COMPONENT_SNARK_PASS"
+      },
+      "resources": [
+        "2026-12-14T10:34:39.5227194Z rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "2026-12-14T10:34:39.5436370Z cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "2026-12-14T10:36:38.9177889Z \tElapsed (wall clock) time (h:mm:ss or m:ss): 0:02.59",
+        "2026-12-14T10:36:38.9180731Z \tMaximum resident set size (kbytes): 159972"
+      ],
+      "artifact_metadata": [
+        {
+          "id": 16738874635,
+          "name": "qproof11-fors",
+          "size_in_bytes": 271500,
+          "digest": "sha256:4f277921bbfa87effa17f94b9b32a8157c9606e125344ec307006599f22fd92c",
+          "expired": false
+        }
+      ]
+    },
+    {
+      "run_id": 49266334366,
+      "job_id": 151572939731,
+      "event": "pull_request",
+      "run_url": "https://github.com/patrickdugan/QproofVM/actions/runs/49266334366",
+      "conclusion": "success",
+      "component": "hmsg",
+      "result": {
+        "backend": "ethereum/spartan-whir@14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+        "first_fors_root": "50cc5fb3e2d715765956230dace1cb53",
+        "fixture_sha256": "fc3cf3e8bc02a548eafb07af56e31ddf4c59dc5c9742d6c761478a955adba5c8",
+        "full_custody_proof": false,
+        "full_signature_proof": false,
+        "hmsg": "5d020338813b126cf929e54125ad9660b1936fdd02ef1d388b44b3ba8e952c10d506",
+        "profile": {
+          "changed_public_fields": [
+            "R",
+            "seed",
+            "public root",
+            "context",
+            "message",
+            "digest"
+          ],
+          "constraint_mutations_rejected": 6,
+          "constraints": 601373,
+          "label": "hmsg",
+          "malformed_proofs_rejected": 3,
+          "matrix_nonzeros": 3280552,
+          "median_verify_ms": 114.999722,
+          "pq_soundness_certified": false,
+          "precheck_ms": 259.727144,
+          "proof_bytes": 487851,
+          "proof_sha256": "7803b7b07a5fc14d7d565a901446d29e62fa29bd25ee346bb8ee6f28b181b0bb",
+          "proof_statement_mutations_rejected": 12,
+          "prove_ms": 313.988547,
+          "public_field_elements": 1037,
+          "public_raw_bytes": 1037,
+          "public_sha256": "0beb39e91e2e9127d7bfd1d1c9f4c5abe29b270483c9705f6f45e2a496371bf1",
+          "relation_sha256": "d6eb7bb57145e6ae8596ede249cd044a5b82dd20cd1218941fff754604d17870",
+          "security_config_classical_target_bits": 116,
+          "setup_ms": 292.341717,
+          "sha256_compressions": 20,
+          "status": "PASS",
+          "verifying_key_serialized_bytes": 65611473,
+          "witness_variables": 590416,
+          "zero_knowledge": false
+        },
+        "status": "QPROOF11_COMPONENT_SNARK_PASS"
+      },
+      "resources": [
+        "2026-12-14T10:35:00.5413051Z rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "2026-12-14T10:35:00.5494265Z cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "2026-12-14T10:36:33.8412894Z \tElapsed (wall clock) time (h:mm:ss or m:ss): 0:01.40",
+        "2026-12-14T10:36:33.8414894Z \tMaximum resident set size (kbytes): 480504"
+      ],
+      "artifact_metadata": [
+        {
+          "id": 16740099774,
+          "name": "qproof11-hmsg",
+          "size_in_bytes": 369173,
+          "digest": "sha256:3e2c0fa4f3fb308a36896d53e5d500215e81ecb3c3fea85ce7f9ed43c96b617e",
+          "expired": false
+        }
+      ]
+    },
+    {
+      "run_id": 49266334366,
+      "job_id": 151572940286,
+      "event": "pull_request",
+      "run_url": "https://github.com/patrickdugan/QproofVM/actions/runs/49266334366",
+      "conclusion": "success",
+      "component": "fors",
+      "result": {
+        "backend": "ethereum/spartan-whir@14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+        "first_fors_root": "50cc5fb3e2d715765956230dace1cb53",
+        "fixture_sha256": "fc3cf3e8bc02a548eafb07af56e31ddf4c59dc5c9742d6c761478a955adba5c8",
+        "full_custody_proof": false,
+        "full_signature_proof": false,
+        "hmsg": "5d020338813b126cf929e54125ad9660b1936fdd02ef1d388b44b3ba8e952c10d506",
+        "profile": {
+          "changed_public_fields": [
+            "seed",
+            "FORS index",
+            "tree",
+            "keypair",
+            "secret element",
+            "last sibling",
+            "root"
+          ],
+          "constraint_mutations_rejected": 7,
+          "constraints": 236486,
+          "label": "fors",
+          "malformed_proofs_rejected": 3,
+          "matrix_nonzeros": 1289956,
+          "median_verify_ms": 43.696479000000004,
+          "pq_soundness_certified": false,
+          "precheck_ms": 91.109347,
+          "proof_bytes": 294463,
+          "proof_sha256": "b29d30f8d671e4711b63851a46341e9d20d3f21ff50bd10e648fbb52c6b8e48d",
+          "proof_statement_mutations_rejected": 14,
+          "prove_ms": 1574.689571,
+          "public_field_elements": 178,
+          "public_raw_bytes": 178,
+          "public_sha256": "83011408598018e445f73fd4ae781c4ee6c2f40e731a8db18075ff9ecccc529b",
+          "relation_sha256": "fb4c592f3ffbabbf763aaeeb9afed34992870dceea8024f6efc39b8f6b7e4ca5",
+          "security_config_classical_target_bits": 116,
+          "setup_ms": 101.885953,
+          "sha256_compressions": 8,
+          "status": "PASS",
+          "verifying_key_serialized_bytes": 25799493,
+          "witness_variables": 232340,
+          "zero_knowledge": false
+        },
+        "status": "QPROOF11_COMPONENT_SNARK_PASS"
+      },
+      "resources": [
+        "2026-12-14T10:35:00.4345782Z rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "2026-12-14T10:35:00.4434367Z cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "2026-12-14T10:36:36.8484975Z \tElapsed (wall clock) time (h:mm:ss or m:ss): 0:01.97",
+        "2026-12-14T10:36:36.8486604Z \tMaximum resident set size (kbytes): 159980"
+      ],
+      "artifact_metadata": [
+        {
+          "id": 16741285523,
+          "name": "qproof11-fors",
+          "size_in_bytes": 271509,
+          "digest": "sha256:bbb56de26b275a3009bde9f16f0c604cb24b0917d86559037e3000ce35347873",
+          "expired": false
+        }
+      ]
+    }
+  ],
+  "tested_blobs": [
+    {
+      "path": ".github/workflows/qproof11-whir.yml",
+      "blob": "ec6c5a13c82cc5bb41e650ff6e825f58e4256e0b"
+    },
+    {
+      "path": "research/qproof-10/core/Cargo.toml",
+      "blob": "45f61c8e76b0630af76f98432a895706a2225961"
+    },
+    {
+      "path": "research/qproof-10/core/src/lib.rs",
+      "blob": "c1e07aeb53da9fafc18c9e8df2c55e7c43878acb"
+    },
+    {
+      "path": "research/qproof-10/fixtures.ts",
+      "blob": "5ef901485d32e527a40c689e8e7deb8646db03e4"
+    },
+    {
+      "path": "research/qproof-10/native/Cargo.lock",
+      "blob": "bd4d84e91157129d463a4f1c64a4877d4bd7250d"
+    },
+    {
+      "path": "research/qproof-10/native/Cargo.toml",
+      "blob": "eb54ead8eadb9eaef683d28dc12cd776393945e2"
+    },
+    {
+      "path": "research/qproof-10/native/src/main.rs",
+      "blob": "39635714fcf925669b58a1667c4be2bb3d615d48"
+    },
+    {
+      "path": "research/qproof-11/components.rs",
+      "blob": "25b84db2006fe226c73a1a62fcc86d0d3cdb0f8d"
+    }
+  ],
+  "limitations": {
+    "full_signature": false,
+    "full_custody": false,
+    "recursive": false,
+    "zero_knowledge": false,
+    "pq_soundness_certified": false,
+    "artifact_zip_contents_independently_downloaded": false
+  }
+}
