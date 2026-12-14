@@ -18,6 +18,10 @@ async function main(){
   let running=false;
   try {
     runBin(daemon,[...base,"-daemon","-listen=0","-connect=0","-discover=0","-dnsseed=0","-fallbackfee=0.0002","-server=1"]);running=true;
+    // bitcoin-cli -rpcwait still requires the authentication cookie to exist.
+    const cookie=path.join(datadir,"regtest",".cookie");
+    for(let i=0;i<600&&!fs.existsSync(cookie);i++)await new Promise(r=>setTimeout(r,100));
+    if(!fs.existsSync(cookie))throw Error("regtest RPC cookie did not appear");
     const info=JSON.parse(runBin(cli,[...base,"-rpcwait","-rpcwaittimeout=60","getblockchaininfo"]));ok(info.chain==="regtest","isolated regtest");
     const version=rpc("getnetworkinfo").version;
     rpc("createwallet","qpvm");

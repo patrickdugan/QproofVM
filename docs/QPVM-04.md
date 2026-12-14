@@ -73,3 +73,5 @@ node settlement/dynamic-regtest.cjs > /tmp/qpvm04-core.json
 ```
 
 Use the previously pinned Core 31.3 binary. The runner only starts a temporary isolated regtest daemon. Native receipts are recorded by CI.
+
+First CI attempt (49204220738) reproduced all deterministic receipts, then hit the existing regtest runner's RPC authentication-cookie startup race before any native cases. Both runners now explicitly wait for the cookie before invoking bitcoin-cli -rpcwait. No native result is inferred from that failed attempt.
