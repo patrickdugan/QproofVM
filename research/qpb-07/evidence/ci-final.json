@@ -1,0 +1,187 @@
+{
+  "status": "QPB07_STABLE_LINEAGE_SUBRELATION_PASS",
+  "tested_source": "d8c5297b3df35409d5a49ec5b06f1c291520c57f",
+  "runs": [
+    {
+      "run": 49331392157,
+      "job": 151801228164,
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49331392157",
+      "event": "push",
+      "conclusion": "success",
+      "artifact": {
+        "id": 16779195155,
+        "bytes": 1263,
+        "sha256": "23c274f17c0c540bb67cc450ab5aac9b2f12ea61b29e10b2dbac063e272c9a27",
+        "download_sha256_crc": "PASS"
+      }
+    },
+    {
+      "run": 49331407179,
+      "job": 151801281764,
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49331407179",
+      "event": "pull_request",
+      "conclusion": "success",
+      "artifact": {
+        "id": 16775729306,
+        "bytes": 1263,
+        "sha256": "669dc773a3f82a1a210488df4b2a71789016932f9a0f0ad559ac953dd7cdbf73",
+        "download_sha256_crc": "PASS"
+      }
+    }
+  ],
+  "fixture": {
+    "status": "QPB07_STABLE_LINEAGE_SUBRELATION_PASS",
+    "checks": 41,
+    "check_names": [
+      "first retained standing",
+      "first sink destruction",
+      "first fee destruction",
+      "explicit zero retained",
+      "root proof ID unchanged by event",
+      "same old signature bytes",
+      "stable scope",
+      "different retained head",
+      "stable prior fact root 0",
+      "stable prior fact root 1",
+      "stable prior fact output 2",
+      "stable prior fact output 3",
+      "stable prior fact output 4",
+      "old receipt still verifies",
+      "new root verified",
+      "combined standing",
+      "second sink destruction",
+      "second fee destruction",
+      "both signatures required",
+      "zero-only continuation",
+      "no signature from zero owner",
+      "all historical issuance conserved",
+      "missing earlier link",
+      "missing descriptor",
+      "changed initial standing",
+      "omitted retained prefix",
+      "old head cannot select new history",
+      "altered allocation",
+      "invalid SLH",
+      "missing positive owner",
+      "duplicate positive owner",
+      "cross-scope receipt refused",
+      "different local event refuses old receipt",
+      "duplicate event cannot consume root twice",
+      "value inflation refused",
+      "unknown input not treated as zero",
+      "stale pre-append view",
+      "current head depth loss",
+      "explicit historical prefix still eligible",
+      "restored stable proof IDs",
+      "isolated network"
+    ],
+    "core_version": 310300,
+    "actual_batch_consent": true,
+    "actual_ots": true,
+    "abstract_events": 3,
+    "native_settlement": false,
+    "prior_signature_reused": true,
+    "stable_prior_facts": 5,
+    "epochs": 2,
+    "catalog_roots": 3,
+    "old_scope_unchanged": true,
+    "first_standing": 90000,
+    "merged_standing": 220000,
+    "zero_standing": 0,
+    "sink_destruction": 30000,
+    "fee_destruction": 0,
+    "signature_checks_before": [
+      3,
+      1
+    ],
+    "signature_checks_after": [
+      6,
+      3
+    ],
+    "raw_custody_signature_bytes": 51264,
+    "canonical_link_bytes": [
+      24063,
+      47346,
+      661
+    ],
+    "old_v3_migrated": false,
+    "full_native_graph": false,
+    "locally_selected_abstract_event_inventory": true,
+    "keys_retained": false
+  },
+  "lean": {
+    "theorems": 8,
+    "log": "'QPB07.retained_lookup' depends on axioms: [propext, Quot.sound]\n'QPB07.retained_inputs' depends on axioms: [propext, Quot.sound]\n'QPB07.retained_manifest' depends on axioms: [propext, Quot.sound]\n'QPB07.retained_verification' does not depend on any axioms\n'QPB07.no_creation' depends on axioms: [propext, Quot.sound]\n'QPB07.zero_ancestry' depends on axioms: [propext, Quot.sound]\n'QPB07.missing_catalog' depends on axioms: [propext]\n'QPB07.missing_event' depends on axioms: [propext]\n"
+  },
+  "source_blobs": [
+    {
+      "path": ".github/workflows/qpb07.yml",
+      "blob": "7647068791e8328fa7e9d19f981bb710800ec66c"
+    },
+    {
+      "path": "research/qpb-01/driver.py",
+      "blob": "8fa39ac4ba5a4edb8d0da806749dd9454ea48fd1"
+    },
+    {
+      "path": "research/qpb-01/standing.ts",
+      "blob": "ee4f0f1fdbe67394e8ed685606f4b8fca773aa40"
+    },
+    {
+      "path": "research/qpb-02/sink.d.mts",
+      "blob": "051a5ad031db6fcfec2097c61509de9f24a03f40"
+    },
+    {
+      "path": "research/qpb-02/sink.mjs",
+      "blob": "36551db72b3f48f5a65f301aa45920589dd8a8f9"
+    },
+    {
+      "path": "research/qpb-05/batch.ts",
+      "blob": "6e6fb6ca4a07eca5d3df9cdbe71d86bd495a2403"
+    },
+    {
+      "path": "research/qpb-06/catalog.ts",
+      "blob": "012e1c0c77c516b652786c044dc47f04796e7ea9"
+    },
+    {
+      "path": "research/qpb-06/timestamp.ts",
+      "blob": "440614bd83bebeb5794aa2cf0bca25b363cb262a"
+    },
+    {
+      "path": "research/qpb-07/Lineage.lean",
+      "blob": "9f9ac7966af519c734581a9ca48512ae8fb8fae0"
+    },
+    {
+      "path": "research/qpb-07/custody.test.ts",
+      "blob": "7985f214f1da17cda1bee46bb015ddd9a81faf0e"
+    },
+    {
+      "path": "research/qpb-07/custody.ts",
+      "blob": "e1eca993fa3f4d2ccb573eff1ece28d1a5b5541e"
+    },
+    {
+      "path": "research/qproof-07/chain.py",
+      "blob": "223f7a41fbad7e88c8a8fa552521d0b8d88d176d"
+    },
+    {
+      "path": "research/qproof-07/gym.py",
+      "blob": "4e9efe9f6cef58913fc608495397e0b80c6308a0"
+    }
+  ],
+  "artifact_blobs": {
+    "research/qpb-07/evidence/lineage.json": "23eaf370559cabf60f19faa1c58a99dfd06b48b5",
+    "research/qpb-07/evidence/lean.log": "87fa86a7daed6d59653ad83663cd755581a1da1c"
+  },
+  "verified_file_hashes": [
+    {
+      "path": "lineage.json",
+      "bytes": 2156,
+      "sha256": "4fe7fcb5fadd788b841072f7e1151f405897dfd3056c632765436c63e436e708"
+    },
+    {
+      "path": "lean.log",
+      "bytes": 485,
+      "sha256": "1e779f67bf556cac34efdd98ad9534d8ac6d5b5ca64501991542a8ae681d90d6"
+    }
+  ],
+  "limits": "Actual enrollment funding, signatures and timestamps. Abstract receiver-selected accounting events only; no native settlement, recipient script verification on continuation, conflict completeness, production storage, or old v3 migration."
+}
