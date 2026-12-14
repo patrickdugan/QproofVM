@@ -80,21 +80,61 @@ function createRotationKit(p,wire,registration,retirement,shadowVerify){
     return {version:1,generation,previous:registration.id(previous),next:registration.id(next),reason,evidence_id:reason==="reuse"?retirement.proofId(evidence):ZERO};
   }
   const id=s=>p.objectHash("QPVM/LMS/ROTATION/v1",s);
-  function replay(trust,genesis,steps){
-    need(trust&&typeof trust.public_key==="string"&&trust.public_key.length===67&&typeof trust.initial_pin==="string"&&Array.isArray(steps)&&steps.length<=128,"local trust/history");
-    const scope=trust.scope,pub=trust.public_key;
-    let head=delegation(scope,pub,genesis),entry=genesis;
+  function start(trust,genesis){
+    need(trust&&typeof trust.public_key==="string"&&trust.public_key.length===67&&typeof trust.initial_pin==="string","local trust/history");
+    const scope=trust.scope,pub=trust.public_key,head=delegation(scope,pub,genesis);
     need(registration.id(head)===trust.initial_pin,"initial pin");
-    const used=new Set([retirement.keyId(head.lms_public_key)]),identifiers=new Set([head.lms_public_key.slice(16,48)]);
-    for(let i=0;i<steps.length;i++){
-      const s=steps[i];need(exact(s,["next","statement","signature","evidence"]),"rotation entry");
-      const next=delegation(scope,pub,s.next),expect=statement(i+1,head,next,s.statement?.reason,s.evidence);
-      need(wire.same(s.statement,expect)&&shadowVerify(expect,s.signature,pub,C),"rotation signature or scope");
-      const key=retirement.keyId(next.lms_public_key);need(!used.has(key)&&!identifiers.has(next.lms_public_key.slice(16,48)),"previous LMS key or tree identifier cannot return");
-      need(next.policy.activation_height>=head.policy.activation_height+head.policy.window+head.policy.min_depth-1,"overlapping registration windows");
-      used.add(key);identifiers.add(next.lms_public_key.slice(16,48));head=next;entry=s.next;
+    return {scope,pub,head,entry:genesis,generation:0,used:new Set([retirement.keyId(head.lms_public_key)]),identifiers:new Set([head.lms_public_key.slice(16,48)])};
+  }
+  function advance(state,s){
+    need(state.generation<128&&exact(s,["next","statement","signature","evidence"]),"rotation entry");
+    const next=delegation(state.scope,state.pub,s.next),expect=statement(state.generation+1,state.head,next,s.statement?.reason,s.evidence);
+    need(wire.same(s.statement,expect)&&shadowVerify(expect,s.signature,state.pub,C),"rotation signature or scope");
+    const key=retirement.keyId(next.lms_public_key),identifier=next.lms_public_key.slice(16,48);
+    need(!state.used.has(key)&&!state.identifiers.has(identifier),"previous LMS key or tree identifier cannot return");
+    need(next.policy.activation_height>=state.head.policy.activation_height+state.head.policy.window+state.head.policy.min_depth-1,"overlapping registration windows");
+    state.used.add(key);state.identifiers.add(identifier);state.head=next;state.entry=s.next;state.generation++;
+    return state;
+  }
+  const result=state=>({generation:state.generation,head:state.entry,pin:registration.id(state.head),historical_key_ids:[...state.used]});
+  function replay(trust,genesis,steps){
+    need(Array.isArray(steps)&&steps.length<=128,"local trust/history");
+    const state=start(trust,genesis);for(const s of steps)advance(state,s);
+    return result(state);
+  }
+  // The only constructor for a prepared history verifies every locally
+  // supplied entry. Its closure owns defensive copies; a remote digest
+  // cannot construct a validation cache. Never use this for adoption.
+  function prepareHistory(trust,genesis,steps){
+    need(Array.isArray(steps)&&steps.length<=128,"local trust/history");
+    const copy=x=>JSON.parse(p.canonical(x)),t=copy(trust),g=copy(genesis),xs=copy(steps);
+    const snapshot=s=>({...s,used:new Set(s.used),identifiers:new Set(s.identifiers)});
+    const state=start(t,g),states=[snapshot(state)],ids=xs.map(s=>id(s.statement));
+    const commits=[p.objectHash("QPVM/LMS/PINNED-HISTORY/v1",{scope:t.scope,public_key:t.public_key,initial_pin:t.initial_pin})];
+    for(let i=0;i<xs.length;i++){
+      advance(state,xs[i]);states.push(snapshot(state));
+      commits.push(p.H("QPVM/LMS/PINNED-HISTORY/STEP/v1",p.bytes(commits[i]),p.bytes(ids[i])));
     }
-    return {generation:steps.length,head:entry,pin:registration.id(head),historical_key_ids:[...used]};
+    function context(i){
+      need(uint(i,xs.length),"prefix index");
+      return copy({generation:i,prefix_id:commits[i],previous:states[i].head,initial_pin:t.initial_pin,scope:t.scope,known:i<xs.length?xs[i]:null,known_id:i<xs.length?ids[i]:null});
+    }
+    function verifyNext(i,step){
+      need(uint(i,xs.length)&&i<128,"prefix index");
+      const s=copy(step);
+      advance(snapshot(states[i]),s);
+      return s;
+    }
+    function fullFork(i,other){
+      const c=context(i);need(c.known,"known arm unavailable");
+      const s=verifyNext(i,other),otherId=id(s.statement);
+      need(otherId!==c.known_id,"same rotation statement");
+      const [first,second]=otherId<c.known_id?[s,c.known]:[c.known,s];
+      const evidence={version:1,initial_pin:t.initial_pin,prefix:copy(xs.slice(0,i)),first,second};
+      const evidence_id=p.objectHash("QPVM/LMS/FORK/v1",{initial_pin:t.initial_pin,prefix:ids.slice(0,i),first:id(first.statement),second:id(second.statement)});
+      return {evidence,evidence_id};
+    }
+    return Object.freeze({length:xs.length,context,verifyNext,fullFork});
   }
   function checkAppend(trust,genesis,steps,step,local){
     const old=replay(trust,genesis,steps),candidate=replay(trust,genesis,[...steps,step]);
@@ -104,7 +144,7 @@ function createRotationKit(p,wire,registration,retirement,shadowVerify){
     need(local.approved_rotation===id(step.statement),"locally agreed successor rotation");
     return candidate;
   }
-  return {C,statement,id,replay,checkAppend};
+  return {C,statement,id,replay,checkAppend,prepareHistory};
 }
 
 module.exports={createRetirementKit,createRotationKit};

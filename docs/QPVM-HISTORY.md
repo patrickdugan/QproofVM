@@ -77,3 +77,7 @@ Upstream inspiration: [David Chaum's Q-Proof](https://github.com/timechainimmort
 ## QPVM-12
 
 [Compact signed lineage evidence and approved recovery publication](../docs/QPVM-12.md): exact binary fork proof, deduplicated retirement evidence, authenticated fragments and a 36-byte pre-agreed recovery marker. All 369 new checks passed, including a 169-vB approved-choice publication, actual reorg-gated recovery, and a mined three-fragment 71,288-byte binary fork proof. The historical real-signature roundtrip also passed. Existing local trust and native payout boundaries remain.
+
+## QPVM-13
+
+[QPVM-13: locally verified known-arm fork transport](QPVM-13.md). 112 new checks passed. Conditional QPK3 transmits 34,308 bytes given the verified local arm and 37,080 with separate reuse evidence. Full CI and actual isolated native transport passed; the full signed proof and durable journal remain the authority.

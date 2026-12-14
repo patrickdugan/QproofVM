@@ -1,0 +1,75 @@
+{
+  "status": "PASS",
+  "checks": 75,
+  "modes": [
+    {
+      "generation": 1,
+      "qpf2_bytes": 71288,
+      "qpk3_bytes": 34308,
+      "retirement_mode": 2
+    },
+    {
+      "generation": 1,
+      "qpf2_bytes": 74060,
+      "qpk3_bytes": 37080,
+      "retirement_mode": 1
+    },
+    {
+      "generation": 1,
+      "qpf2_bytes": 71288,
+      "qpk3_bytes": 34308,
+      "retirement_mode": 0
+    }
+  ],
+  "scaling": [
+    {
+      "generation": 2,
+      "qpf2_bytes": 105527,
+      "qpk3_bytes": 34308,
+      "retirement_mode": 0
+    },
+    {
+      "generation": 4,
+      "qpf2_bytes": 174005,
+      "qpk3_bytes": 34308,
+      "retirement_mode": 0
+    },
+    {
+      "generation": 8,
+      "qpf2_bytes": 310961,
+      "qpk3_bytes": 34308,
+      "retirement_mode": 0
+    },
+    {
+      "generation": 16,
+      "qpf2_bytes": 584873,
+      "qpk3_bytes": 34308,
+      "retirement_mode": 0
+    },
+    {
+      "generation": 32,
+      "qpf2_bytes": 1132697,
+      "qpk3_bytes": 34308,
+      "retirement_mode": 0
+    },
+    {
+      "generation": 64,
+      "qpf2_bytes": 2228345,
+      "qpk3_bytes": 34308,
+      "retirement_mode": 0
+    },
+    {
+      "generation": 128,
+      "qpf2_bytes": 4419641,
+      "qpk3_bytes": 34308,
+      "retirement_mode": 0
+    }
+  ],
+  "fragment_count": 2,
+  "fragment_payload_bytes": 34456,
+  "limitations": [
+    "symbolic signatures in model",
+    "QPK3 requires locally verified exact common prefix and known arm",
+    "journal import remains full replay"
+  ]
+}
