@@ -23,3 +23,7 @@ Only one child continuation per parent journal is supported. The new records use
 - CI retains prior QPVM-16A/B and earlier campaigns separately.
 
 The extra root signature is an explicit scope expansion (17,088 raw bytes); the LMS link adds 1,292 raw bytes. This is not unlimited root-free delegation. The next stage is historical replay and full acceptance of the second actual anchor, then generalized lineage with explicit cross-purpose slot custody and revocation policies.
+
+## Follow-up controls
+
+Cache authenticated carrier bytes separately from their publication eligibility. Exact retransmissions observed outside the window cannot suppress an eligible in-window copy. The model checks this for both the link and child registration. The native campaign also introduces an actual public-fixture LMS same-slot proof spanning the predecessor plan registration and new continuation link; a separate peer must retain retirement and freeze its descendant after reopen. The positive branches do not receive that counterfactual proof.

@@ -70,6 +70,13 @@ function run(hash){
  parentStatus="ACCEPTED_SUCCESSOR_FROZEN";ok(st.bind(live,bundle).status==="CONTINUATION_ANCESTOR_FROZEN","inherited ancestor revocation");
  parentStatus="ACCEPTED_SUCCESSOR_CURRENT";
  function ready(){const x=setup(),s=x.open();ok(s.pin(ctx(31),permit,sig).status==="CONTINUATION_PERMIT_PINNED","independent pin");ok(s.adopt(ctx(34,[marker]),desc).status==="CONTINUATION_CHILD_ADOPTED","independent adoption");return x}
+ const repeat=setup(),repeatStore=repeat.open();
+ ok(repeatStore.pin(ctx(31),permit,sig).status==="CONTINUATION_PERMIT_PINNED","repeat fixture pin");
+ ok(repeatStore.adopt(ctx(34,[ev(31,choice),marker]),desc).publication.height===32,"earlier out-of-window duplicate cannot suppress eligible link");
+ ok(repeatStore.select(ctx(39,[ev(31,choice),marker,ev(35,rA),a])).selected.height===36,"earlier duplicate cannot suppress eligible registration");
+ const oldRegistration=auth(parentKey,L.authority_id,h(77),3,3);
+ const crossPurpose=ret.proof(parentKey,oldRegistration,choice);
+ ok(ret.validate(crossPurpose,parentKey)&&ret.summarize(parentKey,[oldRegistration,choice]).status==="LMS_KEY_RETIRED","cross-purpose registration/link same-slot proof");
  const conflict=ready();
  ok(conflict.open().select(ctx(40,[marker,a,ev(40,second)])).status==="CONTINUATION_CHOICE_CONFLICT","late distinct link body");
  ok(conflict.open().select(live).status==="CONTINUATION_CHOICE_CONFLICT","link conflict persists after orphan");

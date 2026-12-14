@@ -105,16 +105,21 @@ function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext){
      if(stored)need(s.observe(stored),"invalid retained link");
      if(fork){need(stored&&s.observe(fork)&&stored.body!==fork.body,"invalid retained link conflict");return {status:"CONTINUATION_CHOICE_CONFLICT"}}
      let first=stored,chosen=null,attempts=0;
-     const seen=new Set();
+     const seen=new Map();
      for(const e of events){
-       if(seen.has(e.script))continue;seen.add(e.script);
-       const rec=reg.decode(e.script);
-       if(!rec||rec.delegation!==s.link_id)continue;
-       if(++attempts>128)return {status:"CONTINUATION_OBSERVATION_BUDGET"};
-       const v=s.observe(rec);if(!v)continue;
-       if(!first){put("link-first",rec);first=rec}
-       if(first.body!==rec.body){put("link-conflict",rec);return {status:"CONTINUATION_CHOICE_CONFLICT"}}
-       if(!chosen&&e.height>g.publication_from&&e.height<=g.publication_end)chosen={record:rec,publication:loc(e)};
+       // Cache authentication, not eligibility. A byte-identical carrier
+       // first seen outside the window may be retransmitted inside it.
+       if(!seen.has(e.script)){
+         const rec=reg.decode(e.script);
+         if(!rec||rec.delegation!==s.link_id){seen.set(e.script,null);continue}
+         if(++attempts>128)return {status:"CONTINUATION_OBSERVATION_BUDGET"};
+         if(!s.observe(rec)){seen.set(e.script,null);continue}
+         if(!first){put("link-first",rec);first=rec}
+         if(first.body!==rec.body){put("link-conflict",rec);return {status:"CONTINUATION_CHOICE_CONFLICT"}}
+         seen.set(e.script,rec);
+       }
+       const rec=seen.get(e.script);
+       if(rec&&!chosen&&e.height>g.publication_from&&e.height<=g.publication_end)chosen={record:rec,publication:loc(e)};
      }
      if(r.v.tip_height<g.publication_end+g.min_depth-1)return {status:"CONTINUATION_WINDOW_UNSETTLED"};
      return chosen?{status:"CONTINUATION_CHOICE_SELECTED",...chosen}:{status:"CONTINUATION_NO_CHOICE"};
@@ -153,21 +158,27 @@ function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext){
        if(!same(x.publication,a.publication)||!same(x.record,a.record)||r.v.tip_height<a.adoption_height)return {status:"CONTINUATION_CHOICE_REORG"};
        const archive=io.archive(a.descriptor.lms_public_key,false);
        let state=archive.status();if(state.status==="LMS_KEY_RETIRED")return state;
-       const g=r.s.permit,end=g.activation_height+g.window,seen=new Set();
+       const g=r.s.permit,end=g.activation_height+g.window,seen=new Map();
        let first=null,attempts=0;
        for(const e of events){
-         if(seen.has(e.script))continue;seen.add(e.script);
          if(!/^6a4d[0-9a-f]{4}(51504c39|51505230)/.test(e.script))continue;
-         if(++attempts>128)return {status:"CONTINUATION_OBSERVATION_BUDGET"};
-         const rec=reg.decode(e.script);
-         if(rec){
-           const v=ret.observe(a.descriptor.lms_public_key,rec);if(!v)continue;
-           state=archive.observe(rec);if(state.status==="LMS_KEY_RETIRED")return state;
-           if(!first&&rec.delegation===a.child_id&&e.height>g.activation_height&&e.height<=end)first={...rec,...loc(e)};
-         }else{
-           const proof=ret.decode(e.script);
-           if(proof&&proof.public_key===a.descriptor.lms_public_key){state=archive.importProof(proof);if(state.status==="LMS_KEY_RETIRED")return state}
+         if(!seen.has(e.script)){
+           if(++attempts>128)return {status:"CONTINUATION_OBSERVATION_BUDGET"};
+           const rec=reg.decode(e.script);
+           if(rec){
+             const v=ret.observe(a.descriptor.lms_public_key,rec);
+             if(v){
+               state=archive.observe(rec);if(state.status==="LMS_KEY_RETIRED")return state;
+               seen.set(e.script,rec);
+             }else seen.set(e.script,null);
+           }else{
+             const proof=ret.decode(e.script);
+             if(proof&&proof.public_key===a.descriptor.lms_public_key){state=archive.importProof(proof);if(state.status==="LMS_KEY_RETIRED")return state}
+             seen.set(e.script,null);
+           }
          }
+         const rec=seen.get(e.script);
+         if(rec&&!first&&rec.delegation===a.child_id&&e.height>g.activation_height&&e.height<=end)first={...rec,...loc(e)};
        }
        if(!live(r))return {status:"CONTINUATION_RECOVERY_GUARD"};
        if(r.v.tip_height<end+g.min_depth-1)return {status:"CONTINUATION_REGISTRATION_UNSETTLED"};

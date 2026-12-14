@@ -250,6 +250,8 @@ async function main(){
       ok(current(main).status==="ACCEPTED_SUCCESSOR_CURRENT","original canonical anchor restored");
       let continuationReceipt=null;
       if(continue17){
+        const peerAccepted=accept(peer);
+        ok(peerAccepted.status==="DELEGATED_SUCCESSOR_ACCEPTED"&&peerAccepted.record_id===a.record_id,"independent peer for cross-purpose retirement control");
         const {createContinuationKit}=require("./epoch-continuation.cjs");
         const kit17=createContinuationKit(p,wire,pins,tickets,retirement,b.xo,q.C.plan),L=main.store.continuationLineage();
         ok(L.record_id===a.record_id&&L.registration_key===keyA&&L.historical_keys.length===3,"exact accepted mixed-mode ancestor lineage");
@@ -269,13 +271,13 @@ async function main(){
             child_binding:childBinding};
         }
         const st=x=>x.store.continuation;
-        for(const x of [main,revoked])ok(st(x).pin(childContext(x),permit17,sig17).status==="CONTINUATION_PERMIT_PINNED","root opt-in continuation permit "+x.name);
+        for(const x of [main,revoked,peer])ok(st(x).pin(childContext(x),permit17,sig17).status==="CONTINUATION_PERMIT_PINNED","root opt-in continuation permit "+x.name);
         const linkSig=k.hex(signAfterReserve(successorLedger,successorId,3,()=>successor.sign(3,tickets.message(s17.link_id,choiceBody),hash(Uint8Array.of(17,3)))));
         const link={delegation:s17.link_id,body:choiceBody,signature:linkSig},linkTx=publishReg("epoch2_link",link);
         ok(st(main).adopt(childContext(main),childDesc).status==="CONTINUATION_WINDOW_UNSETTLED","unsettled link");
         mineEmpty();mineEmpty();
         ok(st(main).adopt(childContext(main),null).status==="CONTINUATION_CHOICE_DATA_REQUIRED","withheld child descriptor");
-        for(const x of [main,revoked])ok(st(x).adopt(childContext(x),childDesc).status==="CONTINUATION_CHILD_ADOPTED","adopt exact child "+x.name);
+        for(const x of [main,revoked,peer])ok(st(x).adopt(childContext(x),childDesc).status==="CONTINUATION_CHILD_ADOPTED","adopt exact child "+x.name);
         reopen(main);ok(st(main).adoption().child_id===childId,"child durable across reopen");
         const nextLocal=childContext(main).child_binding,cert17=q.planCertificate(nextLocal,planB,mapB).certificate,sigPlan17=sign(cert17,q.C.plan);
         const bundle17={plan:planB,mapping:mapB,plan_certificate:cert17,plan_signature:sigPlan17};
@@ -292,13 +294,21 @@ async function main(){
         const bound17=st(main).bind(childContext(main),bundle17);
         ok(bound17.status==="CONTINUATION_PLAN_BOUND"&&bound17.predecessor===a.record_id&&bound17.child_id===childId,"actual two-epoch lineage and funded child plan bound");
         ok(st(revoked).bind(childContext(revoked),bundle17).pin===bound17.pin,"independent observer agrees");
+        ok(st(peer).bind(childContext(peer),bundle17).pin===bound17.pin,"peer initially has current descendant");
+        // A public synthetic same-slot counterexample: the old registration
+        // and the new cross-purpose link authenticate under one LMS tree.
+        const reusedLink={delegation:s17.link_id,body:choiceBody,signature:k.hex(successor.unsafeTestSign(0,tickets.message(s17.link_id,choiceBody),hash(Uint8Array.of(17,9))))};
+        const cross=retirement.proof(keyA,rA,reusedLink);
+        ok(retirement.validate(cross,keyA)&&peer.successorArchive.importProof(cross).status==="LMS_KEY_RETIRED","actual registration/link cross-purpose reuse proof");
+        reopen(peer);const crossFrozen=st(peer).bind(childContext(peer),bundle17);
+        ok(crossFrozen.status==="CONTINUATION_ANCESTOR_FROZEN"&&crossFrozen.cause==="LMS_KEY_RETIRED","inherited cross-purpose retirement after reopen");
         rpc("invalidateblock",settle17);
         ok(st(main).select(childContext(main)).status==="CONTINUATION_REGISTRATION_UNSETTLED","orphaned child settlement");
         rpc("reconsiderblock",settle17);
         ok(st(main).bind(childContext(main),bundle17).pin===bound17.pin,"exact canonical child registration restored");
         // Preserve this closure for inherited conflict tests below.
         continuationReceipt={permit_id:s17.pin,link_id:s17.link_id,child_id:childId,predecessor:a.record_id,plan_pin:bound17.pin,
-          permit_signature_bytes:17088,link_signature_bytes:1292,link_vsize:linkTx.vsize,registration_vsize:reg17.vsize,scope:cert17};
+          permit_signature_bytes:17088,link_signature_bytes:1292,link_vsize:linkTx.vsize,registration_vsize:reg17.vsize,scope:cert17,cross_purpose_retirement:crossFrozen.cause};
         continuationReceipt.testInherited=(x,cause)=>{
           const r=st(x).bind(childContext(x),bundle17);
           ok(r.status==="CONTINUATION_ANCESTOR_FROZEN"&&r.cause===cause,"inherited "+cause);
