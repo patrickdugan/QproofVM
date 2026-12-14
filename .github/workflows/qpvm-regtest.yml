@@ -1,7 +1,7 @@
 name: QPVM reference and isolated Core regtest
 on:
   push:
-    branches: [research/qproofvm-01]
+    branches: [main, research/qproofvm-01, research/qpvm-13]
   workflow_dispatch:
 permissions:
   contents: read

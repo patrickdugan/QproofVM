@@ -1,7 +1,7 @@
 name: QproofVM upstream DAG integration
 on:
   push:
-    branches: ['research/qproof-04-custody-dag']
+    branches: ['research/qproof-04-custody-dag', main, 'research/qproofvm-01']
   pull_request:
     paths: ['research/qproof-04/**', '.github/workflows/qproof-dag.yml']
 permissions:

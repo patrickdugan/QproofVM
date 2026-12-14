@@ -1,7 +1,7 @@
 name: QproofVM projected custody integration
 on:
   push:
-    branches: ['research/qproof-05-projection']
+    branches: ['research/qproof-05-projection', main, 'research/qproofvm-01']
   pull_request:
     paths: ['research/qproof-05/**', 'Lean/Projection.lean', '.github/workflows/qproof-projection.yml']
 permissions:

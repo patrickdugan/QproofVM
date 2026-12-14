@@ -1,7 +1,7 @@
 name: QPROOF-08 compact custody transport
 on:
   push:
-    branches: ['research/qproof-08-compact-transport']
+    branches: ['research/qproof-08-compact-transport', main, 'research/qproofvm-01']
     paths: ['research/qproof-08/**', '.github/workflows/qproof08-compact.yml']
   pull_request:
     paths: ['research/qproof-08/**', '.github/workflows/qproof08-compact.yml']

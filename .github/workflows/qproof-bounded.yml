@@ -1,7 +1,7 @@
 name: QproofVM bounded evidence integration
 on:
   push:
-    branches: ['research/qproof-06-bounded-evidence']
+    branches: ['research/qproof-06-bounded-evidence', main, 'research/qproofvm-01']
   pull_request:
     paths: ['research/qproof-06/**', 'Lean/BoundedEvidence.lean', '.github/workflows/qproof-bounded.yml']
 permissions:
