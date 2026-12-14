@@ -43,7 +43,8 @@ async function main(){
     if(out==="")return null;try{return JSON.parse(out)}catch{return out}
   }
   const rpc=(...a)=>call(false,...a),w=(...a)=>call(true,...a);
-  let running=false;
+  const {launch,stopAndClean}=require("./regtest-process.cjs");
+  let node=null;
   try{
     ok(e.prefix.length===0&&e.first.statement.evidence_id===e.second.statement.evidence_id&&ret.validate(e.first.evidence,genesis.descriptor.lms_public_key),"actual shared LMS retirement proof");
     const g1=measured([e.first],e.second,34308);
@@ -65,7 +66,7 @@ async function main(){
 
     // Fresh isolated Core instance is only an evidence transport test.
     // The historical contract parent is not asserted to exist on this chain.
-    runBin(daemon,[...base,"-daemon","-listen=0","-connect=0","-discover=0","-dnsseed=0","-fallbackfee=0.0002","-server=1"]);running=true;
+    node=launch(daemon,[...base,"-listen=0","-connect=0","-discover=0","-dnsseed=0","-fallbackfee=0.0002","-server=1"]);
     const cookie=path.join(datadir,"regtest",".cookie");
     for(let i=0;i<600&&!fs.existsSync(cookie);i++)await new Promise(r=>setTimeout(r,100));
     if(!fs.existsSync(cookie))throw Error("regtest RPC cookie did not appear");
@@ -119,8 +120,7 @@ async function main(){
     return {status:"PASS",chain:"regtest",core_version:version,checks:labels.length,check_labels:labels,historical_receipt_blob:blobId(receiptBytes),historical_evidence_id:g1.result.evidence_id,crypto:[g1.metrics,g2.metrics],transport:{payload_bytes:packed.payloads.reduce((s,x)=>s+x.length,0),fragments:packed.count,actual_vsize:carriers.reduce((s,x)=>s+x.vsize,0),root:packed.root,carriers,late_after_orphan:journal.status().status,retirement_after_orphan:archive.status().status},limitations:["public synthetic identities and historical evidence transported on fresh isolated regtest","known-arm cache requires locally verified signed history; no proof of unavailable arms","two SLH calls are hot decoding only; durable journal still fully replays","no native payout guarantee or new delegated lifecycle authority"]};
   }finally{
     keys.secretKey.fill(0);
-    if(running){try{rpc("stop")}catch(e){console.error("shutdown:",e.message)};for(let i=0;i<100&&fs.existsSync(path.join(datadir,"regtest",".cookie"));i++)await new Promise(r=>setTimeout(r,100));if(!fs.existsSync(path.join(datadir,"regtest",".cookie")))fs.rmSync(datadir,{recursive:true,force:true})}
-    else fs.rmSync(datadir,{recursive:true,force:true});
+    await stopAndClean(node,rpc,datadir,!!process.env.KEEP_QPVM_REGTEST);
   }
 }
 main().then(r=>console.log(JSON.stringify(r,null,2))).catch(e=>{console.error(e);process.exitCode=1});

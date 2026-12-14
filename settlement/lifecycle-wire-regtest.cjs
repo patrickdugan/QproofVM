@@ -35,10 +35,11 @@ async function main(){
     if(out==="")return null;try{return JSON.parse(out)}catch{return out}
   }
   const rpc=(...a)=>call(false,...a),w=(...a)=>call(true,...a);
-  let running=false;
+  const {launch,stopAndClean}=require("./regtest-process.cjs");
+  let node=null;
   try{
     ok(b.fy(Uint8Array.of(...scheme.prefix,...keys.publicKey))===original.enrollment.public_key,"fixture identity");
-    runBin(daemon,[...base,"-daemon","-listen=0","-connect=0","-discover=0","-dnsseed=0","-fallbackfee=0.0002","-server=1"]);running=true;
+    node=launch(daemon,[...base,"-listen=0","-connect=0","-discover=0","-dnsseed=0","-fallbackfee=0.0002","-server=1"]);
     const cookie=path.join(datadir,"regtest",".cookie");
     for(let i=0;i<600&&!fs.existsSync(cookie);i++)await new Promise(r=>setTimeout(r,100));
     if(!fs.existsSync(cookie))throw Error("regtest RPC cookie did not appear");
@@ -416,10 +417,7 @@ async function main(){
 
   }finally{
     keys.secretKey.fill(0);
-    if(running){
-      try{rpc("stop")}catch(e){console.error("shutdown:",e.message)}
-      if(!process.env.KEEP_QPVM_REGTEST){for(let i=0;i<100&&fs.existsSync(path.join(datadir,"regtest",".cookie"));i++)await new Promise(r=>setTimeout(r,100));if(!fs.existsSync(path.join(datadir,"regtest",".cookie")))fs.rmSync(datadir,{recursive:true,force:true})}
-    }else fs.rmSync(datadir,{recursive:true,force:true});
+    await stopAndClean(node,rpc,datadir,!!process.env.KEEP_QPVM_REGTEST);
   }
 }
 main().then(r=>console.log(JSON.stringify(r,null,2))).catch(e=>{console.error(e);process.exitCode=1});

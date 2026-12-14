@@ -48,3 +48,7 @@ The real campaign uses the exact retained QPVM-12 signed fork (Git blob 37c6b6f2
 ## Boundaries
 
 No automatic conflict resolution, production state custody, global evidence delivery, native payout authorization or response-dependent penalty is claimed. The scoped lifecycle key option remains a separate future authorization experiment. This conditional format instead reduces the transmitted root-signature count without changing the legacy signed-rotation relation or trusting a new signing authority.
+
+## Regression log
+
+Initial run 49229692635 reproduced the deterministic receipts including all 75 new model checks and passed QPVM-03 through QPVM-11 native campaigns. QPVM-12 exited during temporary-directory teardown with ENOTEMPTY after Core cookie removal; QPVM-13 native step was skipped. The retry tracks the foreground Core child and awaits its actual exit before removing the datadir in the two lifecycle transport harnesses. No cryptographic or protocol check was weakened.
