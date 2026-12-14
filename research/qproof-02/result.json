@@ -1,0 +1,20 @@
+{
+  "status": "PASS_SYNTHETIC_ONLY",
+  "assertions": 143793,
+  "allocation_cases": 47925,
+  "joint_example": [
+    {
+      "vout": 0,
+      "value": 100,
+      "standing": 100,
+      "owner": "0000000000000000000000000000000000000000000000000000000000000005"
+    },
+    {
+      "vout": 1,
+      "value": 100,
+      "standing": 100,
+      "owner": "0000000000000000000000000000000000000000000000000000000000000006"
+    }
+  ],
+  "fee_burn": 20
+}

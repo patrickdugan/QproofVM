@@ -1,0 +1,68 @@
+{
+  "milestone": "QPROOF-07",
+  "baseline": "7c3a44b6f2891104eef6c090dd787ed2e781fb3d",
+  "upstream": "415fe22f85de662fc7afa2a175ae870996ee83dc",
+  "core": {
+    "version": "31.3",
+    "archive": "bitcoin-31.3-x86_64-linux-gnu.tar.gz",
+    "sha256": "864a06a5106e437a1b87b3c048cd7f14ee6140555262aae9d0e9e3b7bea87568"
+  },
+  "budget": {
+    "cpu_only": true,
+    "max_wall_hours": 4,
+    "max_regtest_blocks_per_scenario": 256,
+    "max_cases": 256,
+    "max_wire_bytes": 4194304
+  },
+  "gates": [
+    {
+      "id": "G0",
+      "name": "Isolated local-chain smoke",
+      "required": true,
+      "criteria": "stdlib tests and actual Core 31.3 gym pass; active chain scan, same-height reorg, confirmed spentness and old-view refusal"
+    },
+    {
+      "id": "G1",
+      "name": "Typed failure and rival handling",
+      "required": true,
+      "criteria": "distinguish invalid from unavailable, exhausted and internal error; unexpected or unavailable rival checks cannot silently allow a chosen manifest; validate both orientations and fault injection"
+    },
+    {
+      "id": "G2",
+      "name": "Authenticated chain adapter",
+      "required": true,
+      "criteria": "actual Core-derived snapshot and transaction proof records feed custody verifier; local trust pin and explicit regtest namespace; independent scan, no peer booleans or mislabeled production upstream receipt"
+    },
+    {
+      "id": "G3",
+      "name": "Real-crypto custody replay",
+      "required": true,
+      "criteria": "actual regtest split/merge/fee/standing trace, upstream crypto adapter or explicit separate test-only enrollment contract; mutation and missing evidence controls; no new issuance or native settlement claim"
+    },
+    {
+      "id": "G4",
+      "name": "Reorg and local conflict matrix",
+      "required": true,
+      "criteria": "A/B branch switch and same-height stale rejection, cache isolation, relevant conflict and omitted evidence, confirmation depth, wrong chain/scope, branch replay"
+    },
+    {
+      "id": "G5",
+      "name": "Resource and reproducibility",
+      "required": true,
+      "criteria": "work counters vs timings, bytes and RSS, deterministic seeded synthetic transport/semantic negatives; actual Core receipts and source hashes; CI and independent replay"
+    },
+    {
+      "id": "G6",
+      "name": "Optional proof interface",
+      "required": false,
+      "criteria": "spec exact public/witness relation, data availability and external chain/evidence premises; no succinct proof claim without implementation"
+    }
+  ],
+  "verdicts": [
+    "PASS",
+    "FAIL",
+    "BLOCKED",
+    "NOT_RUN"
+  ],
+  "release": "QPROOF07_REGTEST_DAG_PASS requires all G0-G5; report partial gates individually"
+}

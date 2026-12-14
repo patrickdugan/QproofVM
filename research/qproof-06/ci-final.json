@@ -1,0 +1,145 @@
+{
+  "commit": "73ac809d224a090bcd2d51e2bf58420a334777f0",
+  "upstream": "415fe22f85de662fc7afa2a175ae870996ee83dc",
+  "run_id": 49208271283,
+  "run_url": "https://github.com/patrickdugan/QproofVM/actions/runs/49208271283",
+  "conclusion": "success",
+  "lean": {
+    "job_id": 151381689099,
+    "version": "4.19.0",
+    "theorems": 6,
+    "log": [
+      "2026-12-14T03:52:12.2813113Z Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+      "2026-12-14T03:52:12.8165716Z 'QproofVM.BoundedEvidence.reserve_exact' depends on axioms: [propext, Quot.sound]",
+      "2026-12-14T03:52:12.8166916Z 'QproofVM.BoundedEvidence.insufficient' depends on axioms: [propext, Quot.sound]",
+      "2026-12-14T03:52:12.8167888Z 'QproofVM.BoundedEvidence.sufficient' depends on axioms: [propext, Quot.sound]",
+      "2026-12-14T03:52:12.8168874Z 'QproofVM.BoundedEvidence.observed_conflict' does not depend on any axioms",
+      "2026-12-14T03:52:12.8169872Z 'QproofVM.BoundedEvidence.invalid_irrelevant' depends on axioms: [propext]",
+      "2026-12-14T03:52:12.8170761Z 'QproofVM.BoundedEvidence.order_independent' does not depend on any axioms"
+    ]
+  },
+  "dag": {
+    "job_id": 151381688907,
+    "upstream_core_pass": 52,
+    "upstream_core_fail": 0,
+    "strict_typescript": "pass",
+    "integration_pass": 1,
+    "integration_fail": 0,
+    "result": {
+      "status": "PASS_BOUNDED_EVIDENCE",
+      "algorithm": "SLH-DSA-SHA2-128f",
+      "root_format": "qproof-output-v5",
+      "first_standing": [
+        100,
+        100,
+        0
+      ],
+      "second_standing": [
+        195,
+        5
+      ],
+      "third_standing": [
+        190
+      ],
+      "burn": 10,
+      "receipt_fingerprint_chars": 128,
+      "link_depth": 3,
+      "cache": {
+        "verifiedLinks": 3,
+        "memoizedOutpoints": 9
+      },
+      "projection": {
+        "full": {
+          "roots": 4,
+          "records": 8,
+          "links": 4,
+          "bytes": 404068
+        },
+        "sparse": {
+          "roots": 3,
+          "records": 6,
+          "links": 3,
+          "bytes": 332471
+        },
+        "reduction_bytes": 71597,
+        "proof_id_chars": 96
+      },
+      "work": {
+        "limit": 4096,
+        "used": 48,
+        "remaining": 4048,
+        "exhausted": false,
+        "counts": {
+          "resolve": 9,
+          "parse": 8,
+          "spv": 8,
+          "receipt": 11,
+          "anchor": 2,
+          "shadow": 7,
+          "transition": 3,
+          "alternative": 0
+        }
+      },
+      "candidateWork": {
+        "limit": 4096,
+        "used": 65,
+        "remaining": 4031,
+        "exhausted": false,
+        "counts": {
+          "resolve": 15,
+          "parse": 8,
+          "spv": 8,
+          "receipt": 15,
+          "anchor": 2,
+          "shadow": 9,
+          "transition": 5,
+          "alternative": 3
+        }
+      },
+      "wire_bytes": 332502,
+      "transportRejections": 14,
+      "observed_equivocation_rejected": true,
+      "local_conflict_preserved": true,
+      "real_bitcoin_consensus": false
+    },
+    "log": [
+      "2026-12-14T03:52:14.7152565Z node: v22.16.0",
+      "2026-12-14T03:52:14.7474234Z v22.16.0",
+      "2026-12-14T03:52:30.9447078Z # tests 52",
+      "2026-12-14T03:52:30.9447396Z # pass 52",
+      "2026-12-14T03:52:30.9447542Z # fail 0",
+      "2026-12-14T03:52:30.9447857Z # skipped 0",
+      "2026-12-14T03:52:30.9448387Z # duration_ms 10069.861806",
+      "2026-12-14T03:52:30.9561242Z ./node_modules/.bin/tsc --project tsconfig.qproofvm.json --noEmit",
+      "2026-12-14T03:52:38.7327335Z # {\"status\":\"PASS_BOUNDED_EVIDENCE\",\"algorithm\":\"SLH-DSA-SHA2-128f\",\"root_format\":\"qproof-output-v5\",\"first_standing\":[100,100,0],\"second_standing\":[195,5],\"third_standing\":[190],\"burn\":10,\"receipt_fingerprint_chars\":128,\"link_depth\":3,\"cache\":{\"verifiedLinks\":3,\"memoizedOutpoints\":9},\"projection\":{\"full\":{\"roots\":4,\"records\":8,\"links\":4,\"bytes\":404068},\"sparse\":{\"roots\":3,\"records\":6,\"links\":3,\"bytes\":332471},\"reduction_bytes\":71597,\"proof_id_chars\":96},\"work\":{\"limit\":4096,\"used\":48,\"remaining\":4048,\"exhausted\":false,\"counts\":{\"resolve\":9,\"parse\":8,\"spv\":8,\"receipt\":11,\"anchor\":2,\"shadow\":7,\"transition\":3,\"alternative\":0}},\"candidateWork\":{\"limit\":4096,\"used\":65,\"remaining\":4031,\"exhausted\":false,\"counts\":{\"resolve\":15,\"parse\":8,\"spv\":8,\"receipt\":15,\"anchor\":2,\"shadow\":9,\"transition\":5,\"alternative\":3}},\"wire_bytes\":332502,\"transportRejections\":14,\"observed_equivocation_rejected\":true,\"local_conflict_preserved\":true,\"real_bitcoin_consensus\":false}",
+      "2026-12-14T03:52:38.7345162Z ok 1 - pinned Type B receipts, real recipient bindings and joint DAG authorization",
+      "2026-12-14T03:52:38.7636824Z # tests 1",
+      "2026-12-14T03:52:38.7637564Z # pass 1",
+      "2026-12-14T03:52:38.7638409Z # fail 0",
+      "2026-12-14T03:52:38.7649379Z # skipped 0",
+      "2026-12-14T03:52:38.7649816Z # duration_ms 7578.99007"
+    ]
+  },
+  "tested_blobs": [
+    {
+      "path": ".github/workflows/qproof-bounded.yml",
+      "blob": "767b4244b32a3104157f31801f4392d7ed9dec17"
+    },
+    {
+      "path": "Lean/BoundedEvidence.lean",
+      "blob": "6865659481e5903f19b6af8df77bfa1f0620b5dc"
+    },
+    {
+      "path": "research/qproof-06/dag.test.ts",
+      "blob": "8a19320431c9c20ff4c8a30de00f2158c1bcf2c6"
+    },
+    {
+      "path": "research/qproof-06/dag.ts",
+      "blob": "732dab1904f86c9baee204c15382656278a793ca"
+    },
+    {
+      "path": "research/qproof-06/wire.ts",
+      "blob": "0db7b6037a307752ab1c07635d6aad8ce8f961a8"
+    }
+  ]
+}

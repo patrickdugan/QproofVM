@@ -1,0 +1,54 @@
+{
+  "upstream": "415fe22f85de662fc7afa2a175ae870996ee83dc",
+  "locks_sha256": {
+    "core": "414084f82d9c026610ee7a57e94e04d549caf69b7c72e8d7102a0ee98fad4f7c",
+    "cloud": "45f88b90ccd66d8f84a69ba4ac2bafbec430c805ba35330cff8a8465501ff44e"
+  },
+  "python": "3.12.14",
+  "node": "v24.22.3",
+  "npm": "11.19.1",
+  "tsc": "Version 7.0.2",
+  "lean": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+  "core_version": 310300,
+  "bitcoind_sha256": "02e4491d63427e7a92a6b52e0686d5cb2ae530f403465027f97568d414fdb6db",
+  "upstream_tests": {
+    "tests": 52,
+    "pass": 52,
+    "fail": 0,
+    "skipped": 0
+  },
+  "qproof_04_05_06": {
+    "tests": 3,
+    "pass": 3,
+    "fail": 0,
+    "skipped": 0
+  },
+  "strict_ts": true,
+  "trace_rows": 4,
+  "lean_reports": [
+    "'QproofVM.allocation_sum' depends on axioms: [propext, Quot.sound]",
+    "'QproofVM.burn_exact' depends on axioms: [propext, Quot.sound]",
+    "'QproofVM.step_accounting' depends on axioms: [propext, Quot.sound]",
+    "'QproofVM.missing_authorization' does not depend on any axioms",
+    "'QproofVM.root_exact' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'QproofVM.two_root_cutoff' depends on axioms: [propext, Quot.sound]",
+    "'QproofVM.Projection.readAll_eq' depends on axioms: [propext]",
+    "'QproofVM.Projection.replay_eq' depends on axioms: [propext]",
+    "'QproofVM.Projection.irrelevant_update' depends on axioms: [propext]",
+    "'QproofVM.Projection.readAll_missing' depends on axioms: [propext]",
+    "'QproofVM.Projection.replay_missing_first' depends on axioms: [propext]",
+    "'QproofVM.Projection.replay_missing' depends on axioms: [propext]",
+    "'QproofVM.BoundedEvidence.reserve_exact' depends on axioms: [propext, Quot.sound]",
+    "'QproofVM.BoundedEvidence.insufficient' depends on axioms: [propext, Quot.sound]",
+    "'QproofVM.BoundedEvidence.sufficient' depends on axioms: [propext, Quot.sound]",
+    "'QproofVM.BoundedEvidence.observed_conflict' does not depend on any axioms",
+    "'QproofVM.BoundedEvidence.invalid_irrelevant' depends on axioms: [propext]",
+    "'QproofVM.BoundedEvidence.order_independent' does not depend on any axioms",
+    "'QproofVM.Regtest.accepted_iff_invalid' depends on axioms: [propext, Quot.sound]",
+    "'QproofVM.Regtest.fail_closed' depends on axioms: [propext, Quot.sound]"
+  ],
+  "sha256": {
+    "smoke.json": "12a2a625272a08ead52f2915d27a1940fa3413a36db4882d1029e15a44aa207a",
+    "replay.json": "fd660fddfb9aa804132ae1c29a58cd5cc9572f0fc13a9e6e662267fcc2adca28"
+  }
+}

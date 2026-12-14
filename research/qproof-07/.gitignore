@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+run-receipts/
+*.pem
+*.key
+.cookie
+wallet.dat
+regtest/

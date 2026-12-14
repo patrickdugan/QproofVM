@@ -1,0 +1,60 @@
+name: QproofVM projected custody integration
+on:
+  push:
+    branches: ['research/qproof-05-projection']
+  pull_request:
+    paths: ['research/qproof-05/**', 'Lean/Projection.lean', '.github/workflows/qproof-projection.yml']
+permissions:
+  contents: read
+jobs:
+  upstream-dag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: timechainimmortality/q-proof
+          ref: 415fe22f85de662fc7afa2a175ae870996ee83dc
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Pin upstream and install locked dependencies
+        run: |
+          test "$(git -C upstream rev-parse HEAD)" = 415fe22f85de662fc7afa2a175ae870996ee83dc
+          node --version
+          npm ci --prefix upstream/core --ignore-scripts --no-audit --no-fund
+          npm ci --prefix upstream/cloud --ignore-scripts --no-audit --no-fund
+      - name: Run upstream core tests
+        working-directory: upstream/core
+        run: npm test
+      - name: Stage independent adapter and run real-crypto synthetic DAG tests
+        run: |
+          cp research/qproof-05/dag.ts upstream/core/qproofvm-projection.ts
+          cp research/qproof-05/dag.test.ts upstream/core/qproofvm-projection.test.ts
+          cd upstream/core
+          printf '%s\n' '{"extends":"./tsconfig.json","include":["qproofvm-projection.ts","qproofvm-projection.test.ts"]}' > tsconfig.qproofvm.json
+          ./node_modules/.bin/tsc --project tsconfig.qproofvm.json --noEmit
+          QPROOF_TEST_ALG=SLH-DSA-SHA2-128f node --import tsx --test qproofvm-projection.test.ts
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl --fail --location --retry 3 https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.19.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Compile projection relation
+        run: |
+          lean --version
+          set -o pipefail
+          lean Lean/Projection.lean | tee projection-axioms.log
+          if grep -q sorryAx projection-axioms.log; then exit 1; fi
