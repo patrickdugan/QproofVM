@@ -1,0 +1,30 @@
+{
+  "tested_source": "7e00a9ee5330cf5f0ace0d42c3ecadacf4bb3e62",
+  "run_ids": [
+    49234569615,
+    49234603372
+  ],
+  "guest_execution": false,
+  "proof_generated": false,
+  "blockers": [
+    {
+      "job_id": 151466233941,
+      "conclusion": "failure",
+      "lines": [
+        "2026-12-14T07:24:24.9511578Z error: Remote error: api.github.com: Some(\"{\\\"message\\\":\\\"API rate limit exceeded for 3.42.157.110. (But here's the good news: Authenticated requests get a higher rate limit. Check out the documentation for more details.)\\\",\\\"documentation_url\\\":\\\"https://docs.github.com/rest/overview/resources-in-the-rest-api#rate-limiting\\\"}\\n\"): https://api.github.com/repos/risc0/rust/releases/tags/r0.1.88.0",
+        "2026-12-14T07:24:24.9526705Z ##[error]Process completed with exit code 1."
+      ]
+    },
+    {
+      "job_id": 151466340450,
+      "conclusion": "failure",
+      "lines": [
+        "2026-12-14T07:24:37.4658754Z error: failed to select a version for the requirement `risc0-zkvm = \"=3.0.3\"`",
+        "2026-12-14T07:24:37.4659168Z   version 3.0.3 is yanked",
+        "2026-12-14T07:24:37.4690222Z ##[error]Process completed with exit code 101."
+      ]
+    }
+  ],
+  "patched_version": "3.1.0",
+  "advisory": "https://github.com/risc0/risc0/security/advisories/GHSA-g6qg-9j8p-7j87"
+}

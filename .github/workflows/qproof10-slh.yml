@@ -40,7 +40,7 @@ jobs:
           rustc --version
           cargo --version
           cd research/qproof-10
-          cargo run --release --manifest-path native/Cargo.toml -- "$PWD/run-receipts/fixtures" | tee run-receipts/native.json
+          cargo run --release --locked --manifest-path native/Cargo.toml -- "$PWD/run-receipts/fixtures" | tee run-receipts/native.json
           echo QPROOF10_NATIVE_LOCK_BEGIN
           cat native/Cargo.lock
           echo QPROOF10_NATIVE_LOCK_END
@@ -53,6 +53,8 @@ jobs:
             research/qproof-10/native/Cargo.lock
           if-no-files-found: ignore
   zkvm:
+    # One CPU-intensive attempt per revision; native qualification also runs on PR.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -78,11 +80,13 @@ jobs:
           out="$PWD/research/qproof-10/run-receipts"
           (cd upstream/core; node --import tsx qproof10-fixtures.ts "$out/fixtures") | tee "$out/zkvm-fixtures.json"
       - name: Install pinned RISC Zero runtime and guest toolchain
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          cargo install rzup --version 0.5.1 --locked
-          rzup install rust 1.88.0
-          rzup install r0vm 3.0.3
+          cargo install rzup --version 0.5.2 --locked
+          rzup install rust 1.97.0
+          rzup install r0vm 3.1.0
           rzup show
           echo "$HOME/.risc0/bin" >> "$GITHUB_PATH"
       - name: Build guest and host
@@ -91,7 +95,8 @@ jobs:
           set -euo pipefail
           rustc --version
           r0vm --version
-          cargo build --release -j 2
+          cargo generate-lockfile
+          cargo build --release --locked -j 2
       - name: Execute full guest and attempt actual composite STARK
         working-directory: research/qproof-10/zkvm
         env:
@@ -103,6 +108,17 @@ jobs:
           set -euo pipefail
           export RISC0_SERVER_PATH="$(command -v r0vm)"
           /usr/bin/time -v timeout 25m target/release/qproof10-host ../run-receipts/fixtures/dag.bin composite | tee ../run-receipts/zkvm.jsonl
+      - name: Record resolved guest and host locks
+        if: always()
+        working-directory: research/qproof-10/zkvm
+        run: |
+          for f in Cargo.lock guest/Cargo.lock; do
+            if test -f "$f"; then
+              echo "QPROOF10_LOCK_BEGIN $f"
+              cat "$f"
+              echo "QPROOF10_LOCK_END $f"
+            fi
+          done
       - name: Retain public proof data and resolution locks
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

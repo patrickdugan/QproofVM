@@ -1,6 +1,6 @@
 # QPROOF-10 | Full SLH signature proof gate
 
-Base f703ca46d23d9738e2daa0be9103c9fd5d6653e6. Q09 measured ~6,445 SHA-256 compressions per actual SLH verification. This experiment implements an independent pure FIPS 205 SHA2-128f verifier and tries the same algorithm in a transparent RISC Zero 3.0.3 RISC-V STARK guest with SHA-256 acceleration.
+Base f703ca46d23d9738e2daa0be9103c9fd5d6653e6. Q09 measured ~6,445 SHA-256 compressions per actual SLH verification. This experiment implements an independent pure FIPS 205 SHA2-128f verifier and tries the same algorithm in a transparent RISC Zero 3.1.0 RISC-V STARK guest with SHA-256 acceleration.
 
 ## Relation
 
@@ -22,6 +22,6 @@ No host validity bit is used in the relation. Core uses an injected compile-time
 
 ## Run
 
-Use pinned upstream checkout, npm ci in core (ignore lifecycle scripts). Copy fixtures.ts into that core as qproof10-fixtures.ts and run node --import tsx qproof10-fixtures.ts /absolute/fixture/dir. Then cargo run --release --manifest-path native/Cargo.toml -- /absolute/fixture/dir. zkvm build uses risc0-build, guest Rust 1.88.0 and r0vm 3.0.3; see pinned workflow. Set RISC0_PROVER=ipc RISC0_EXECUTOR=ipc RISC0_DEV_MODE=0, RISC0_SERVER_PATH to verified local r0vm and run qproof10-host fixture.bin composite. Never allow fake receipts or cloud proving. The program rejects fake and Groth16 receipt variants. Bounded CPU CI attempt (25 minutes proving, 40 minutes job); no GPU or funds.
+Use pinned upstream checkout, npm ci in core (ignore lifecycle scripts). Copy fixtures.ts into that core as qproof10-fixtures.ts and run node --import tsx qproof10-fixtures.ts /absolute/fixture/dir. Then cargo run --release --locked --manifest-path native/Cargo.toml -- /absolute/fixture/dir. zkvm build uses risc0-build, guest Rust 1.97.0 and r0vm 3.1.0; see pinned workflow. Set RISC0_PROVER=ipc RISC0_EXECUTOR=ipc RISC0_DEV_MODE=0, RISC0_SERVER_PATH to verified local r0vm and run qproof10-host fixture.bin composite. Never allow fake receipts or cloud proving. The program rejects fake and Groth16 receipt variants. Bounded CPU CI attempt (25 minutes proving, 40 minutes job); no GPU or funds.
 
-Current status: candidate implementation and tests submitted for CI, no results claimed yet. Full G6 custody proof, arbitrary DAG, signature aggregation, recursive composition and native PQ Bitcoin settlement remain separate. No changes to Q07–09, parallel contract research or EspressoVM. Keep failing evidence and exact blockers.
+Current status: G0/G1 native qualified twice. The first guest/proof attempts were blocked by GitHub API rate limiting and a yanked SDK release; the patched 3.1.0 stack is submitted for a new bounded CPU attempt. See REPORT.md and ci-native.json. Full G6 custody proof, arbitrary DAG, signature aggregation, recursive composition and native PQ Bitcoin settlement remain separate. No changes to Q07–09, parallel contract research or EspressoVM. Keep failing evidence and exact blockers.
