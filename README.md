@@ -57,3 +57,7 @@ Upstream inspiration: [David Chaum's Q-Proof](https://github.com/timechainimmort
 ## QPVM-07
 
 [Canonical plan pins and compact publication](docs/QPVM-07.md): deterministic selection of the earliest settled SLH-DSA plan certificate and a binary batch codec preserving the existing canonical audit clock. All 8,352 new checks passed, including real SLH-DSA plan publication, reorg-driven pin replacement and a mined fraud witness from the compact audit. The binary carrier cut the observed like-for-like audit payload from 5,812 to 2,048 bytes. Native payout and response-dependent penalties remain unresolved.
+
+## QPVM-08
+
+[Authenticated finite allowlist tickets](docs/QPVM-08.md): pre-agreed SLH-DSA-signed registration sets permit 69–325-byte authenticated hash carriers while explicitly preserving first-ticket withholding behavior. Reference passed; native registration and audit awaiting CI. Native payout and response-dependent penalty remain unresolved.
