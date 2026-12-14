@@ -74,13 +74,13 @@ async function main(){
  }
  const settleBlocks=await mine(2),s=await scan();
  const fixed=await classify(s,p[0],receipts[0],cutoff,2,b.take1.txid,undefined,live);
- check('Take1 no online PQ grant',fixed.kind,'authorized');assert(fixed.kind==='authorized'&&'standing' in fixed);
+ check('Take1 no online PQ grant',fixed.kind,'authorized');assert(fixed.kind==='authorized');
  check('Take1 standing',fixed.standing,400000-setup.take1.fee);
  const expected=reconstruct(s,p[1],receipts[1],cutoff,2,b.timeout.txid);
  const {policy,openings}=rolePolicy(e[1]);assert(expected.statement);const st=expected.statement;
  const cert:Certificate={statement:st,signatures:openings.map((o,i)=>({...o,signature:shadowSign(pq[i+1],st,DOMAIN)}))};
  const result=await classify(s,p[1],receipts[1],cutoff,2,b.timeout.txid,cert,live);
- check('native timeout and role grant',result.kind,'authorized');assert(result.kind==='authorized'&&'standing' in result);
+ check('native timeout and role grant',result.kind,'authorized');assert(result.kind==='authorized');
  const tv=200000-setup.timeout.fee,sink=Math.floor(tv*95/100),reward=tv-sink;
  check('actual upstream burn script',result.output[0].script,setup.timeout.sink);
  check('policy sink destroyed',result.output[0].standing,0);

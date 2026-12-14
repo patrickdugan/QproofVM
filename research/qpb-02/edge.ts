@@ -75,8 +75,7 @@ function validateBody(c:Claim){
     need(c.reward_role==='verifier'&&c.sink_index===0&&t.outs.length===2&&t.outs[1].script.length===0,'dynamic template');
     need(/^0020[0-9a-f]{64}$/.test(hex(t.outs[0].script)),'sink script');
     const value=sum(t.outs.map(o=>Number(o.value)));
-    need(Number(t.outs[0].value)===Math.floor(value*95/100),'timeout split'); // bounded by experiment's small amounts below
-    need(value<=Math.floor(Number.MAX_SAFE_INTEGER/95),'split arithmetic range');
+    need(t.outs[0].value===BigInt(value)*95n/100n,'timeout split');
   }
   return t;
 }
@@ -161,5 +160,5 @@ export async function classify(s:Scan,pin:string,x:Stamped|undefined,cutoff:numb
       proof:H('TERMINAL-OUTPUT',{enrollment:pin,txid:id,vout:i,statement:derived.statement?statementID(derived.statement):null,output:o})}));
     return {kind:'authorized' as const,output,fee:derived.result.fee,feeBurn:derived.result.feeBurn,sinkBurn:derived.result.sinkBurn,
       standing:derived.result.totalStanding,tip:s.tip};
-  }catch(e){return {kind:e instanceof Missing?'missing':e instanceof Denied?'unauthorized':e instanceof Invalid?'invalid':'internal_error',reason:e instanceof Error?e.message:'unexpected error'};}
+  }catch(e){const kind:'missing'|'unauthorized'|'invalid'|'internal_error'=e instanceof Missing?'missing':e instanceof Denied?'unauthorized':e instanceof Invalid?'invalid':'internal_error';return {kind,reason:e instanceof Error?e.message:'unexpected error'};}
 }
