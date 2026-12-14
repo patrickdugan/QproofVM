@@ -2,6 +2,7 @@
 const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
 const {authorizeCandidate,revalidateCandidate,revalidateAdoptedEvidence}=require("./lifecycle-grant-store.cjs");
 const {replayDelegatedAnchor}=require("./delegated-anchor-replay.cjs");
+const {makeAcceptedJournal}=require("./accepted-successor-journal.cjs");
 const need=(v,m)=>{if(!v)throw Error(m)};
 const syncDir=dir=>{const fd=fs.openSync(dir,"r");try{fs.fsyncSync(fd)}finally{fs.closeSync(fd)}};
 function read(file){
@@ -38,6 +39,11 @@ function createSuccessorKit(p,wire,pins,reg,ret,rot,lms,grantKit,shadowVerify,pl
      need(exact(loc,["height","txid","vout"])&&uint(loc.height)&&hex(loc.txid)&&uint(loc.vout)&&loc.height>g.publication_from&&loc.height<=g.publication_end&&uint(a.adoption_height)&&a.adoption_height>=g.publication_end+g.min_depth-1&&a.adoption_height<=d.policy.activation_height,"stored adoption policy");
      return {adoption:a,descriptor:d};
    }
+   const acceptedFile=path.join(dir,"accepted.json");
+   const acceptedJournal=makeAcceptedJournal(p,wire,c.trust.scope,session.pin,loadAdoption,{
+     read:()=>exists(acceptedFile)?read(acceptedFile):null,
+     write:e=>put(dir,"accepted.json",e)
+   });
    function verifyGrantConflict(e){
      try{
        need(exact(e,["grant","signature","evidence"])&&grantKit.id(e.grant)!==session.pin,"same grant");
@@ -90,6 +96,9 @@ function createSuccessorKit(p,wire,pins,reg,ret,rot,lms,grantKit,shadowVerify,pl
    }
    function current(env,local,view,evidenceOnly=false){
      const blocked=preflight(env,local,view);if(blocked)return blocked;
+     // The retained accepted record blocks new authority even on an orphaned
+     // branch and even if a caller supplies a stale no-successor flag.
+     if(!evidenceOnly&&acceptedJournal.load())return {status:"ACCEPTED_SUCCESSOR_RETAINED"};
      const saved=loadAdoption();if(!saved)return {status:"ADOPTION_REQUIRED"};
      const r=(evidenceOnly?revalidateAdoptedEvidence:revalidateCandidate)(session,env.grantArchive,env.history,env.journal,env.oldArchive,local,view,saved.adoption);
      if(r.status!=="DELEGATED_CANDIDATE_CURRENT")return r;
@@ -148,11 +157,30 @@ function createSuccessorKit(p,wire,pins,reg,ret,rot,lms,grantKit,shadowVerify,pl
      return replayDelegatedAnchor(p,wire,local,view,bindingLocal,header,snapshot,q,
        ()=>selectInView(env,local,view,true),loadAdoption,bindSelected);
    }
+   // Journal, rather than a peer or the legacy lifecycle history, supplies
+   // the live accepted-state flags. Historical facts still come from the
+   // independently verified local chain reader. Anchor depth is pinned to
+   // the adopted descriptor's minimum depth for this acceptance mode.
+   function acceptedReplay(env,local,view,bindingLocal,snapshot,q,header,retained){
+     const saved=loadAdoption();
+     if(!saved)return {status:"ADOPTION_REQUIRED"};
+     if(!snapshot)return {status:"UNKNOWN_ANCHOR_VIEW"};
+     return replayAnchor(env,{...local,no_accepted_successor:retained===null},view,bindingLocal,header,
+       {...snapshot,accepted_successor:retained?.record.successor??null,min_anchor_depth:saved.descriptor.policy.min_depth},q);
+   }
+   function acceptAnchor(env,local,view,bindingLocal,header,trace,snapshot,q){
+     return acceptedJournal.accept(bindingLocal,header,trace,
+       (h,r)=>acceptedReplay(env,local,view,bindingLocal,snapshot,q,h,r));
+   }
+   function replayAccepted(env,local,view,bindingLocal,snapshot,q){
+     return acceptedJournal.current(bindingLocal,
+       (h,r)=>acceptedReplay(env,local,view,bindingLocal,snapshot,q,h,r));
+   }
    loadAdoption();grantConflict();
    // All legacy paths in this mode must be routed through this interlock.
    // The old low-level APIs are deliberately unchanged and remain separate.
    function legacyGate(){return {status:"DELEGATED_MODE_PINNED"}}
-   return Object.freeze({session,adoption:loadAdoption,observeGrant,adopt,select,bind,replayAnchor,legacyGate});
+   return Object.freeze({session,adoption:loadAdoption,observeGrant,adopt,select,bind,replayAnchor,acceptAnchor,replayAccepted,accepted:acceptedJournal.load,legacyGate});
  }
  return {id,initialize:(dir,c)=>open(dir,c,true),open};
 }

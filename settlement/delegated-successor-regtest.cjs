@@ -10,7 +10,8 @@ const {createCompactForkKit,createFragmentKit,createChoiceKit}=require("./lifecy
 const {createLifecycleGrantKit}=require("./lifecycle-grant.cjs"),{initializeGrantArchive,openGrantArchive}=require("./lifecycle-grant-store.cjs"),{createSuccessorKit}=require("./delegated-successor.cjs");
 
 async function main(){
-  const replay16=process.env.QPVM16_REPLAY==="1";
+  const replay16=process.env.QPVM16_REPLAY==="1",accept16=process.env.QPVM16_ACCEPT==="1";
+  if(replay16&&accept16)throw Error("separate counterfactual native campaigns");
   const fixture=fs.readFileSync(process.argv[2]);
   const blob=crypto.createHash("sha1").update("blob "+fixture.length+"\0").update(fixture).digest("hex");
   if(blob!=="e1f2b963f4f2497b9db97cd1c4bed5f394ed8434")throw Error("wrong upstream bundle");
@@ -176,7 +177,7 @@ async function main(){
     rejects(()=>signAfterReserve(successorLedger,successorId,0,()=>0),"registration slot cannot be reused");
     // Gate before anchoring. No legacy successor descriptor signature exists.
     local={...local,funding:fundingView(),plan_pin:bound.pin};
-    const honest=p.traceFor(initial,program),bad=honest.slice(),edge=2;bad[edge+1]^=16;
+    const honest=p.traceFor(initial,program),bad=honest.slice(),edge=2;if(!accept16)bad[edge+1]^=16;
     const tree=rootAudit.tree(bad),blank={version:2,inputs:[{...prior.seal,script:"",sequence:0xfffffffe}],outputs:[{value:90000,script:sealSpk},{value:0,script:p.TAG+p.ZERO}],locktime:0};
     const transition={version:1,manifest_hash:p.manifestHash(manifest),network:manifest.network,chain_id,epoch:1,parent:prior.seal,role:"operator",previous_state_root:prior.state_root,next_state_root:p.stateRoot(bad.at(-1)),trace_root:tree.root,intent_hash:p.intent(p.parse(p.encodeTx(blank))),successor_vout:0};
     const transition_signature=sign(transition,p.C.transition),anchored=p.parse(p.encodeTx(blank,p.anchor(transition,transition_signature)));
@@ -210,6 +211,55 @@ async function main(){
     function replay(x){
       let r;try{r=replaySnapshot()}catch(e){return {status:"UNKNOWN_ANCHOR_VIEW",reason:e.message}}
       return x.store.replayAnchor(env(x),context(r.v),r.v,local,header,r.snapshot,q);
+    }
+    if(accept16){
+      function accept(x,trace=honest,h=header){
+        let r;try{r=replaySnapshot()}catch(e){return {status:"UNKNOWN_ANCHOR_VIEW",reason:e.message}}
+        return x.store.acceptAnchor(env(x),context(r.v),r.v,local,h,trace,r.snapshot,q);
+      }
+      function current(x){
+        let r;try{r=replaySnapshot()}catch(e){
+          // Even a missing anchor snapshot must freeze, without losing the
+          // record or relying on the peer to resupply its historical body.
+          const v=scan();return x.store.replayAccepted(env(x),context(v),v,local,null,q);
+        }
+        return x.store.replayAccepted(env(x),context(r.v),r.v,local,r.snapshot,q);
+      }
+      ok(accept(main).status==="UNKNOWN_ANCHOR_REPLAY"&&main.store.accepted()===null,"pinned depth blocks early acceptance");
+      const depthBlock=mineEmpty();
+      const wrong=honest.slice();wrong[2]^=1;
+      ok(accept(main,null).status==="ACCEPTED_DATA_REQUIRED"&&main.store.accepted()===null,"withheld trace cannot accept");
+      ok(accept(main,wrong).status==="UNKNOWN_ACCEPTED_SUCCESSOR"&&main.store.accepted()===null,"actual full replay rejects mutated trace");
+      const a=accept(main),b=accept(revoked);
+      ok(a.status==="DELEGATED_SUCCESSOR_ACCEPTED"&&a.computation==="FULL_TRACE_VERIFIED"&&a.successor.state_root===p.stateRoot(honest.at(-1)),"actual honest anchor accepted with full VM execution");
+      ok(b.record_id===a.record_id,"independent honest acceptance agrees");
+      const seal=rpc("gettxout",anchor.txid,0,false);
+      ok(seal&&seal.scriptPubKey.hex===sealSpk&&Math.round(seal.value*1e8)===90000,"actual successor outpoint unspent");
+      reopen(main);ok(main.store.accepted().record_id===a.record_id&&current(main).status==="ACCEPTED_SUCCESSOR_CURRENT","reopen and full replay from retained body");
+      ok(accept(main).status==="ACCEPTED_SUCCESSOR_CURRENT","idempotent acceptance");
+      ok(accept(main,wrong).status==="ACCEPTED_SUCCESSOR_RETAINED","cannot replace retained trace");
+      rpc("invalidateblock",depthBlock);
+      ok(current(main).status==="ACCEPTED_SUCCESSOR_FROZEN","depth loss freezes accepted successor");
+      rpc("reconsiderblock",depthBlock);
+      ok(current(main).record_id===a.record_id&&current(main).status==="ACCEPTED_SUCCESSOR_CURRENT","depth restoration revalidates");
+      rpc("invalidateblock",anchorBlock);
+      ok(parentUnspent()&&current(main).status==="ACCEPTED_SUCCESSOR_FROZEN"&&main.store.accepted().record_id===a.record_id,"anchor orphan freezes durable record");
+      ok(select(main).status==="ACCEPTED_SUCCESSOR_RETAINED"&&bind(main,bundleA).status==="ACCEPTED_SUCCESSOR_RETAINED","orphan cannot reauthorize a new plan");
+      rpc("reconsiderblock",anchorBlock);
+      ok(current(main).status==="ACCEPTED_SUCCESSOR_CURRENT","original canonical anchor restored");
+      const late=publish("accepted_late_conflict",session.proofPayload(conflict),session.proofScript(conflict)),frozen=current(main);
+      ok(frozen.status==="ACCEPTED_SUCCESSOR_FROZEN"&&frozen.cause==="DELEGATED_CHOICE_CONFLICT","late conflict freezes accepted state");
+      rpc("invalidateblock",late.block);reopen(main);
+      ok(current(main).cause==="DELEGATED_CHOICE_CONFLICT"&&main.store.accepted().record_id===a.record_id,"conflict persists across orphan/reopen");
+      const rev=sign(session.revocation(),grantKit.R),lateRev=publish("accepted_late_revocation",session.revokePayload(rev),session.revokeScript(rev));
+      ok(current(revoked).cause==="LIFECYCLE_GRANT_REVOKED","late root revocation freezes accepted state");
+      rpc("invalidateblock",lateRev.block);reopen(revoked);
+      ok(current(revoked).cause==="LIFECYCLE_GRANT_REVOKED"&&revoked.store.accepted().record_id===b.record_id,"revocation persists across orphan/reopen");
+      successor.close();
+      return {status:"PASS",chain:"regtest",core_version:version,checks:checks.length,check_labels:checks.length?checks:[],acceptance:a,
+        record_bytes:Buffer.byteLength(p.canonical(main.store.accepted())),trace:honest,anchor:{txid:anchor.txid,block:anchorBlock,height:anchorHeight,vsize:Math.ceil(anchor.weight/4)},
+        late_conflict:current(main),late_revocation:current(revoked),carriers,
+        limitations:["synthetic identities and isolated regtest; one terminal delegated hop","trusted serialized nonrollback storage and local Core chain reader","full trace verification; separate native payout and penalties unresolved"]};
     }
     let replayReceipt=null;
     if(replay16){
