@@ -1,0 +1,78 @@
+{
+  "status": "QPB06_CATALOG_ADMISSION_PASS",
+  "checks": 35,
+  "check_names": [
+    "sibling issuance permitted",
+    "duplicate root rejected",
+    "missing local parent refused",
+    "first append epoch",
+    "first batch consent checks",
+    "first root count",
+    "first anchor height",
+    "second append epoch",
+    "replayed both batch signatures",
+    "second root count",
+    "second anchor height",
+    "stable existing admission identities",
+    "stable scope",
+    "advanced head",
+    "complete replay",
+    "old head rejects appended list",
+    "omitted old prefix refused",
+    "reordered history refused",
+    "absent independent history pin",
+    "missing local review",
+    "missing candidate",
+    "wrong previous head",
+    "wrong independently reviewed batch",
+    "missing timestamp quarantined",
+    "timestamp bound to exact certificate",
+    "changed certificate refused by retained pin",
+    "changed certificate rejected even under candidate digest",
+    "incomplete full-list evidence",
+    "duplicate batch refused",
+    "stale view refused",
+    "changed during validation",
+    "depth loss refuses full catalog",
+    "first epoch still valid at depth loss",
+    "restored exact catalog",
+    "isolated network"
+  ],
+  "model": {
+    "cases": 32768,
+    "valid": 10976,
+    "invalid": 21792
+  },
+  "core_version": 310300,
+  "epochs": 2,
+  "roots": 3,
+  "actual_ots": true,
+  "anchor_heights": [
+    103,
+    103,
+    105
+  ],
+  "funding_vbytes": 203,
+  "anchor_vbytes": [
+    165,
+    154
+  ],
+  "certificate_bytes": [
+    69756,
+    69756
+  ],
+  "timestamp_bytes": [
+    227,
+    227
+  ],
+  "replay_slh_checks": [
+    3,
+    6
+  ],
+  "stable_admission_ids": true,
+  "native_settlement_verified": false,
+  "descriptor_semantics_review_external": true,
+  "local_catalog_pin_external": true,
+  "native_pq_settlement": false,
+  "private_material_retained": false
+}
