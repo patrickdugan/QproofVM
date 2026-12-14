@@ -6,7 +6,7 @@ QproofVM explores replacing contract authorization signatures with Chaum's post-
 
 ## Research status
 
-QPVM-03: compiled P2WSH single-step ADD/XOR fraud predicates using only hash, stack, numeric and flow opcodes. The reference interpreter exhaustively checks byte arithmetic. A real Q-Proof/SLH-DSA fixture demonstrates that the overlay rejects a payout change which the output-independent Script predicate accepts. Initial Bitcoin Core 31.3 regtest passed in GitHub Actions (68 checks); local Core remains unavailable. See [settlement report](docs/QPVM-03.md).
+QPVM-03: compiled P2WSH single-step ADD/XOR fraud predicates using only hash, stack, numeric and flow opcodes. The reference interpreter exhaustively checks byte arithmetic. A real Q-Proof/SLH-DSA fixture demonstrates that the overlay rejects a payout change which the output-independent Script predicate accepts. Bitcoin Core 31.3 regtest passed in GitHub Actions (88 checks); Core mined a payout that the genuine PQ-signed client intent rejected. Both ADD and XOR fraud predicates also settled on regtest. Local Core remains unavailable. See [settlement report](docs/QPVM-03.md).
 
 QPVM-01: verified-input policy and tiny VM. QPVM-02: real upstream v5 Q-Proof receipt signatures, SLH-DSA domain separation, detached OpenTimestamps proof checks against synthetic headers, independent Bitcoin transaction serialization/intent binding, and authenticated one-step trace proofs. The current verifier still uses full execution replay. It does not establish native PQ collateral safety, validated live-chain finality, or an enforceable optimistic challenge game.
 
