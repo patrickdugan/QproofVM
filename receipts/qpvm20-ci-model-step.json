@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "source": "80d6d60f8be7ffcf2d6d8c610a2c9cd848ade0c9",
+  "run_id": 49312619185,
+  "job_id": 151733975603,
+  "model_checks": 96,
+  "step": "Check delegated successor model and durable store",
+  "step_conclusion": "success",
+  "qualification": "Node SHA-256 model with symbolic root/LMS and funding/chain/base oracles, actual protocol codec and computation, existing storage regression",
+  "native": "PENDING_AT_OBSERVATION"
+}

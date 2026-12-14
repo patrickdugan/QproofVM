@@ -4,7 +4,7 @@ const AUTH_TAG="QPVM/EPOCH-CONTINUATION-ANCHOR-AUTHORIZATION/v1";
 // The caller is the pinned local continuation store. The chain adapter
 // supplies the exact child spend and preceding block/UTXO facts from the
 // same verified tip as the independently replayed accepted ancestor.
-function replayEpochAnchor(p,wire,ctx,header,retained,selectEvidence,config,loadAdoption,bindSelected,authTag=AUTH_TAG){
+function replayEpochAnchor(p,wire,ctx,header,retained,selectEvidence,config,loadAdoption,bindSelected,authTag=AUTH_TAG,checkScopedHeader=null){
  const need=(v,m)=>{if(!v)throw Error(m)},same=wire.same;
  const uint=n=>Number.isSafeInteger(n)&&n>=0&&n<=0xffffffff&&!Object.is(n,-0);
  const hex=x=>typeof x==="string"&&/^[0-9a-f]{64}$/.test(x);
@@ -34,7 +34,13 @@ function replayEpochAnchor(p,wire,ctx,header,retained,selectEvidence,config,load
    const bound=bindSelected(ctx,sel,header,historic);
    if(bound.status!=="CONTINUATION_PLAN_BOUND")return bound;
    need(bound.child_id===a.child_id&&bound.predecessor===z.L.record_id&&bound.digest===r.body,"typed child plan binding");
-   const tx=ctx.q.checkClaimHeader({...historic,plan_pin:bound.pin},a.descriptor.scope,
+   const scoped=checkScopedHeader!==null;
+   let tx;
+   if(scoped){
+     const r=checkScopedHeader(a,historic,header);
+     if(r.status!=="SCOPED_HEADER_VALID")return r;
+     tx={txid:r.txid};
+   }else tx=ctx.q.checkClaimHeader({...historic,plan_pin:bound.pin},a.descriptor.scope,
      header.transition,header.transition_signature,header.raw);
    need(tx.txid===anchor.txid,"exact second anchor identity");
    const next={epoch:header.transition.epoch,seal:{txid:tx.txid,vout:header.transition.successor_vout},state_root:header.transition.next_state_root};
@@ -49,7 +55,8 @@ function replayEpochAnchor(p,wire,ctx,header,retained,selectEvidence,config,load
        x[0].script===y[0].script&&x[0].value===y[0].value,"mapped funding history");
      if(!y[0].unspent)spent++;
    }
-   const evidence={version:g.template===undefined?1:2,...(g.template===undefined?{}:{template:g.template}),predecessor:z.L.record_id,predecessor_authorization:z.L.authorization_id,
+   const evidence={version:scoped?3:g.template===undefined?1:2,...(g.template===undefined?{}:{template:g.template}),
+     ...(scoped?{execution_auth:"scoped_lms_v1"}:{}),predecessor:z.L.record_id,predecessor_authorization:z.L.authorization_id,
      predecessor_authority:z.L.authority_id,lineage_hash:g.lineage_hash,permit:z.s.pin,link:z.s.link_id,
      choice:a.record.body,child_id:a.child_id,link_publication:a.publication,
      registration:{height:r.height,txid:r.txid,vout:r.vout},signed_body:bound.digest,plan_pin:bound.pin,

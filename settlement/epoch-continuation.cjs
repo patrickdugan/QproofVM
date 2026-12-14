@@ -2,6 +2,7 @@
 const {makeAcceptedJournal}=require("./accepted-successor-journal.cjs");
 const {AUTH_TAG,replayEpochAnchor}=require("./epoch-anchor-replay.cjs");
 const {R,createPermitRevocation}=require("./epoch-permit-revocation.cjs");
+const {createExecutionAuth}=require("./epoch-execution-auth.cjs");
 
 // QPVM-17A: one cross-epoch continuation from a verified, accepted QPVM-16
 // parent. A fresh SLH permit is explicit scope authorization; the previous
@@ -13,7 +14,8 @@ function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext,mode
  const uint=(n,max=0xffffffff)=>Number.isSafeInteger(n)&&n>=0&&n<=max&&!Object.is(n,-0);
  const exact=(x,ks)=>x&&typeof x==="object"&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype&&Object.keys(x).length===ks.length&&ks.every(k=>Object.hasOwn(x,k));
  const keys=["publication_from","publication_end","activation_height","window","min_depth"];
- const domain=mode?.template?"QPVM/EPOCH-TEMPLATE-DERIVED":"QPVM/EPOCH-CONTINUATION";
+ const domain=mode?.execution?"QPVM/EPOCH-EXECUTION-DERIVED":mode?.template?"QPVM/EPOCH-TEMPLATE-DERIVED":"QPVM/EPOCH-CONTINUATION";
+ const execution=mode?.execution?createExecutionAuth(p,wire,reg,ret):null;
  const authTag=mode?.template?domain+"-ANCHOR-AUTHORIZATION/v1":AUTH_TAG;
  const id=x=>p.objectHash(domain+"-PERMIT-ID/v1",x);
  function prepare(L,options){
@@ -48,7 +50,7 @@ function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext,mode
    function observe(r){return r?.delegation===link_id?ret.observe(L.registration_key,r):null}
    const childId=d=>p.objectHash(domain+"-CHILD/v1",{link:link_id,choice:choice(d),descriptor:reg.id(d)});
    const revoke=createPermitRevocation(p,wire,pin,L.public_key,shadowVerify);
-   return {permit:cp(expected),pin,link_id,descriptor,choice,childId,observe,revoke};
+   return {permit:cp(expected),pin,link_id,descriptor,choice,childId,observe,revoke,...(execution?{execution}:{})};
  }
  // All I/O is local, exclusive and durable in the integrated caller. A
  // trusted parentReplay closure independently replays the complete old
@@ -236,10 +238,18 @@ function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext,mode
        need(sel.child_id===a.child_id&&sel.predecessor===z.L.record_id&&r.delegation===a.child_id&&
          ret.observe(a.descriptor.lms_public_key,{delegation:r.delegation,body:r.body,signature:r.signature})&&
          same(binding.prior,z.L.successor)&&binding.manifest.enrollment.public_key===z.L.public_key&&
-         same(pins.scopeOf(cert),a.descriptor.scope)&&reg.digest(cert,sig)===r.body&&
-         shadowVerify(cert,sig,z.L.public_key,planContext),"exact root-signed child plan");
+         same(pins.scopeOf(cert),a.descriptor.scope),"exact scoped child plan");
        const pin=p.objectHash("QPVM/DYNAMIC/PLAN-CERT/v1",cert);
-       ctx.q.checkedPlan({...binding,plan_pin:pin},bundle.plan,bundle.mapping,cert,sig);
+       if(execution){
+         execution.checkPlan(a,r,cert,sig);
+         // Existing certificate compiler rechecks root manifest/standing,
+         // program, native funding scripts, mapping and amounts.
+         const c=ctx.q.planCertificate(binding,bundle.plan,bundle.mapping);
+         need(same(c.certificate,cert),"LMS plan certificate mismatch");
+       }else{
+         need(reg.digest(cert,sig)===r.body&&shadowVerify(cert,sig,z.L.public_key,planContext),"exact root-signed child plan");
+         ctx.q.checkedPlan({...binding,plan_pin:pin},bundle.plan,bundle.mapping,cert,sig);
+       }
        return {status:"CONTINUATION_PLAN_BOUND",pin,child_id:a.child_id,predecessor:z.L.record_id,digest:sel.selected.body};
      }catch(e){return {status:"CONTINUATION_PLAN_REJECTED",reason:e.message}}
    }
@@ -257,14 +267,17 @@ function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext,mode
        authTag,recordTag:domain+"-ACCEPTED-RECORD/v1",
        authStatus:"CONTINUATION_ANCHOR_AUTHORIZATION_REPLAYED",acceptedStatus:"CONTINUATION_SUCCESSOR_ACCEPTED",
        currentStatus:"CONTINUATION_SUCCESSOR_CURRENT",frozenStatus:"CONTINUATION_SUCCESSOR_FROZEN",inheritCause:true,
-       identity:(saved,e)=>e.version===(mode?.template?2:1)&&(!mode?.template||e.template===g.template)&&e.predecessor===z.L.record_id&&e.predecessor_authorization===z.L.authorization_id&&
+       ...(execution?{verifyExecution:(binding,header,trace)=>execution.full(a,binding,header,trace)}:{}),
+       identity:(saved,e)=>e.version===(mode?.execution?3:mode?.template?2:1)&&(!mode?.template||e.template===g.template)&&
+         (!mode?.execution||e.execution_auth==="scoped_lms_v1")&&e.predecessor===z.L.record_id&&e.predecessor_authorization===z.L.authorization_id&&
          e.predecessor_authority===z.L.authority_id&&e.lineage_hash===g.lineage_hash&&e.permit===z.s.pin&&
          e.link===z.s.link_id&&e.choice===saved.record.body&&e.child_id===saved.child_id&&same(e.link_publication,saved.publication)
      });
    }
    function loadAccepted(){if(!get("accepted"))return null;return journal().load()}
    function replay(ctx,header,retained){
-     return replayEpochAnchor(p,wire,ctx,header,retained,x=>selectInternal(x,true),config,loadAdoption,bindSelected,authTag);
+     return replayEpochAnchor(p,wire,ctx,header,retained,x=>selectInternal(x,true),config,loadAdoption,bindSelected,authTag,
+       execution?(a,binding,h)=>execution.checkHeader(a,binding,h,io.archive(a.descriptor.lms_public_key,false)):null);
    }
    function acceptAnchor(ctx,header,trace){
      try{
@@ -287,8 +300,17 @@ function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext,mode
        historical_keys:[...z.L.historical_keys,a.descriptor.lms_public_key],anchor_height:r.authorization.anchor_height,
        anchor_depth:z.s.permit.min_depth});
    }
+   // Authenticated off-chain QPL9 observations use the same retirement
+   // archive as chain records. No new acceptance is created by delivery.
+   function observeLMS(record){
+     try{
+       const a=loadAdoption();if(!a)return {status:"CONTINUATION_CHILD_REQUIRED"};
+       if(!ret.observe(a.descriptor.lms_public_key,record))return {status:"INVALID_OBSERVATION"};
+       return io.archive(a.descriptor.lms_public_key,false).observe(record);
+     }catch(e){return {status:"UNKNOWN_CONTINUATION",reason:e.message}}
+   }
    loadAccepted(); // validate retained identity when reopening the store
-   return Object.freeze({pin,observePermit,observeRevocation,adopt,select,bind,adoption:()=>loadAdoption(),acceptAnchor,replayAccepted,accepted:loadAccepted,lineage:acceptedLineage});
+   return Object.freeze({pin,observePermit,observeRevocation,observeLMS,adopt,select,bind,adoption:()=>loadAdoption(),acceptAnchor,replayAccepted,accepted:loadAccepted,lineage:acceptedLineage});
  }
  return {C,R,id,prepare,open,attach};
 }

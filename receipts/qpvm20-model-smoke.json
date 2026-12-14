@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "checks": 96,
+  "full_continuations": 2,
+  "deterministic_schedule_slots": 7,
+  "positive_template_signatures": 1,
+  "positive_execution_root_signatures": 0,
+  "total_positive_authorization_signature_bytes": 24840,
+  "prior_template_signature_bytes": 90608,
+  "revocation_payload_bytes": 17128,
+  "limitations": [
+    "symbolic root/LMS signatures, base replay, local chain reader and funding certificate compiler fixture",
+    "actual protocol full execution and codec, two continuations, RAM archive; native qualification separate"
+  ],
+  "execution": "isolated V8, deterministic fixture hash, symbolic cryptographic oracles; actual protocol codec and full VM execution",
+  "node_sha256": "PENDING",
+  "native": "PENDING"
+}

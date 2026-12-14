@@ -45,7 +45,7 @@ function makeAcceptedJournal(p,wire,scope,grant,loadAdoption,io,mode=null){
  function load(){const e=io.read();return e===null?null:validate(e)}
  function verify(bindingLocal,header,trace,a){
    const x=checkAuth(header,a.evidence,a.evidence_id);
-   const result=p.verifyEvidence(bindingLocal.manifest,bindingLocal.manifestSig,bindingLocal.standing,
+   const result=mode?.verifyExecution?mode.verifyExecution(bindingLocal,header,trace):p.verifyEvidence(bindingLocal.manifest,bindingLocal.manifestSig,bindingLocal.standing,
      header.transition,header.transition_signature,header.raw,trace,bindingLocal.prior);
    need(result.status==="VALID_EVIDENCE"&&same(result.successor,x),
      "full execution verification: "+(result.reason||result.status));

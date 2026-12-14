@@ -1,0 +1,247 @@
+{
+  "status": "PASS",
+  "source": "745d1a9dc3484164e039d00ccb7df500edc566c4",
+  "run_id": 49294331924,
+  "job_id": 151669616021,
+  "checks": {
+    "model": 69,
+    "native": 739
+  },
+  "native": {
+    "core_version": 310300,
+    "first_anchor": {
+      "txid": "fda3c9bc93c2f38bf5dde723688702ae8da626e71b52d9a0e67de03362cccf4b",
+      "block": "662fae827ca213e438f96890f2905dabd715f3dfc136a4ba1079daf39d86a022",
+      "height": 136,
+      "vsize": 159
+    },
+    "continuation": {
+      "permit_id": "4b42c81e00eba8cf1a033900081c040ec7edbfdcdc785d7f699461d950caa7b3",
+      "link_id": "4e624ff79cd7fba69a3eee105cabacc556f730a16e71c7a6aafc59661570932c",
+      "child_id": "8967278bce34847a46c06e9cb4c2869a5912c4ddde76d3d6517fa863e0146419",
+      "predecessor": "3a16dc1fbc923ba5afa9c2fe94a4d67206855eecdb3d7555b78cad49ad65e01a",
+      "plan_pin": "24a2328d9fadddbd0add78f1a38aef293dd29c4ecc67d4cc138901ab4b5544d8",
+      "permit_signature_bytes": 0,
+      "link_signature_bytes": 1292,
+      "link_vsize": 1497,
+      "registration_vsize": 1497,
+      "scope": {
+        "version": 1,
+        "manifest_hash": "3c2cd3d7070f58621af735be1b245d5c3df8d7fa2e0eeb2b71861fbc7151d7d8",
+        "network": "signet",
+        "chain_id": "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206",
+        "epoch": 2,
+        "parent": {
+          "txid": "fda3c9bc93c2f38bf5dde723688702ae8da626e71b52d9a0e67de03362cccf4b",
+          "vout": 0
+        },
+        "role": "operator",
+        "plan_hash": "91cf4438b200d13dbf632b405111cb77b76b5c5b4c426be8726a6dc86e593dc3",
+        "funding_txid": "75580644f1472b59872079d5089d29d2c44fd0f0aca3b4de661ddcce27216082",
+        "mapping_hash": "7caae77cea0049cc39c3ec1af73bcda4e2dd58fa24dbc8f5b9085468fe0b4979"
+      },
+      "cross_purpose_retirement": "LMS_KEY_RETIRED",
+      "template": {
+        "id": "66d83cf1ebf3d7e51c494dd4b89348d56c6cfcb38f09a24c8cbd2e68485199e0",
+        "signature_bytes": 17088,
+        "signature_count": 1,
+        "statement_bytes": 717,
+        "derived_continuations": 2,
+        "authority_signature_bytes": 19672,
+        "exact_permit_control_bytes": 36760
+      },
+      "second": {
+        "acceptance": {
+          "status": "CONTINUATION_SUCCESSOR_ACCEPTED",
+          "record_id": "ebe60009fdc026b884328d11dc75150b55fe64d633684d7cff063849da75ebbc",
+          "authorization_id": "62eeb5fc5d5f9c7c0d7e1ee457bf0cad555391a00e2158bbbf45d931fa947f98",
+          "successor": {
+            "epoch": 2,
+            "seal": {
+              "txid": "235167d9831b20a86e23de121da5119c2f9ed13b51bb72a084a065b5eb7ee555",
+              "vout": 0
+            },
+            "state_root": "1d4a0037295352b2ae56e1ceace648f9d333180c166e3bf6bd527284927be1b7"
+          },
+          "computation": "FULL_TRACE_VERIFIED",
+          "funding_state": "ALL_UNSPENT"
+        },
+        "record_bytes": 75790,
+        "trace": [
+          245,
+          228,
+          210,
+          137,
+          9,
+          172,
+          102,
+          137
+        ],
+        "anchor": {
+          "txid": "235167d9831b20a86e23de121da5119c2f9ed13b51bb72a084a065b5eb7ee555",
+          "block": "06cb0b641a3182981748070eccd734fd7491f6855de78d01384c297443a4570a",
+          "height": 146,
+          "vsize": 159
+        }
+      },
+      "third": {
+        "acceptance": {
+          "status": "CONTINUATION_SUCCESSOR_ACCEPTED",
+          "record_id": "88a81c337421ddec93260f83d70501d28ce0c404b035ed81701c1c09efd18acd",
+          "authorization_id": "3b29c6c9107aac539bb2e6b7fa9f7f0a065497e9ff9a087f9a51503b3d6c34f6",
+          "successor": {
+            "epoch": 3,
+            "seal": {
+              "txid": "13fd2c2187ef82db8434f3fbe79cf20670f75bb6745e664d2315ac7878e7cbcc",
+              "vout": 0
+            },
+            "state_root": "7c82160a273da5f0c5acc3664ce48310c975de39a1c93bafa41e482fb01daa4f"
+          },
+          "computation": "FULL_TRACE_VERIFIED",
+          "funding_state": "ALL_UNSPENT"
+        },
+        "record_bytes": 75793,
+        "anchor": {
+          "txid": "13fd2c2187ef82db8434f3fbe79cf20670f75bb6745e664d2315ac7878e7cbcc",
+          "block": "5db95b16427a600ed19c9eac6c24a1f5cd910fe7c01f0290f613a7cd1eb1b14b",
+          "height": 156,
+          "vsize": 159
+        },
+        "permit_id": "db53eeda4f4906911c8d2f4a9e4d2e003c540a12a1d10cb7089c73194938cb37",
+        "link_vsize": 1497,
+        "registration_vsize": 1497,
+        "revocation_vsize": 17265,
+        "revocation_payload_bytes": 17128,
+        "revocation_cause": "TEMPLATE_EPOCH_REVOKED"
+      }
+    }
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+      "conclusion": "success"
+    },
+    {
+      "name": "Fetch exact upstream fixture",
+      "conclusion": "success"
+    },
+    {
+      "name": "Check delegated successor model and durable store",
+      "conclusion": "success"
+    },
+    {
+      "name": "Reproduce deterministic receipts",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify signed dynamic slot plan and transcript",
+      "conclusion": "success"
+    },
+    {
+      "name": "Fetch hash-pinned Core 31.3 binary",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute isolated Bitcoin Core regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute dynamic commitment regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute signed-plan compact dispute on native regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute reconvergent trace audit and publication deadlines on regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute canonical registration and compact audit on isolated regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute signed allowlist ticket registration on isolated regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute delegated LMS registration on isolated regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute persistent LMS retirement and recovery on isolated regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute verified LMS evidence exchange and signed lineage conflict on regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute compact fork proof and approved recovery publication on regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify cached known-arm conflict and isolated native fragment transport",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify scoped lifecycle grant candidates and isolated native evidence",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify delegated successor adoption and native dispute",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify honest accepted delegated transition and persistent journal",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify cross-epoch delegated continuation with actual funded second plan",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify second accepted native transition and independent continuation journal",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify three accepted native transitions and direct middle-permit revocation",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify one root template and two native derived continuations",
+      "conclusion": "success"
+    },
+    {
+      "name": "Retain public synthetic receipts",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "artifact": {
+    "id": 16755773786,
+    "name": "qpvm19-receipts",
+    "bytes": 386548,
+    "sha256": "f751374a1bfdca30119281e497178e56d2f16315311ea9203b8f80151569547e",
+    "zip_integrity": "PASS",
+    "entries": 47,
+    "all_json_status": "PASS",
+    "receipt_sha256": {
+      "qpvm19-core.json": "583df4f57af294767530857249947b988ea06350069a5b0128777fcbe6910297",
+      "qpvm19-model.json": "6433d193258b99077e9dfdf213c6cc0bca021937f10136c053f68b564495a8cf"
+    }
+  },
+  "verification": "Actual downloaded ZIP bytes hashed with Python hashlib; zipfile.testzip returned None; 47 JSON entries parsed with PASS status. Logs summarized independently."
+}
