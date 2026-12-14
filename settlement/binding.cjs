@@ -1,6 +1,6 @@
 "use strict";
 
-function createBindingKit(p,k,d,shadowVerify) {
+function createBindingKit(p,k,d,shadowVerify,compact) {
   const C={plan:"QPVM/DYNAMIC-PLAN/v1",transcript:"QPVM/DYNAMIC-TRANSCRIPT/v1"};
   const need=(v,m)=>{if(!v)throw Error(m)};
   const exact=(o,ks)=>o&&typeof o==="object"&&!Array.isArray(o)&&Object.getPrototypeOf(o)===Object.prototype&&Object.keys(o).length===ks.length&&ks.every(x=>Object.hasOwn(o,x));
@@ -9,11 +9,11 @@ function createBindingKit(p,k,d,shadowVerify) {
   const uint=(x,max=0xffffffff)=>Number.isSafeInteger(x)&&!Object.is(x,-0)&&x>=0&&x<=max;
   const dense=a=>Array.isArray(a)&&Object.keys(a).length===a.length&&Array.from({length:a.length},(_,i)=>Object.hasOwn(a,i)).every(Boolean);
   const point=o=>exact(o,["txid","vout"])&&hex(o.txid,32)&&uint(o.vout);
-  function makePlan(program,keys,mode="checked"){
-    return {version:1,mode,program:program.map(x=>({...x})),slots:keys.map(key=>key.map(table=>table.map(k.hex)))};
+  function makePlan(program,keys,mode="checked",version=1){
+    return {version,mode,program:program.map(x=>({...x})),slots:keys.map(key=>key.map(table=>table.map(k.hex)))};
   }
   function compile(plan){
-    need(exact(plan,["version","mode","program","slots"])&&plan.version===1&&["raw","checked"].includes(plan.mode),"plan format");
+    need(exact(plan,["version","mode","program","slots"])&&(plan.version===1&&["raw","checked"].includes(plan.mode)||plan.version===2&&plan.mode==="checked"&&compact),"plan format");
     need(dense(plan.program)&&plan.program.length>=1&&plan.program.length<=255&&plan.program.every(x=>exact(x,["op","arg"])&&["add","xor"].includes(x.op)&&uint(x.arg,255)),"plan program");
     need(dense(plan.slots)&&plan.slots.length===plan.program.length+1,"slot count");
     const keys=plan.slots.map(slot=>{
@@ -27,8 +27,8 @@ function createBindingKit(p,k,d,shadowVerify) {
       rows.push({kind,index,lane,script,spk:k.hex(k.p2wsh(script))});
     }
     for(let i=0;i<plan.program.length;i++){
-      const {op,arg}=plan.program[i],lanes=plan.mode==="checked"&&op==="xor"?["low","high"]:["byte"];
-      for(const lane of lanes)add("fraud",i,lane,d.fraudScript(op,arg,keys[i],keys[i+1],lane));
+      const {op,arg}=plan.program[i],lanes=plan.version===1&&plan.mode==="checked"&&op==="xor"?["low","high"]:["byte"];
+      for(const lane of lanes)add("fraud",i,lane,plan.version===2&&op==="xor"?compact.fraudScript(arg,keys[i],keys[i+1]):d.fraudScript(op,arg,keys[i],keys[i+1],lane));
     }
     for(let i=0;i<keys.length;i++)add("equivocation",i,"byte",d.equivocationScript(keys[i]));
     return {keys,rows,plan_hash:p.objectHash("QPVM/DYNAMIC/PLAN/v1",plan)};
@@ -64,6 +64,17 @@ function createBindingKit(p,k,d,shadowVerify) {
     need(local.plan_pin===p.objectHash("QPVM/DYNAMIC/PLAN-CERT/v1",certificate),"locally pinned plan");
     need(shadowVerify(certificate,sig,local.manifest.enrollment.public_key,C.plan),"plan signature");
     return c;
+  }
+  // Same signed statement grammar and anchor checks as full-publication mode.
+  // Endpoints and individual slot/trace openings are checked by the caller.
+  function checkClaimHeader(local,scope,s,sig,raw){
+    const m=local.manifest,prior=local.prior,t=p.parse(raw);
+    need(s&&hex(s.trace_root,32)&&hex(s.next_state_root,32),"signed trace/state roots");
+    const expected={...scope,previous_state_root:prior.state_root,next_state_root:s.next_state_root,trace_root:s.trace_root,intent_hash:p.intent(t),successor_vout:0};
+    need(same(s,expected),"transition scope/intent");
+    need(shadowVerify(s,sig,m.enrollment.public_key,p.C.transition),"transition signature");
+    need(t.version===2&&t.inputs.length===1&&t.inputs[0].script===""&&t.inputs[0].txid===prior.seal.txid&&t.inputs[0].vout===prior.seal.vout&&t.outputs.length===2&&t.outputs[0].value>0&&t.outputs[0].script===m.seal_script&&t.outputs[1].value===0&&t.outputs[1].script===p.TAG+p.anchor(s,sig),"transaction anchor/template");
+    return t;
   }
   function checkClaim(local,scope,s,sig,raw,trace){
     const m=local.manifest,prior=local.prior,t=p.parse(raw);
@@ -122,7 +133,7 @@ function createBindingKit(p,k,d,shadowVerify) {
       return {status:"AUTHENTICATED_EQUIVOCATION",index,outpoint:{txid:local.funding.txid,vout:c.map[j].vout},witness:w.map(k.hex)};
     }catch(e){return {status:"REJECTED",reason:e.message}}
   }
-  return {C,makePlan,compile,planCertificate,transcriptCertificate,verify,equivocation};
+  return {C,makePlan,compile,planCertificate,transcriptCertificate,verify,equivocation,checkedPlan,checkClaimHeader,opening};
 }
 
 module.exports={createBindingKit};

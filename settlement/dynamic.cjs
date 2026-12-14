@@ -118,7 +118,7 @@ function createDynamicKit(k,hash) {
       return [a.w[i*2],a.w[i*2+1]];
     });
   }
-  return {digits,publicKey,fixture,open,validateKeys,fraudScript,equivocationScript,openingScript,closure,recombine};
+  return {digits,publicKey,fixture,open,validateKeys,fraudScript,equivocationScript,openingScript,closure,recombine,wordDigits,word,pack};
 }
 
 function runDynamicTests(k,d) {

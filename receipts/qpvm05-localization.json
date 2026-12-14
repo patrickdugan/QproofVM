@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "checks": 49022,
+  "all_interior_patterns": 8191,
+  "single_cut_patterns": 32640,
+  "max_queries_through_13": 6,
+  "worst_openings_255": 10,
+  "full_publication_openings_255": 256
+}

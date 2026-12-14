@@ -32,10 +32,15 @@ jobs:
           diff -u receipts/qpvm03-bridge.json run-receipts/qpvm03-bridge.json
           node settlement/dynamic-test.cjs > run-receipts/qpvm04-reference.json
           diff -u receipts/qpvm04-reference.json run-receipts/qpvm04-reference.json
+          node settlement/compact.cjs > run-receipts/qpvm05-compact.json
+          diff -u receipts/qpvm05-compact.json run-receipts/qpvm05-compact.json
+          node settlement/interactive.cjs > run-receipts/qpvm05-localization.json
+          diff -u receipts/qpvm05-localization.json run-receipts/qpvm05-localization.json
       - name: Verify signed dynamic slot plan and transcript
         run: |
           set -euo pipefail
           node settlement/binding-test.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm04-binding.json
+          diff -u receipts/qpvm04-binding.json run-receipts/qpvm04-binding.json
       - name: Fetch hash-pinned Core 31.3 binary
         run: |
           set -euo pipefail
@@ -60,10 +65,17 @@ jobs:
         run: |
           set -euo pipefail
           node settlement/dynamic-regtest.cjs | tee run-receipts/qpvm04-core.json
+      - name: Execute signed-plan compact dispute on native regtest
+        env:
+          BITCOIND: /tmp/bitcoin-31.3/bin/bitcoind
+          BITCOIN_CLI: /tmp/bitcoin-31.3/bin/bitcoin-cli
+        run: |
+          set -euo pipefail
+          node settlement/interactive-regtest.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm05-core.json
       - name: Retain public synthetic receipts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: qpvm04-receipts
+          name: qpvm05-receipts
           path: run-receipts/
           if-no-files-found: ignore
