@@ -1,0 +1,450 @@
+{
+  "status": "QPB01_RESTRICTED_NATIVE_OVERLAY_PASS",
+  "tested_source": "a5c46a097dcdd5d8aa88fc210fbe1b859838e925",
+  "upstream": "a87198d203ce30a7cd6c1361e1fa200554266688",
+  "runs": [
+    {
+      "id": 49272035715,
+      "sha": "a5c46a097dcdd5d8aa88fc210fbe1b859838e925",
+      "conclusion": "success",
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49272035715",
+      "native_job": 151592485438,
+      "model_job": 151592485889,
+      "native": {
+        "status": "QPB01_NATIVE_OVERLAY_PASS",
+        "checks": 52,
+        "control_names": [
+          "premature normal spend refused",
+          "incorrect native dispute preimage refused",
+          "Core accepts isolated spend 127c9080",
+          "broadcast exact tx 127c9080",
+          "Core accepts isolated spend 08a99c17",
+          "broadcast exact tx 08a99c17",
+          "Core accepts isolated spend aaf83900",
+          "broadcast exact tx aaf83900",
+          "exchange normal deposit",
+          "exchange dispute deposit",
+          "exchange unauthorized deposit",
+          "exchange wrong recipient",
+          "complete ECC compromise: confirmed unauthorized settlement",
+          "withheld enrollment",
+          "exchange missing evidence quarantined",
+          "wrong timestamp leaf",
+          "cutoff before timestamp",
+          "peer omits independently retained eligible rival",
+          "peer presents eligible rival",
+          "exchange conflict quarantined",
+          "hidden rival negative control",
+          "altered graph",
+          "invalid PQ enrollment",
+          "invalid ECC enrollment",
+          "cross-outpoint substitution",
+          "cross-network substitution",
+          "duplicate participant",
+          "unavailable rival fails closed",
+          "mixed continuation accepted by Core",
+          "mixed allocation",
+          "fee",
+          "standing burn",
+          "predecessor proof ID",
+          "partial standing on second output",
+          "exchange partial threshold accepts",
+          "exchange full standing threshold declines",
+          "exchange spent deposit declines",
+          "historical spent settlement remains verifiable",
+          "omitted zero remains missing",
+          "missing custody signer",
+          "amount mutation",
+          "missing recipient binding",
+          "swapped recipient",
+          "merged continuation Core",
+          "unprotected pays fees first",
+          "merged fee",
+          "joint signer omission",
+          "locally retained authorized custody rival",
+          "old tip refused",
+          "depth loss",
+          "anchor reorg",
+          "network isolated"
+        ],
+        "core_version": 310300,
+        "upstream": "a87198d203ce30a7cd6c1361e1fa200554266688",
+        "setup_ms": 868.782774,
+        "normal_verification_ms": 32.05415200000016,
+        "custody_verification_ms": 56.69597699999986,
+        "normal_work": {
+          "resolve": 1,
+          "ecc": 2,
+          "slh": 2,
+          "ots": 1,
+          "alternative": 0
+        },
+        "funding_vb": 270,
+        "anchor_vb": 165,
+        "contracts": 3,
+        "stamped_records": 5,
+        "anchor_height": 103,
+        "dedicated_enrollment_txs_per_contract": 0,
+        "shared_anchor_transactions": 1,
+        "shared_anchor_vb_per_contract": 55,
+        "normal_vb": 148,
+        "dispute_vb": 156,
+        "unauthorized_vb": 149,
+        "mixed_vb": 209,
+        "merge_vb": 178,
+        "baseline_normal_graph_vb": 148,
+        "baseline_dispute_graph_vb": 156,
+        "overlay_added_graph_vb": 0,
+        "enrollment_json_bytes": [
+          47460,
+          47460,
+          47460
+        ],
+        "ots_proof_bytes": [
+          341,
+          339,
+          339,
+          337,
+          339
+        ],
+        "raw_setup_pq_bytes_per_contract": 34176,
+        "raw_setup_ecc_bytes_per_contract": 128,
+        "continuation_json_bytes": [
+          71025,
+          70309
+        ],
+        "standing": {
+          "normal": 190000,
+          "dispute": 185000,
+          "unauthorized": 0,
+          "mixed": [
+            120000,
+            70000
+          ],
+          "merge": 185000
+        },
+        "accounting": [
+          {
+            "inputs": [
+              190000,
+              50000
+            ],
+            "standing": [
+              190000,
+              0
+            ],
+            "outputs": [
+              120000,
+              115000
+            ],
+            "allocated": [
+              120000,
+              70000
+            ],
+            "fee": 5000,
+            "burn": 0
+          },
+          {
+            "inputs": [
+              120000,
+              115000
+            ],
+            "standing": [
+              120000,
+              70000
+            ],
+            "outputs": [
+              185000
+            ],
+            "allocated": [
+              185000
+            ],
+            "fee": 50000,
+            "burn": 5000
+          }
+        ],
+        "evidence_bytes": 309339,
+        "native_fraud_predicate": "synthetic hash preimage comparator",
+        "full_bitvm_bridge": false,
+        "real_ots_parser": true,
+        "upstream_type_b_c_compatible": false,
+        "consensus_pq_payout": false,
+        "private_material_retained": false
+      },
+      "model_lean_log": [
+        "2026-12-14T11:07:13.7430660Z   \"status\": \"QPB01_MODEL_PASS\",",
+        "2026-12-14T11:07:13.7431284Z   \"assertions\": 86004,",
+        "2026-12-14T11:07:13.7431779Z   \"quorum_pairs\": 17568,",
+        "2026-12-14T11:07:13.7432327Z   \"allocation_cases\": 28336,",
+        "2026-12-14T11:07:18.8316589Z 'QPB01.enrollment_binding' does not depend on any axioms",
+        "2026-12-14T11:07:18.8317186Z 'QPB01.unauthorized_outside_graph' does not depend on any axioms",
+        "2026-12-14T11:07:18.8317731Z 'QPB01.conditional_preservation' does not depend on any axioms",
+        "2026-12-14T11:07:18.8318282Z 'QPB01.late_reenrollment' depends on axioms: [propext, Quot.sound]",
+        "2026-12-14T11:07:18.8318835Z 'QPB01.allocation_sum' depends on axioms: [propext, Quot.sound]",
+        "2026-12-14T11:07:18.8319360Z 'QPB01.conservation' depends on axioms: [propext, Quot.sound]",
+        "2026-12-14T11:07:18.8319862Z 'QPB01.fee_bound' depends on axioms: [propext, Quot.sound]",
+        "2026-12-14T11:07:18.8320368Z 'QPB01.honest_intersection' depends on axioms: [propext, Quot.sound]",
+        "2026-12-14T11:07:18.8320903Z 'QPB01.nonadoption_counterexample' does not depend on any axioms",
+        "2026-12-14T11:07:18.8321749Z 'QPB01.native_not_overlay' depends on axioms: [propext]"
+      ],
+      "artifacts": [
+        {
+          "name": "qpb01-native",
+          "id": 16742891757,
+          "digest": "sha256:a42c335635a36b14ae2e982741a5dbd5c7466edf770feada526280e925d7e595",
+          "size_in_bytes": 1539
+        },
+        {
+          "name": "qpb01-model-lean",
+          "id": 16742619619,
+          "digest": "sha256:953af95cc224ac0f7ab3137f94be9dbcdeb90b5993f8be4ac49a1816949e5283",
+          "size_in_bytes": 2334
+        }
+      ]
+    },
+    {
+      "id": 49272044851,
+      "sha": "a5c46a097dcdd5d8aa88fc210fbe1b859838e925",
+      "conclusion": "success",
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49272044851",
+      "native_job": 151592515623,
+      "model_job": 151592515109,
+      "native": {
+        "status": "QPB01_NATIVE_OVERLAY_PASS",
+        "checks": 52,
+        "control_names": [
+          "premature normal spend refused",
+          "incorrect native dispute preimage refused",
+          "Core accepts isolated spend 7a5859cc",
+          "broadcast exact tx 7a5859cc",
+          "Core accepts isolated spend dcaac576",
+          "broadcast exact tx dcaac576",
+          "Core accepts isolated spend f066f662",
+          "broadcast exact tx f066f662",
+          "exchange normal deposit",
+          "exchange dispute deposit",
+          "exchange unauthorized deposit",
+          "exchange wrong recipient",
+          "complete ECC compromise: confirmed unauthorized settlement",
+          "withheld enrollment",
+          "exchange missing evidence quarantined",
+          "wrong timestamp leaf",
+          "cutoff before timestamp",
+          "peer omits independently retained eligible rival",
+          "peer presents eligible rival",
+          "exchange conflict quarantined",
+          "hidden rival negative control",
+          "altered graph",
+          "invalid PQ enrollment",
+          "invalid ECC enrollment",
+          "cross-outpoint substitution",
+          "cross-network substitution",
+          "duplicate participant",
+          "unavailable rival fails closed",
+          "mixed continuation accepted by Core",
+          "mixed allocation",
+          "fee",
+          "standing burn",
+          "predecessor proof ID",
+          "partial standing on second output",
+          "exchange partial threshold accepts",
+          "exchange full standing threshold declines",
+          "exchange spent deposit declines",
+          "historical spent settlement remains verifiable",
+          "omitted zero remains missing",
+          "missing custody signer",
+          "amount mutation",
+          "missing recipient binding",
+          "swapped recipient",
+          "merged continuation Core",
+          "unprotected pays fees first",
+          "merged fee",
+          "joint signer omission",
+          "locally retained authorized custody rival",
+          "old tip refused",
+          "depth loss",
+          "anchor reorg",
+          "network isolated"
+        ],
+        "core_version": 310300,
+        "upstream": "a87198d203ce30a7cd6c1361e1fa200554266688",
+        "setup_ms": 600.720792,
+        "normal_verification_ms": 22.762343999999985,
+        "custody_verification_ms": 41.318631000000096,
+        "normal_work": {
+          "resolve": 1,
+          "ecc": 2,
+          "slh": 2,
+          "ots": 1,
+          "alternative": 0
+        },
+        "funding_vb": 270,
+        "anchor_vb": 165,
+        "contracts": 3,
+        "stamped_records": 5,
+        "anchor_height": 103,
+        "dedicated_enrollment_txs_per_contract": 0,
+        "shared_anchor_transactions": 1,
+        "shared_anchor_vb_per_contract": 55,
+        "normal_vb": 149,
+        "dispute_vb": 156,
+        "unauthorized_vb": 148,
+        "mixed_vb": 209,
+        "merge_vb": 178,
+        "baseline_normal_graph_vb": 149,
+        "baseline_dispute_graph_vb": 156,
+        "overlay_added_graph_vb": 0,
+        "enrollment_json_bytes": [
+          47460,
+          47460,
+          47460
+        ],
+        "ots_proof_bytes": [
+          341,
+          339,
+          339,
+          337,
+          339
+        ],
+        "raw_setup_pq_bytes_per_contract": 34176,
+        "raw_setup_ecc_bytes_per_contract": 128,
+        "continuation_json_bytes": [
+          71025,
+          70309
+        ],
+        "standing": {
+          "normal": 190000,
+          "dispute": 185000,
+          "unauthorized": 0,
+          "mixed": [
+            120000,
+            70000
+          ],
+          "merge": 185000
+        },
+        "accounting": [
+          {
+            "inputs": [
+              190000,
+              50000
+            ],
+            "standing": [
+              190000,
+              0
+            ],
+            "outputs": [
+              120000,
+              115000
+            ],
+            "allocated": [
+              120000,
+              70000
+            ],
+            "fee": 5000,
+            "burn": 0
+          },
+          {
+            "inputs": [
+              120000,
+              115000
+            ],
+            "standing": [
+              120000,
+              70000
+            ],
+            "outputs": [
+              185000
+            ],
+            "allocated": [
+              185000
+            ],
+            "fee": 50000,
+            "burn": 5000
+          }
+        ],
+        "evidence_bytes": 309339,
+        "native_fraud_predicate": "synthetic hash preimage comparator",
+        "full_bitvm_bridge": false,
+        "real_ots_parser": true,
+        "upstream_type_b_c_compatible": false,
+        "consensus_pq_payout": false,
+        "private_material_retained": false
+      },
+      "model_lean_log": [
+        "2026-12-14T11:07:16.0174011Z   \"status\": \"QPB01_MODEL_PASS\",",
+        "2026-12-14T11:07:16.0174515Z   \"assertions\": 86004,",
+        "2026-12-14T11:07:16.0174869Z   \"quorum_pairs\": 17568,",
+        "2026-12-14T11:07:16.0175205Z   \"allocation_cases\": 28336,",
+        "2026-12-14T11:07:20.8279566Z 'QPB01.enrollment_binding' does not depend on any axioms",
+        "2026-12-14T11:07:20.8280335Z 'QPB01.unauthorized_outside_graph' does not depend on any axioms",
+        "2026-12-14T11:07:20.8281164Z 'QPB01.conditional_preservation' does not depend on any axioms",
+        "2026-12-14T11:07:20.8281993Z 'QPB01.late_reenrollment' depends on axioms: [propext, Quot.sound]",
+        "2026-12-14T11:07:20.8282923Z 'QPB01.allocation_sum' depends on axioms: [propext, Quot.sound]",
+        "2026-12-14T11:07:20.8283672Z 'QPB01.conservation' depends on axioms: [propext, Quot.sound]",
+        "2026-12-14T11:07:20.8284294Z 'QPB01.fee_bound' depends on axioms: [propext, Quot.sound]",
+        "2026-12-14T11:07:20.8284906Z 'QPB01.honest_intersection' depends on axioms: [propext, Quot.sound]",
+        "2026-12-14T11:07:20.8285569Z 'QPB01.nonadoption_counterexample' does not depend on any axioms",
+        "2026-12-14T11:07:20.8286163Z 'QPB01.native_not_overlay' depends on axioms: [propext]"
+      ],
+      "artifacts": [
+        {
+          "name": "qpb01-native",
+          "id": 16743585766,
+          "digest": "sha256:c1d20d571a76a01cdfaf0e0991acbae85d23d7a639b1083820d3192c03cebe11",
+          "size_in_bytes": 1537
+        },
+        {
+          "name": "qpb01-model-lean",
+          "id": 16742013425,
+          "digest": "sha256:21db30418fbe9ef7ab6e8212c34b3b10bb57bf017c4c19a044d8923b102e8af1",
+          "size_in_bytes": 2334
+        }
+      ]
+    }
+  ],
+  "tested_blobs": [
+    {
+      "path": ".github/workflows/qpb01.yml",
+      "blob": "e1357a5fba84e9842bbf88195b94d58813d97466"
+    },
+    {
+      "path": "research/qpb-01/Standing.lean",
+      "blob": "00d7716deb7a48c9cd8032047dcb30ad6abc0746"
+    },
+    {
+      "path": "research/qpb-01/campaign.ts",
+      "blob": "bd64635678b47c67a482f188f56bfa3fc8e1a544"
+    },
+    {
+      "path": "research/qpb-01/driver.py",
+      "blob": "8fa39ac4ba5a4edb8d0da806749dd9454ea48fd1"
+    },
+    {
+      "path": "research/qpb-01/model-result.json",
+      "blob": "47a71a14032b541d3c63627e80e7ddb421aa8e0c"
+    },
+    {
+      "path": "research/qpb-01/model.mjs",
+      "blob": "22d8b1b471210a42b927d96d1ac518c41e6b1dab"
+    },
+    {
+      "path": "research/qpb-01/standing.ts",
+      "blob": "ee4f0f1fdbe67394e8ed685606f4b8fca773aa40"
+    },
+    {
+      "path": "research/qproof-07/chain.py",
+      "blob": "223f7a41fbad7e88c8a8fa552521d0b8d88d176d"
+    },
+    {
+      "path": "research/qproof-07/gym.py",
+      "blob": "4e9efe9f6cef58913fc608495397e0b80c6308a0"
+    }
+  ],
+  "limits": {
+    "full_bitvm_bridge": false,
+    "full_4_arm_comparable_benchmark": false,
+    "live_calendar": false,
+    "upstream_wire_compatible": false,
+    "artifact_zip_contents_independently_downloaded": false
+  }
+}

@@ -1,0 +1,6 @@
+'QPB01.Dynamic.exact_statement' does not depend on any axioms
+'QPB01.Dynamic.missing_authority' does not depend on any axioms
+'QPB01.Dynamic.native_without_entitlement' depends on axioms: [propext]
+'QPB01.Dynamic.observation_limit' depends on axioms: [propext]
+'QPB01.Dynamic.threshold_overlap_bound' depends on axioms: [propext, Quot.sound]
+'QPB01.Dynamic.threshold_availability' depends on axioms: [propext, Quot.sound]
