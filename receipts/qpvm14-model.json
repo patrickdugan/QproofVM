@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "checks": 186,
+  "subsets": 64,
+  "choice_payload_bytes": 1388,
+  "conflict_payload_bytes": 2804,
+  "revocation_payload_bytes": 17124,
+  "limitations": [
+    "symbolic signature oracles; separate native suite uses actual LMS/SLH",
+    "scoped candidate authorization only; legacy promotion remains separately root signed"
+  ]
+}

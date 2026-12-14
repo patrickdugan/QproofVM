@@ -1,7 +1,7 @@
 name: QPVM reference and isolated Core regtest
 on:
   push:
-    branches: [main, research/qproofvm-01, research/qpvm-13]
+    branches: [main, research/qproofvm-01, research/qpvm-13, research/qpvm-14]
   workflow_dispatch:
 permissions:
   contents: read
@@ -62,6 +62,9 @@ jobs:
           diff -u receipts/qpvm12-model.json run-receipts/qpvm12-model.json
           node settlement/known-arm-test.cjs > run-receipts/qpvm13-model.json
           diff -u receipts/qpvm13-model.json run-receipts/qpvm13-model.json
+          node settlement/lifecycle-grant-test.cjs > run-receipts/qpvm14-model.json
+          diff -u receipts/qpvm14-model.json run-receipts/qpvm14-model.json
+          node settlement/lifecycle-grant-test.cjs storage | tee run-receipts/qpvm14-storage.json
       - name: Verify signed dynamic slot plan and transcript
         run: |
           set -euo pipefail
@@ -154,10 +157,17 @@ jobs:
         run: |
           set -euo pipefail
           node settlement/known-arm-regtest.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm13-core.json
+      - name: Verify scoped lifecycle grant candidates and isolated native evidence
+        env:
+          BITCOIND: /tmp/bitcoin-31.3/bin/bitcoind
+          BITCOIN_CLI: /tmp/bitcoin-31.3/bin/bitcoin-cli
+        run: |
+          set -euo pipefail
+          node settlement/lifecycle-grant-regtest.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm14-core.json
       - name: Retain public synthetic receipts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: qpvm13-receipts
+          name: qpvm14-receipts
           path: run-receipts/
           if-no-files-found: ignore
