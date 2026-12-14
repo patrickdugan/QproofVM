@@ -10,7 +10,8 @@ const {createCompactForkKit,createFragmentKit,createChoiceKit}=require("./lifecy
 const {createLifecycleGrantKit}=require("./lifecycle-grant.cjs"),{initializeGrantArchive,openGrantArchive}=require("./lifecycle-grant-store.cjs"),{createSuccessorKit}=require("./delegated-successor.cjs");
 
 async function main(){
-  const continue17=process.env.QPVM17_CONTINUE==="1";
+  const accept17=process.env.QPVM17_ACCEPT==="1";
+  const continue17=process.env.QPVM17_CONTINUE==="1"||accept17;
   const replay16=process.env.QPVM16_REPLAY==="1",accept16=process.env.QPVM16_ACCEPT==="1"||continue17;
   if(replay16&&accept16)throw Error("separate counterfactual native campaigns");
   const fixture=fs.readFileSync(process.argv[2]);
@@ -261,12 +262,41 @@ async function main(){
         for(const badKey of L.historical_keys)rejects(()=>s17.descriptor(badKey),"historical key excluded");
         const sameTree=L.historical_keys[0].slice(0,48)+"ff".repeat(32);
         rejects(()=>s17.descriptor(sameTree),"historical identifier excluded even with different root");
+        let secondAnchor=null,secondHeight=null;
+        function secondSnapshot(v){
+          if(!secondAnchor)return null;
+          try{
+            const bh=rpc("getblockhash",secondHeight),block=rpc("getblock",bh,2),parent=a.successor.seal;
+            const spenders=block.tx.filter(t=>t.vin.some(i=>i.txid===parent.txid&&i.vout===parent.vout));
+            if(spenders.length!==1||spenders[0].txid!==secondAnchor.txid)return null;
+            const firstBlock=rpc("getblockhash",anchorHeight),firstTx=rpc("getrawtransaction",parent.txid,true,firstBlock);
+            if(firstTx.txid!==parent.txid||firstTx.vout[parent.vout].scriptPubKey.hex!==sealSpk)throw Error("historical second parent");
+            const now=fundingView(),past=copy(now),spent=new Set();let parentSpent=false;
+            const from=rpc("getblockheader",fundBlock).height;
+            for(let h=from;h<secondHeight;h++){
+              const hash=rpc("getblockhash",h),b=rpc("getblock",hash,2);
+              if(b.hash!==hash||b.height!==h)throw Error("unstable historical child block");
+              for(const tx of b.tx)for(const i of tx.vin){
+                if(i.txid===funding)spent.add(i.vout);
+                if(i.txid===parent.txid&&i.vout===parent.vout)parentSpent=true;
+              }
+            }
+            for(const o of past.outputs)o.unspent=!spent.has(o.vout);
+            const snapshot={tip_height:v.tip_height,tip_hash:v.tip_hash,parent,
+              anchor:{txid:secondAnchor.txid,height:secondHeight,block_hash:bh,raw:rpc("getrawtransaction",secondAnchor.txid,true,bh).hex},
+              before:{height:secondHeight-1,block_hash:rpc("getblockhash",secondHeight-1),parent_unspent:!parentSpent,
+                no_accepted_successor:true,funding:past},funding_now:now};
+            if(rpc("getbestblockhash")!==v.tip_hash)throw Error("unstable second snapshot");
+            return snapshot;
+          }catch{return null}
+        }
         function childContext(x){
           let r;
           try{r=replaySnapshot()}catch(e){r={v:scan(),snapshot:null}}
           const childOut=rpc("gettxout",anchor.txid,0,false),childBinding={...local,prior:a.successor,funding:fundingView()};
+          const child_snapshot=accept17?secondSnapshot(r.v):null;
           if(rpc("getbestblockhash")!==r.v.tip_hash)throw Error("unstable child snapshot");
-          return {env:env(x),local:context(r.v),view:r.v,binding:local,snapshot:r.snapshot,q,
+          return {env:env(x),local:context(r.v),view:r.v,binding:local,snapshot:r.snapshot,q,child_snapshot,
             child:{tip_height:r.v.tip_height,tip_hash:r.v.tip_hash,parent:a.successor.seal,parent_unspent:!!childOut,no_accepted_successor:true,approved_permit:s17.pin,approved_choice:choiceBody},
             child_binding:childBinding};
         }
@@ -306,12 +336,55 @@ async function main(){
         ok(st(main).select(childContext(main)).status==="CONTINUATION_REGISTRATION_UNSETTLED","orphaned child settlement");
         rpc("reconsiderblock",settle17);
         ok(st(main).bind(childContext(main),bundle17).pin===bound17.pin,"exact canonical child registration restored");
+        let acceptedSecond=null;
+        if(accept17){
+          const trace2=p.traceFor(honest.at(-1),program),tree2=p.tree(trace2);
+          const blank2={version:2,inputs:[{...a.successor.seal,script:"",sequence:0xfffffffe}],outputs:[{value:80000,script:sealSpk},{value:0,script:p.TAG+p.ZERO}],locktime:0};
+          const transition2={...pins.scopeOf(cert17),previous_state_root:a.successor.state_root,next_state_root:p.stateRoot(trace2.at(-1)),
+            trace_root:tree2.root,intent_hash:p.intent(p.parse(p.encodeTx(blank2))),successor_vout:0};
+          const sig2=sign(transition2,p.C.transition),anchored2=p.parse(p.encodeTx(blank2,p.anchor(transition2,sig2)));
+          secondAnchor=k.transaction({...a.successor.seal,outputs:anchored2.outputs,sequence:anchored2.inputs[0].sequence,locktime:anchored2.locktime,witness:[sealPre,sealScript]});
+          const h2={...bundle17,transition:transition2,transition_signature:sig2,raw:secondAnchor.hex};
+          ok(rpc("testmempoolaccept",[secondAnchor.hex])[0].allowed,"second canonical anchor mempool acceptance");
+          const block2=rpc("generateblock",mining,[secondAnchor.hex]).hash;secondHeight=rpc("getblockcount");
+          ok(rpc("getrawtransaction",secondAnchor.txid,true,block2).hex===secondAnchor.hex&&!rpc("gettxout",anchor.txid,0,false),"first accepted successor genuinely consumed");
+          const accept2=(x,t=trace2)=>st(x).acceptAnchor(childContext(x),h2,t),current2=x=>st(x).replayAccepted(childContext(x));
+          ok(accept2(main).status==="UNKNOWN_CONTINUATION_ANCHOR_REPLAY"&&st(main).accepted()===null,"second depth pinned");
+          const depth2=mineEmpty(),wrong2=trace2.slice();wrong2[1]^=1;
+          ok(accept2(main,null).status==="ACCEPTED_DATA_REQUIRED"&&st(main).accepted()===null,"second trace withheld");
+          ok(accept2(main,wrong2).status==="UNKNOWN_ACCEPTED_SUCCESSOR"&&st(main).accepted()===null,"second trace mutation rejected");
+          const accepted2=accept2(main),accepted2b=accept2(revoked);
+          ok(accepted2.status==="CONTINUATION_SUCCESSOR_ACCEPTED"&&accepted2.computation==="FULL_TRACE_VERIFIED"&&accepted2.successor.epoch===2&&accepted2.successor.state_root===p.stateRoot(trace2.at(-1)),"second honest native transition fully verified");
+          ok(accepted2b.record_id===accepted2.record_id,"independent second acceptance agrees");
+          const u=rpc("gettxout",secondAnchor.txid,0,false);
+          ok(u&&Math.round(u.value*1e8)===80000&&u.scriptPubKey.hex===sealSpk,"second actual accepted successor output");
+          const envelope=st(main).accepted();
+          ok(envelope.record.authorization.predecessor===a.record_id&&envelope.record.authorization.child_id===childId,"exact two-transition lineage retained");
+          reopen(main);ok(current2(main).record_id===accepted2.record_id&&current2(main).status==="CONTINUATION_SUCCESSOR_CURRENT","second independent journal reopen");
+          ok(accept2(main).status==="CONTINUATION_SUCCESSOR_CURRENT","second idempotent acceptance");
+          rpc("invalidateblock",depth2);
+          ok(current2(main).status==="CONTINUATION_SUCCESSOR_FROZEN","second depth loss freezes journal");
+          rpc("reconsiderblock",depth2);
+          ok(current2(main).record_id===accepted2.record_id,"second depth restored");
+          rpc("invalidateblock",block2);
+          ok(current2(main).status==="CONTINUATION_SUCCESSOR_FROZEN"&&st(main).accepted().record_id===accepted2.record_id,"second anchor orphan preserves journal");
+          ok(st(main).bind(childContext(main),bundle17).status==="CONTINUATION_ACCEPTED_RETAINED","orphan cannot rebind old child plan");
+          rpc("reconsiderblock",block2);
+          ok(current2(main).status==="CONTINUATION_SUCCESSOR_CURRENT"&&current(main).status==="ACCEPTED_SUCCESSOR_CURRENT","both accepted anchors replay at same tip");
+          acceptedSecond={acceptance:accepted2,record_bytes:Buffer.byteLength(p.canonical(envelope)),trace:trace2,
+            anchor:{txid:secondAnchor.txid,block:block2,height:secondHeight,vsize:Math.ceil(secondAnchor.weight/4)}};
+        }
         // Preserve this closure for inherited conflict tests below.
         continuationReceipt={permit_id:s17.pin,link_id:s17.link_id,child_id:childId,predecessor:a.record_id,plan_pin:bound17.pin,
-          permit_signature_bytes:17088,link_signature_bytes:1292,link_vsize:linkTx.vsize,registration_vsize:reg17.vsize,scope:cert17,cross_purpose_retirement:crossFrozen.cause};
+          permit_signature_bytes:17088,link_signature_bytes:1292,link_vsize:linkTx.vsize,registration_vsize:reg17.vsize,scope:cert17,cross_purpose_retirement:crossFrozen.cause,
+          ...(accept17?{second:acceptedSecond}:{})};
         continuationReceipt.testInherited=(x,cause)=>{
           const r=st(x).bind(childContext(x),bundle17);
           ok(r.status==="CONTINUATION_ANCESTOR_FROZEN"&&r.cause===cause,"inherited "+cause);
+          if(accept17){
+            const frozen=st(x).replayAccepted(childContext(x));
+            ok(frozen.status==="CONTINUATION_SUCCESSOR_FROZEN"&&frozen.cause===cause&&st(x).accepted().record_id===acceptedSecond.acceptance.record_id,"accepted descendant inherits "+cause);
+          }
         };
         childSigner.close();
       }

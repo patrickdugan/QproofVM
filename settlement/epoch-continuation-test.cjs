@@ -11,10 +11,15 @@ function run(hash){
  const reg=createLMSRegistration(p,wire,pins,lms,verify,"PLAN"),ret=createRetirementKit(p,wire,lms,reg),kit=createContinuationKit(p,wire,pins,reg,ret,verify,"PLAN");
  const key=n=>"0000000500000004"+n.toString(16).padStart(2,"0").repeat(48);
  const old=key(1),authority=key(2),parentKey=key(3),childKey=key(4),otherKey=key(5);
- const scope={version:1,manifest_hash:h(10),network:"signet",chain_id:h(11),epoch:1,parent:{txid:h(12),vout:0},role:"operator"};
- const L={version:1,record_id:h(20),authorization_id:h(21),authority_id:h(22),successor:{epoch:1,seal:{txid:h(23),vout:0},state_root:h(24)},previous_scope:scope,public_key:pk,registration_key:parentKey,historical_keys:[old,authority,parentKey],anchor_height:30,anchor_depth:2};
+ const enrollment={outpoint:{txid:h(10),vout:1},receipt_digest:"33".repeat(64),public_key:pk,key_id:"key_"+"4".repeat(96),cutoff_height:10,anchor_cutoff_height:11,min_depth:2};
+ const program=[{op:"add",arg:9},{op:"xor",arg:17},{op:"add",arg:4}],genesis={txid:h(12),vout:0};
+ const manifest={version:1,network:"signet",chain_id:h(11),nonce:h(9),enrollment,genesis_seal:genesis,initial_state_root:p.stateRoot(7),seal_script:"0020"+h(8),program};
+ const scope={version:1,manifest_hash:p.manifestHash(manifest),network:manifest.network,chain_id:manifest.chain_id,epoch:1,parent:genesis,role:"operator"};
+ const state=p.traceFor(7,program).at(-1),trace=p.traceFor(state,program);
+ const L={version:1,record_id:h(20),authorization_id:h(21),authority_id:h(22),successor:{epoch:1,seal:{txid:h(23),vout:0},state_root:p.stateRoot(state)},previous_scope:scope,public_key:pk,registration_key:parentKey,historical_keys:[old,authority,parentKey],anchor_height:30,anchor_depth:2};
  const opts={publication_from:31,publication_end:33,activation_height:35,window:3,min_depth:2};
  const sign=(o,c)=>{const s="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"[sigCounter++].repeat(22784);sigs.set(c+"|"+p.canonical(o),s);return s};
+ const manifestSig=sign(manifest,p.C.manifest),standing={status:"standing",digest:enrollment.receipt_digest,key_id:enrollment.key_id,public_key:pk,network:manifest.network,outpoint:enrollment.outpoint.txid+":1",cutoff_height:10,anchor_cutoff_height:11,min_depth:2};
  const permit=kit.prepare(L,opts),sig=sign(permit,kit.C),session=kit.open(L,permit,sig),desc=session.descriptor(childKey),body=session.choice(desc),cid=session.childId(desc);
  const auth=(key,delegation,body,slot,marker=1)=>{
    const raw=Uint8Array.from({length:1292},()=>marker);raw[0]=raw[1]=raw[2]=0;raw[3]=slot;
@@ -36,9 +41,14 @@ function run(hash){
        return {status,observe,importProof:e=>{if(!ret.validate(e,key))throw Error("proof");observe(e.first);return observe(e.second)}}}};
    return {io,open:()=>kit.attach(()=>L,parent,io)};
  }
+ const fund={txid:cert.funding_txid,chain_id:scope.chain_id,confirmed:true,outputs:[{vout:1,script:"0020"+h(50),value:100000,unspent:true}]};
  const ctx=(tip,events=[])=>({view:{tip_height:tip,tip_hash:h(tip),complete_from:14,complete_through:tip,events:events.filter(e=>e.height<=tip)},
    child:{tip_height:tip,tip_hash:h(tip),parent:L.successor.seal,parent_unspent:true,no_accepted_successor:true,approved_permit:session.pin,approved_choice:body},
-   child_binding:{prior:L.successor,manifest:{enrollment:{public_key:pk}}},q:{checkedPlan(l,plan,mapping,c,s){if(!same(l.prior,L.successor)||!same(c,cert)||s!==sa||l.validFunding===false)throw Error("funding fixture")}}});
+   child_binding:{prior:L.successor,manifest,manifestSig,standing,funding:fund},q:{
+     checkedPlan(l,plan,mapping,c,s){if(!same(l.prior,L.successor)||!same(c,cert)||s!==sa||l.validFunding===false||!same(l.funding,fund))throw Error("funding fixture")},
+     checkClaimHeader(l,scope,s,sig,raw){const tx=p.parse(raw);if(!same(scope,permit.scope)||!Object.keys(scope).every(k=>same(s[k],scope[k]))||
+       s.previous_state_root!==L.successor.state_root||!verify(s,sig,pk,p.C.transition)||tx.outputs[1].script!==p.TAG+p.anchor(s,sig)||p.intent(tx)!==s.intent_hash)throw Error("root claim fixture");return tx}
+   }});
  ok(permit.scope.epoch===2&&same(permit.scope.parent,L.successor.seal)&&permit.previous_state_root===L.successor.state_root,"derived epoch/state");
  ok(reject(()=>kit.open({...L,record_id:h(99)},permit,sig)),"wrong predecessor");
  ok(reject(()=>kit.open(L,permit,sa)),"forged root permit");
@@ -87,7 +97,60 @@ function run(hash){
  ok(pc.open().observePermit(alternative,sig).status==="INVALID_CONTINUATION_PERMIT","invalid permit ignored");
  ok(pc.open().observePermit(alternative,alt).status==="CONTINUATION_PERMIT_CONFLICT","valid conflicting root permit");
  ok(pc.open().select(live).status==="CONTINUATION_PERMIT_CONFLICT","permit conflict retained");
- return {status:"PASS",checks,limitations:["symbolic signatures/parent replay and RAM archive; real protocol codec, selection and policy","one cross-epoch child only; no second transition acceptance"]};
+ // Second acceptance: actual protocol computation and canonical tx codec,
+ // symbolic cryptographic oracles/chain reader. The accepted journal must
+ // independently replay ancestry, selection and full computation.
+ const blank={version:2,inputs:[{...L.successor.seal,script:"",sequence:0xfffffffe}],outputs:[{value:80000,script:manifest.seal_script},{value:0,script:p.TAG+p.ZERO}],locktime:0};
+ function headerFor(t){
+   const transition={...permit.scope,previous_state_root:L.successor.state_root,next_state_root:p.stateRoot(t.at(-1)),trace_root:p.tree(t).root,intent_hash:p.intent(p.parse(p.encodeTx(blank))),successor_vout:0};
+   const transition_signature=sign(transition,p.C.transition),raw=p.encodeTx(blank,p.anchor(transition,transition_signature));
+   return {...bundle,transition,transition_signature,raw};
+ }
+ const head=headerFor(trace),badTrace=trace.slice();badTrace[1]^=1;const badHead=headerFor(badTrace);
+ function consumed(h=head,tip=41,events=[marker,a,b,f]){
+   const x=ctx(tip,events);return {...x,child:{...x.child,parent_unspent:false},child_snapshot:{tip_height:tip,tip_hash:x.view.tip_hash,parent:L.successor.seal,
+     anchor:{txid:p.parse(h.raw).txid,height:40,block_hash:h===head? "aa".repeat(32):"bb".repeat(32),raw:h.raw},
+     before:{height:39,block_hash:"cc".repeat(32),parent_unspent:true,no_accepted_successor:true,funding:fund},funding_now:fund}};
+ }
+ const secondState=ready();let j=secondState.open(),v2=consumed();
+ ok(j.accepted()===null&&j.replayAccepted(v2).status==="ACCEPTED_SUCCESSOR_REQUIRED","no implicit second acceptance");
+ ok(j.acceptAnchor(consumed(head,40),head,trace).status==="UNKNOWN_CONTINUATION_ANCHOR_REPLAY","child anchor pinned depth");
+ ok(j.acceptAnchor(v2,head,null).status==="ACCEPTED_DATA_REQUIRED","withheld second trace");
+ const fraud=j.acceptAnchor(consumed(badHead),badHead,badTrace);
+ ok(fraud.status==="UNKNOWN_ACCEPTED_SUCCESSOR"&&/execution/.test(fraud.reason)&&j.accepted()===null,"genuinely signed bad second computation rejected");
+ ok(j.acceptAnchor(v2,head,badTrace).status==="UNKNOWN_ACCEPTED_SUCCESSOR"&&j.accepted()===null,"mutated second trace rejected");
+ ok(j.acceptAnchor({...v2,child_snapshot:{...v2.child_snapshot,tip_hash:h(99)}},head,trace).status==="UNKNOWN_CONTINUATION_ANCHOR_REPLAY","mixed historical tip");
+ ok(j.acceptAnchor({...v2,child_snapshot:{...v2.child_snapshot,before:{...v2.child_snapshot.before,parent_unspent:false}}},head,trace).status==="UNKNOWN_CONTINUATION_ANCHOR_REPLAY","historical spent parent");
+ ok(j.acceptAnchor({...v2,child_snapshot:{...v2.child_snapshot,anchor:{...v2.child_snapshot.anchor,height:39},before:{...v2.child_snapshot.before,height:38}}},head,trace).status==="UNKNOWN_CONTINUATION_ANCHOR_REPLAY","registration must predate child anchor");
+ const spent={...fund,outputs:[{...fund.outputs[0],unspent:false}]};
+ const spentView={...v2,child_snapshot:{...v2.child_snapshot,funding_now:spent}};
+ ok(j.acceptAnchor(spentView,head,trace).status==="ACCEPTANCE_FUNDING_SPENT"&&j.accepted()===null,"spent funding blocks initial second acceptance");
+ const accepted=j.acceptAnchor(v2,head,trace);
+ ok(accepted.status==="CONTINUATION_SUCCESSOR_ACCEPTED"&&accepted.computation==="FULL_TRACE_VERIFIED"&&accepted.successor.epoch===2&&accepted.successor.state_root===p.stateRoot(trace.at(-1)),"full second computation accepted");
+ const saved=j.accepted();
+ ok(saved.record.authorization.predecessor===L.record_id&&saved.record.authorization.child_id===cid&&saved.record.authorization.permit===session.pin,"mixed lineage pinned in second authorization");
+ j=secondState.open();ok(j.accepted().record_id===accepted.record_id&&j.replayAccepted(v2).status==="CONTINUATION_SUCCESSOR_CURRENT","reopen and independently replay second journal");
+ ok(j.acceptAnchor(v2,head,trace).status==="CONTINUATION_SUCCESSOR_CURRENT","idempotent child acceptance");
+ ok(j.acceptAnchor(v2,badHead,badTrace).status==="ACCEPTED_SUCCESSOR_RETAINED","no second journal replacement");
+ ok(j.bind(live,bundle).status==="CONTINUATION_ACCEPTED_RETAINED","stale live flags cannot reopen child plan binding");
+ ok(j.replayAccepted({...live,child_snapshot:null}).status==="CONTINUATION_SUCCESSOR_FROZEN"&&j.accepted().record_id===accepted.record_id,"orphan preserves second journal");
+ ok(j.replayAccepted({...v2,child_snapshot:{...v2.child_snapshot,anchor:{...v2.child_snapshot.anchor,block_hash:h(98)}}}).cause==="AUTHORIZATION_CHANGED","relocated second anchor cannot silently replace");
+ ok(j.replayAccepted(spentView).funding_state==="SOME_SPENT","later funding spend visible");
+ ok(j.replayAccepted(consumed(head,42)).record_id===accepted.record_id,"tip advance and exact restoration");
+ parentStatus="ACCEPTED_SUCCESSOR_FROZEN";
+ ok(j.replayAccepted(v2).cause==="LIFECYCLE_GRANT_REVOKED"&&j.accepted().record_id===accepted.record_id,"accepted descendant inherits ancestor revocation");
+ parentStatus="ACCEPTED_SUCCESSOR_CURRENT";
+ const conflictView=consumed(head,42,[marker,a,ev(42,second)]);
+ ok(j.replayAccepted(conflictView).cause==="CONTINUATION_CHOICE_CONFLICT","late link conflict freezes accepted descendant");
+ j=secondState.open();ok(j.replayAccepted(v2).cause==="CONTINUATION_CHOICE_CONFLICT","link conflict remains after orphan/reopen");
+ const reused=ready(),jr=reused.open();
+ ok(jr.acceptAnchor(v2,head,trace).status==="CONTINUATION_SUCCESSOR_ACCEPTED","independent accepted child for retirement");
+ ok(jr.replayAccepted(consumed(head,42,[marker,a,ev(42,reuseRecord)])).cause==="LMS_KEY_RETIRED","late child key reuse freezes accepted descendant");
+ ok(reused.open().replayAccepted(v2).cause==="LMS_KEY_RETIRED","retirement survives reopen");
+ const permitted=ready(),jp=permitted.open();
+ ok(jp.acceptAnchor(v2,head,trace).status==="CONTINUATION_SUCCESSOR_ACCEPTED","independent accepted child for permit conflict");
+ ok(jp.observePermit(alternative,alt).status==="CONTINUATION_PERMIT_CONFLICT"&&permitted.open().replayAccepted(v2).cause==="CONTINUATION_PERMIT_CONFLICT","conflicting permit freezes retained acceptance");
+ return {status:"PASS",checks,limitations:["symbolic root/LMS signatures, parent replay and RAM archive; actual protocol codec, selection, and full second execution replay","two accepted transitions in integrated native fixture; no third hop"]};
 }
 module.exports={run};
 if(require.main===module){const crypto=require("node:crypto");console.log(JSON.stringify(run(x=>Uint8Array.from(crypto.createHash("sha256").update(x).digest())),null,2))}

@@ -1,4 +1,6 @@
 "use strict";
+const {makeAcceptedJournal}=require("./accepted-successor-journal.cjs");
+const {AUTH_TAG,replayEpochAnchor}=require("./epoch-anchor-replay.cjs");
 
 // QPVM-17A: one cross-epoch continuation from a verified, accepted QPVM-16
 // parent. A fresh SLH permit is explicit scope authorization; the previous
@@ -149,7 +151,7 @@ function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext){
        put("child",a);return {status:"CONTINUATION_CHILD_ADOPTED",...loadAdoption(r)};
      }catch(e){return {status:"UNKNOWN_CONTINUATION",reason:e.message}}
    }
-   function select(ctx){
+   function selectInternal(ctx,evidenceOnly=false){
      try{
        const r=guard(ctx);if(r.status!=="CONTINUATION_PARENT_CURRENT")return r;
        const events=rows(r),x=choiceStatus(r,events);if(x.status!=="CONTINUATION_CHOICE_SELECTED")return x;
@@ -180,25 +182,68 @@ function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext){
          const rec=seen.get(e.script);
          if(rec&&!first&&rec.delegation===a.child_id&&e.height>g.activation_height&&e.height<=end)first={...rec,...loc(e)};
        }
-       if(!live(r))return {status:"CONTINUATION_RECOVERY_GUARD"};
+       if(!evidenceOnly){
+         if(loadAccepted())return {status:"CONTINUATION_ACCEPTED_RETAINED"};
+         if(!live(r))return {status:"CONTINUATION_RECOVERY_GUARD"};
+       }
        if(r.v.tip_height<end+g.min_depth-1)return {status:"CONTINUATION_REGISTRATION_UNSETTLED"};
        return first?{status:"CONTINUATION_REGISTRATION_SELECTED",child_id:a.child_id,predecessor:r.L.record_id,selected:first}:{status:"CONTINUATION_NO_REGISTRATION"};
      }catch(e){return {status:"UNKNOWN_CONTINUATION",reason:e.message}}
    }
-   function bind(ctx,bundle){
-     const sel=select(ctx);if(sel.status!=="CONTINUATION_REGISTRATION_SELECTED")return sel;
+   function select(ctx){return selectInternal(ctx,false)}
+   function bindSelected(ctx,sel,bundle,binding=ctx.child_binding){
+     if(sel.status!=="CONTINUATION_REGISTRATION_SELECTED")return sel;
      if(bundle==null)return {status:"LMS_DATA_REQUIRED",digest:sel.selected.body};
      try{
        const z=config(),a=loadAdoption(z),cert=bundle.plan_certificate,sig=bundle.plan_signature;
-       need(same(ctx.child_binding.prior,z.L.successor)&&ctx.child_binding.manifest.enrollment.public_key===z.L.public_key&&
-         same(pins.scopeOf(cert),a.descriptor.scope)&&reg.digest(cert,sig)===sel.selected.body&&
+       const r=sel.selected;
+       need(sel.child_id===a.child_id&&sel.predecessor===z.L.record_id&&r.delegation===a.child_id&&
+         ret.observe(a.descriptor.lms_public_key,{delegation:r.delegation,body:r.body,signature:r.signature})&&
+         same(binding.prior,z.L.successor)&&binding.manifest.enrollment.public_key===z.L.public_key&&
+         same(pins.scopeOf(cert),a.descriptor.scope)&&reg.digest(cert,sig)===r.body&&
          shadowVerify(cert,sig,z.L.public_key,planContext),"exact root-signed child plan");
        const pin=p.objectHash("QPVM/DYNAMIC/PLAN-CERT/v1",cert);
-       ctx.q.checkedPlan({...ctx.child_binding,plan_pin:pin},bundle.plan,bundle.mapping,cert,sig);
+       ctx.q.checkedPlan({...binding,plan_pin:pin},bundle.plan,bundle.mapping,cert,sig);
        return {status:"CONTINUATION_PLAN_BOUND",pin,child_id:a.child_id,predecessor:z.L.record_id,digest:sel.selected.body};
      }catch(e){return {status:"CONTINUATION_PLAN_REJECTED",reason:e.message}}
    }
-   return Object.freeze({pin,observePermit,adopt,select,bind,adoption:()=>loadAdoption()});
+   function bind(ctx,bundle){return bindSelected(ctx,select(ctx),bundle)}
+   // Separate domain and file from the first accepted record. In the shared
+   // local journal envelope the grant field holds this permit ID, with its
+   // distinct record domain and explicit identity relation.
+   function journal(){
+     const z=config(),a=z&&loadAdoption(z);
+     if(!a){need(!get("accepted"),"accepted record without continuation config/adoption");return null}
+     const g=z.s.permit;
+     return makeAcceptedJournal(p,wire,a.descriptor.scope,z.s.pin,()=>loadAdoption(z),{
+       read:()=>get("accepted"),write:e=>put("accepted",e)
+     },{
+       authTag:AUTH_TAG,recordTag:"QPVM/EPOCH-CONTINUATION-ACCEPTED-RECORD/v1",
+       authStatus:"CONTINUATION_ANCHOR_AUTHORIZATION_REPLAYED",acceptedStatus:"CONTINUATION_SUCCESSOR_ACCEPTED",
+       currentStatus:"CONTINUATION_SUCCESSOR_CURRENT",frozenStatus:"CONTINUATION_SUCCESSOR_FROZEN",inheritCause:true,
+       identity:(saved,e)=>e.version===1&&e.predecessor===z.L.record_id&&e.predecessor_authorization===z.L.authorization_id&&
+         e.predecessor_authority===z.L.authority_id&&e.lineage_hash===g.lineage_hash&&e.permit===z.s.pin&&
+         e.link===z.s.link_id&&e.choice===saved.record.body&&e.child_id===saved.child_id&&same(e.link_publication,saved.publication)
+     });
+   }
+   function loadAccepted(){if(!get("accepted"))return null;return journal().load()}
+   function replay(ctx,header,retained){
+     return replayEpochAnchor(p,wire,ctx,header,retained,x=>selectInternal(x,true),config,loadAdoption,bindSelected);
+   }
+   function acceptAnchor(ctx,header,trace){
+     try{
+       const j=journal();if(!j)return {status:"CONTINUATION_CHILD_REQUIRED"};
+       return j.accept(ctx.child_binding,header,trace,(h,r)=>replay(ctx,h,r));
+     }catch(e){return {status:"UNKNOWN_ACCEPTED_SUCCESSOR",reason:e.message}}
+   }
+   function replayAccepted(ctx){
+     try{
+       const j=journal();if(!j)return {status:"CONTINUATION_CHILD_REQUIRED"};
+       return j.current(ctx.child_binding,(h,r)=>replay(ctx,h,r));
+     }catch(e){return {status:"UNKNOWN_ACCEPTED_SUCCESSOR",reason:e.message}}
+   }
+   loadAccepted(); // validate retained identity when reopening the store
+   return Object.freeze({pin,observePermit,adopt,select,bind,adoption:()=>loadAdoption(),acceptAnchor,replayAccepted,accepted:loadAccepted});
  }
  return {C,id,prepare,open,attach};
 }
