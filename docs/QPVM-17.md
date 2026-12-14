@@ -1,6 +1,6 @@
 # QPVM-17A: bounded cross-epoch delegated continuation
 
-Status: candidate; latest model and native qualification pending. Base 33d4ca81663d188ed9989751b9d7889b3043ed47 (QPVM-16B). QPVM-16A full CI passed, and first QPVM-16B commit 3bc8704270cd1041cd209d47eb80bae15c85684f passed full CI run 49275716628. Final 16B follow-up qualification is separate.
+Status: QPVM-17A model/storage CI step passed at tested source a2ca1fa0f5a6e4ae25a36bdeeb77e97740778149 (run 49277354780); native qualification pending. Isolated model smoke 47/47. Base 33d4ca81663d188ed9989751b9d7889b3043ed47 (QPVM-16B) passed full CI run 49276054102: 32 accepted-model checks, 184 fraudulent-native-arm checks and 175 honest-native-arm checks, along with the earlier regressions. The honest 159-vB anchor yielded a 75,175-byte accepted record. The 366,409-byte QPVM-16B archive was downloaded and independently SHA-256 verified; all 41 JSON receipts report PASS. See [qualification receipt](../receipts/qpvm16b-ci-summary.json).
 
 ## Authority and scope
 
