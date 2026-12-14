@@ -1,0 +1,311 @@
+{
+  "status": "QPB04_NATIVE_BLOCKED_UPSTREAM_WITNESS_GENERATION",
+  "tested_source": "7123af18fb7ddda3bbcfc5747efc9c2aba613fc4",
+  "model": {
+    "status": "QPB02_SINK_MODEL_PASS",
+    "cases": 113344,
+    "checks": 680081,
+    "full": {
+      "shares": [
+        {
+          "raw": 189827,
+          "standing": 0,
+          "sink": true
+        },
+        {
+          "raw": 9991,
+          "standing": 9991,
+          "sink": false
+        }
+      ],
+      "fee": 182,
+      "feeBurn": 182,
+      "sinkBurn": 189827,
+      "totalStanding": 9991
+    },
+    "partial": {
+      "shares": [
+        {
+          "raw": 100000,
+          "standing": 0,
+          "sink": true
+        },
+        {
+          "raw": 0,
+          "standing": 0,
+          "sink": false
+        }
+      ],
+      "fee": 182,
+      "feeBurn": 0,
+      "sinkBurn": 100000,
+      "totalStanding": 0
+    },
+    "mixed": {
+      "shares": [
+        {
+          "raw": 100000,
+          "standing": 0,
+          "sink": true
+        },
+        {
+          "raw": 20000,
+          "standing": 20000,
+          "sink": false
+        }
+      ],
+      "fee": 10000,
+      "feeBurn": 0,
+      "sinkBurn": 100000,
+      "totalStanding": 20000
+    },
+    "policy": "ordered allocation then explicit standing destruction; no native sink spendability claim"
+  },
+  "lean": {
+    "theorems": 7,
+    "log": "'QPB04.same_tx_different_witness' does not depend on any axioms\n'QPB04.different_recipient' does not depend on any axioms\n'QPB04.no_authority' depends on axioms: [propext]\n'QPB04.admitted' does not depend on any axioms\n'QPB04.accounting' depends on axioms: [propext, Quot.sound]\n'QPB04.partial_all_destroyed' depends on axioms: [propext]\n'QPB04.fee_bound' depends on axioms: [propext, Quot.sound]\n"
+  },
+  "source_blobs": [
+    {
+      "path": ".github/workflows/qpb04.yml",
+      "blob": "0456bd45d6434bf2dd22bc7c3e217b462365630a"
+    },
+    {
+      "path": "research/qpb-01/dynamic/dynamic.ts",
+      "blob": "abc3def856a9e946757aa508038285c53a4c4ff3"
+    },
+    {
+      "path": "research/qpb-01/standing.ts",
+      "blob": "ee4f0f1fdbe67394e8ed685606f4b8fca773aa40"
+    },
+    {
+      "path": "research/qpb-02/model.mjs",
+      "blob": "ecc7e00791f3e01dcc03398a1f744819477f3af9"
+    },
+    {
+      "path": "research/qpb-02/sink.d.mts",
+      "blob": "051a5ad031db6fcfec2097c61509de9f24a03f40"
+    },
+    {
+      "path": "research/qpb-02/sink.mjs",
+      "blob": "36551db72b3f48f5a65f301aa45920589dd8a8f9"
+    },
+    {
+      "path": "research/qpb-04/Disprove.lean",
+      "blob": "4a6e974f5d7b2001594aa83e7dac6fe1e7af7c79"
+    },
+    {
+      "path": "research/qpb-04/bridge_example.rs",
+      "blob": "f3a7861f33fb3ab5a0f8eccbdf1c74976d35e142"
+    },
+    {
+      "path": "research/qpb-04/campaign.ts",
+      "blob": "b0149016eccdbc8433703066a517dce24bf28d8c"
+    },
+    {
+      "path": "research/qpb-04/chain.py",
+      "blob": "583ad538c7b50deb67b50637a373f09bfb0a3e58"
+    },
+    {
+      "path": "research/qpb-04/driver.py",
+      "blob": "ab1dca97cc5143ffb4684e9eb04347c18743ee88"
+    },
+    {
+      "path": "research/qpb-04/edge.ts",
+      "blob": "c8cac3d87c53d576bc60e5e1202f9835348ca38d"
+    },
+    {
+      "path": "research/qpb-04/timestamp.ts",
+      "blob": "3513da42e0a295fa63b731336d4771e9d967d544"
+    },
+    {
+      "path": "research/qproof-07/gym.py",
+      "blob": "4e9efe9f6cef58913fc608495397e0b80c6308a0"
+    }
+  ],
+  "artifact_blobs": {
+    "research/qpb-04/evidence/lean.log": "1dc13bc89947635f86ec1d08d11534ef70de9269",
+    "research/qpb-04/evidence/model.json": "4433cee90040e691be3139316dc179a164104ce1"
+  },
+  "verified_model_archives": [
+    {
+      "run": 49310274449,
+      "artifact_id": 16764365450,
+      "bytes": 713,
+      "sha256": "4e305636e04b05aaea4561a57996b8ad7752ebd2c53f02f71480b158da5635c1",
+      "download_sha256_and_crc": "PASS",
+      "entries": [
+        {
+          "path": "lean.log",
+          "bytes": 397,
+          "sha256": "a927720a164582f843aa23db169cef536a48efa0e23850afa4d8bf406ad22da8"
+        },
+        {
+          "path": "model.json",
+          "bytes": 1064,
+          "sha256": "1793dd38b9503d89956b2da630c73f66d8951a2aae8247e38a71c8a040dd39c5"
+        }
+      ],
+      "independently_rechecked_this_turn": true
+    },
+    {
+      "run": 49310286807,
+      "artifact_id": 16761464701,
+      "bytes": 713,
+      "sha256": "aaeb3dda937819595e807860991037ea156e19f7928b633d75668c562707f505",
+      "download_sha256_and_crc": "PASS",
+      "entries": [
+        {
+          "path": "lean.log",
+          "bytes": 397,
+          "sha256": "a927720a164582f843aa23db169cef536a48efa0e23850afa4d8bf406ad22da8"
+        },
+        {
+          "path": "model.json",
+          "bytes": 1064,
+          "sha256": "1793dd38b9503d89956b2da630c73f66d8951a2aae8247e38a71c8a040dd39c5"
+        }
+      ],
+      "independently_rechecked_this_turn": true
+    }
+  ],
+  "failures": [
+    {
+      "run": 49310274449,
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49310274449",
+      "tested_source": "7123af18fb7ddda3bbcfc5747efc9c2aba613fc4",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "name": "native",
+          "id": 151725639521,
+          "conclusion": "failure",
+          "steps": [
+            {
+              "name": "Typecheck receiver and pinned upstream modules",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build actual pinned upstream bridge example",
+              "conclusion": "success"
+            },
+            {
+              "name": "Isolated real Core terminal-edge qualification",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "name": "model",
+          "id": 151725639764,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Exhaustive sink accounting",
+              "conclusion": "success"
+            },
+            {
+              "name": "Lean 4.19.0",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "build": [
+        "2026-12-14T14:33:39.7834661Z rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "2026-12-14T14:33:41.0330578Z cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "2026-12-14T14:38:19.7907120Z     Finished `dev` profile [optimized] target(s) in 4m 38s"
+      ],
+      "failure": [
+        "2026-12-14T14:44:15.1152513Z thread 'main' (12161) panicked at bitvm/src/chunk/api_runtime_utils.rs:419:17:",
+        "2026-12-14T14:44:15.1152920Z explicit panic",
+        "2026-12-14T14:44:15.1153317Z note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+        "2026-12-14T14:44:15.2319280Z node:internal/modules/run_main:123",
+        "2026-12-14T14:44:15.2319637Z     triggerUncaughtException(",
+        "2026-12-14T14:44:15.2319839Z     ^",
+        "2026-12-14T14:44:15.2319920Z ",
+        "2026-12-14T14:44:15.2320089Z AssertionError [ERR_ASSERTION]: local subprocess stopped",
+        "2026-12-14T14:44:15.2320563Z     at Object.call (/home/runner/work/QproofVM/QproofVM/upstream/core/qpb04-campaign.ts:21:39)",
+        "2026-12-14T14:44:15.2321027Z     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)",
+        "2026-12-14T14:44:15.2321460Z     at async main (/home/runner/work/QproofVM/QproofVM/upstream/core/qpb04-campaign.ts:61:10)",
+        "2026-12-14T14:44:15.2321955Z     at async <anonymous> (/home/runner/work/QproofVM/QproofVM/upstream/core/qpb04-campaign.ts:121:13) {",
+        "2026-12-14T14:44:15.2322291Z   generatedMessage: false,",
+        "2026-12-14T14:44:15.2322474Z   code: 'ERR_ASSERTION',",
+        "2026-12-14T14:44:15.2322642Z   actual: false,",
+        "2026-12-14T14:44:15.2322794Z   expected: true,",
+        "2026-12-14T14:44:15.2322946Z   operator: '=='"
+      ],
+      "native_proof_mined": false,
+      "relay_admission_measured": false
+    },
+    {
+      "run": 49310286807,
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49310286807",
+      "tested_source": "7123af18fb7ddda3bbcfc5747efc9c2aba613fc4",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "name": "native",
+          "id": 151725685426,
+          "conclusion": "failure",
+          "steps": [
+            {
+              "name": "Typecheck receiver and pinned upstream modules",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build actual pinned upstream bridge example",
+              "conclusion": "success"
+            },
+            {
+              "name": "Isolated real Core terminal-edge qualification",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "name": "model",
+          "id": 151725685911,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Exhaustive sink accounting",
+              "conclusion": "success"
+            },
+            {
+              "name": "Lean 4.19.0",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "build": [
+        "2026-12-14T14:33:36.8036415Z rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "2026-12-14T14:33:37.4562330Z cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "2026-12-14T14:38:00.4494434Z     Finished `dev` profile [optimized] target(s) in 4m 22s"
+      ],
+      "failure": [
+        "2026-12-14T14:42:52.1082772Z thread 'main' (12143) panicked at bitvm/src/chunk/api_runtime_utils.rs:419:17:",
+        "2026-12-14T14:42:52.1083180Z explicit panic",
+        "2026-12-14T14:42:52.1083515Z note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+        "2026-12-14T14:42:52.3773007Z node:internal/modules/run_main:123",
+        "2026-12-14T14:42:52.3773377Z     triggerUncaughtException(",
+        "2026-12-14T14:42:52.3773605Z     ^",
+        "2026-12-14T14:42:52.3773709Z ",
+        "2026-12-14T14:42:52.3773906Z AssertionError [ERR_ASSERTION]: local subprocess stopped",
+        "2026-12-14T14:42:52.3774445Z     at Object.call (/home/runner/work/QproofVM/QproofVM/upstream/core/qpb04-campaign.ts:21:39)",
+        "2026-12-14T14:42:52.3775045Z     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)",
+        "2026-12-14T14:42:52.3775592Z     at async main (/home/runner/work/QproofVM/QproofVM/upstream/core/qpb04-campaign.ts:61:10)",
+        "2026-12-14T14:42:52.3776219Z     at async <anonymous> (/home/runner/work/QproofVM/QproofVM/upstream/core/qpb04-campaign.ts:121:13) {",
+        "2026-12-14T14:42:52.3777007Z   generatedMessage: false,",
+        "2026-12-14T14:42:52.3777400Z   code: 'ERR_ASSERTION',",
+        "2026-12-14T14:42:52.3777618Z   actual: false,",
+        "2026-12-14T14:42:52.3777803Z   expected: true,",
+        "2026-12-14T14:42:52.3777982Z   operator: '=='"
+      ],
+      "native_proof_mined": false,
+      "relay_admission_measured": false
+    }
+  ],
+  "scope": "Synthetic terminal fixture; both native builds passed, witness generator panicked before settlement qualification. No native Disprove result. No general conclusion about upstream protocol security."
+}
