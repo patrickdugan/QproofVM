@@ -43,3 +43,7 @@ node settlement/delegated-successor-regtest.cjs upstream-q-proof/explorer/dist/r
 ```
 
 Use the pinned upstream browser bundle and verified Bitcoin Core 31.3 binary from prior stages. Results are pending CI.
+
+## Regression log
+
+Initial run 49236364126 failed before the new model could execute because local archive association fields used camel-case keys outside the existing canonical ASCII object grammar. The repair uses snake-case stored names mapped explicitly to the existing local API fields. No protocol or signature check was weakened. The new model now runs before the earlier regression suites. The initial failed artifact is retained under Actions artifact 16727921496.

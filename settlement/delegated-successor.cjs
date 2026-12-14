@@ -22,7 +22,7 @@ function createSuccessorKit(p,wire,pins,reg,ret,rot,lms,grantKit,shadowVerify,pl
  const id=(grant,choice,next)=>p.objectHash("QPVM/DELEGATED-SUCCESSOR/v1",{grant,choice,descriptor:reg.id(next)});
  function open(dir,config,initialize=false){
    const c=cp(config);
-   const archiveNames=["history","journal","oldArchive","grantArchive","successorArchive"];
+   const archiveFields={history:"history",journal:"journal",old_archive:"oldArchive",grant_archive:"grantArchive",successor_archive:"successorArchive"},archiveNames=Object.keys(archiveFields);
    need(exact(c.archives,archiveNames)&&archiveNames.every(k=>typeof c.archives[k]==="string"&&path.isAbsolute(c.archives[k])&&path.resolve(c.archives[k])===c.archives[k])&&new Set(Object.values(c.archives)).size===archiveNames.length,"distinct pinned local archive paths");
    const prepared=grantKit.prepare(c.trust,c.genesis,c.steps);
    const session=prepared.open(c.grant,c.signature,c.grant_pin,c.evidence);
@@ -61,7 +61,7 @@ function createSuccessorKit(p,wire,pins,reg,ret,rot,lms,grantKit,shadowVerify,pl
      }).sort((a,b)=>a.height-b.height||a.tx_index-b.tx_index||a.vout-b.vout);
    }
    function preflight(env,local,view){
-     if(!env||archiveNames.some(k=>env[k]?.directory!==c.archives[k]))return {status:"LOCAL_ARCHIVE_MISMATCH"};
+     if(!env||archiveNames.some(k=>env[archiveFields[k]]?.directory!==c.archives[k]))return {status:"LOCAL_ARCHIVE_MISMATCH"};
      const root=env.journal.status();
      if(root.status!=="NO_OBSERVED_FORK")return {status:root.status==="LIFECYCLE_FORK"?root.status:"UNKNOWN_ROOT_LIFECYCLE"};
      const conflict=grantConflict();if(conflict)return {status:"ROOT_GRANT_CONFLICT",evidence:conflict};

@@ -19,6 +19,10 @@ jobs:
           mkdir -p run-receipts
           curl --fail --location --retry 3 'https://raw.githubusercontent.com/timechainimmortality/q-proof/415fe22f85de662fc7afa2a175ae870996ee83dc/explorer/dist/receipt-verifier.js' -o /tmp/qpvm-upstream.js
           test "$(git hash-object /tmp/qpvm-upstream.js)" = e1f2b963f4f2497b9db97cd1c4bed5f394ed8434
+      - name: Check delegated successor model and durable store
+        run: |
+          set -euo pipefail
+          node settlement/delegated-successor-test.cjs | tee run-receipts/qpvm15-model.json
       - name: Reproduce deterministic receipts
         run: |
           set -euo pipefail
@@ -65,7 +69,6 @@ jobs:
           node settlement/lifecycle-grant-test.cjs > run-receipts/qpvm14-model.json
           diff -u receipts/qpvm14-model.json run-receipts/qpvm14-model.json
           node settlement/lifecycle-grant-test.cjs storage | tee run-receipts/qpvm14-storage.json
-          node settlement/delegated-successor-test.cjs | tee run-receipts/qpvm15-model.json
       - name: Verify signed dynamic slot plan and transcript
         run: |
           set -euo pipefail

@@ -106,7 +106,7 @@ async function main(){
     ok(sid!==tickets.id(approved.next)&&session.validProof(conflict),"typed successor identity and genuine conflict");
     let history=initializeHistory(dir("history"),trust,genesis,rotation),journal=initializeForkJournal(dir("root-journal"),trust,history,fork),oldArchive=initializeSyncArchive(dir("old"),old.lms_public_key,sync,retirement);
     ok(oldArchive.importProof(evidence).status==="LMS_KEY_RETIRED","old proof persisted");
-    const configFor=name=>({...config,archives:{history:dir("history"),journal:dir("root-journal"),oldArchive:dir("old"),grantArchive:dir(name+"-grant"),successorArchive:dir(name+"-key")}});
+    const configFor=name=>({...config,archives:{history:dir("history"),journal:dir("root-journal"),old_archive:dir("old"),grant_archive:dir(name+"-grant"),successor_archive:dir(name+"-key")}});
     const mkObserver=name=>({name,store:successorKit.initialize(dir(name),configFor(name)),grantArchive:initializeGrantArchive(dir(name+"-grant"),session),successorArchive:initializeSyncArchive(dir(name+"-key"),keyA,sync,retirement)});
     const main=mkObserver("main"),peer=mkObserver("peer"),revoked=mkObserver("revoked"),other=mkObserver("other");
     function reopen(x){x.store=successorKit.open(dir(x.name),configFor(x.name));x.grantArchive=openGrantArchive(dir(x.name+"-grant"),session);x.successorArchive=openSyncArchive(dir(x.name+"-key"),keyA,sync,retirement)}

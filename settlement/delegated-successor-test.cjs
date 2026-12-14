@@ -6,7 +6,7 @@ function run(p,wire,pins){
  const f=setup(p,wire,pins),{kit,prepared,trust,a,ab,reg,ret,rot,grant,signature,session:s,opts,evidence,key,h,rootSign,verify,lms,one,two,rev,record}=f;
  const nextKit=createSuccessorKit(p,wire,pins,reg,ret,rot,lms,kit,verify,"PLAN"),fork=createForkKit(p,wire,rot),sync=createSyncKit(p,wire,reg,ret);
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"qpvm15-test-")),d=n=>path.join(dir,n);
- const config=(ga,sa)=>({trust,genesis:a,steps:[],grant,signature,grant_pin:s.pin,evidence,archives:{history:d("history"),journal:d("journal"),oldArchive:d("old"),grantArchive:d(ga),successorArchive:d(sa)}});
+ const config=(ga,sa)=>({trust,genesis:a,steps:[],grant,signature,grant_pin:s.pin,evidence,archives:{history:d("history"),journal:d("journal"),old_archive:d("old"),grant_archive:d(ga),successor_archive:d(sa)}});
  const cfg=config("grant","next-key");
  let checks=0;const ok=(v,m)=>{if(!v)throw Error(m);checks++},reject=fn=>{try{fn();return false}catch{return true}};
  try{
