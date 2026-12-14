@@ -2,7 +2,7 @@
 
 ## Status
 
-REFERENCE_PASS / NATIVE_DYNAMIC_PASS. Separate signed plan-binding candidate awaiting CI. QproofVM is independent of any auxiliary consensus or registry. All fixtures are public and deliberately unsuitable for actual funds.
+REFERENCE_PASS / NATIVE_DYNAMIC_PASS / CLIENT_BINDING_PASS. Native payout binding remains blocked. QproofVM is independent of any auxiliary consensus or registry. All fixtures are public and deliberately unsuitable for actual funds.
 
 The native predicate now fixes *keys* rather than execution values at funding. An operator can select a byte later and disclose one preimage per nibble. A separate checksum construction limits recombination after two different disclosures. Both schemes are stateful one-time authorization mechanisms, not general-purpose reusable signatures.
 
@@ -78,7 +78,7 @@ First CI attempt (49204220738) reproduced all deterministic receipts, then hit t
 
 ## Verified Core 31.3 result
 
-[Run 49204334531](https://github.com/patrickdugan/QproofVM/actions/runs/49204334531) passed on tested commit 5c40d0d39d3921cd6a26210401b00e2fe10a2137. The checksum-pinned Core binary and Node reference replays passed. Native: 217 checks, 35 mempool observations (21 accepted, 14 rejected), 9 selected spends mined. The downloaded six-file archive's SHA-256 matched 1dee65d024d03ae9ed0c15a4b7039928763fe3d45f9270a439fbdf18a6eddb4e; all six file hashes are in receipts/qpvm04-ci.json. The complete dynamic native receipt is receipts/qpvm04-core.json.
+[Run 49204334531](https://github.com/patrickdugan/QproofVM/actions/runs/49204334531) passed on tested commit 5c40d0d39d3921cd6a26210401b00e2fe10a2137. The checksum-pinned Core binary and Node reference replays passed. Native: 217 checks, 37 mempool observations (21 accepted, 16 rejected), 9 selected spends mined. The downloaded six-file archive's SHA-256 matched 1dee65d024d03ae9ed0c15a4b7039928763fe3d45f9270a439fbdf18a6eddb4e; all six file hashes are in receipts/qpvm04-ci.json. The complete dynamic native receipt is receipts/qpvm04-core.json.
 
 | Valid native spend | vB |
 |---|---:|
@@ -91,6 +91,32 @@ First CI attempt (49204220738) reproduced all deterministic receipts, then hit t
 
 Core rejected full checked XOR with "Operation limit exceeded". Both lane scripts passed independently, including rejection when the mismatch occurred only in the other lane. All five fraud predicates accepted two independently chosen post-funding values and both payout scripts for the same valid fraud witness. Raw two-release and checked three-release recombinations were also accepted and mined. Wrong preimages, correct steps, equal equivocation values and the inconsistent checksum were rejected. All nine consumed outputs were restored on block invalidation and consumed again on reconsideration. Rejections are policy-inclusive mempool observations, whereas the selected valid spends were actually mined.
 
-## Signed plan-binding candidate
+## Signed client-side plan binding
 
-settlement/binding.cjs builds a contract-local plan from the manifest program and unique slot tables, deterministically compiles its fraud/equivocation outputs, checks a locally verified funding mapping, and verifies separate domain-separated SLH-DSA plan and transcript certificates. The caller locally pins the plan certificate hash. The transcript binds the existing signed transition and Merkle trace to every slot opening. An authenticated wrong step yields the exact outpoint and witness for the corresponding funded predicate. This is a full-publication client-side bridge, not an on-chain SLH-DSA verifier or a proof of canonical funding: independent local standing, prior state and chain view remain prerequisites. The current test uses the real upstream synthetic enrollment fixture and synthetic funding view; the independent native run above uses real regtest outputs. The Code Mode invocation timed out; CI must execute the candidate before it can be called verified.
+settlement/binding.cjs builds a contract-local plan from the manifest program and unique slot tables, deterministically compiles its fraud/equivocation outputs, checks a locally verified funding mapping, and verifies separate domain-separated SLH-DSA plan and transcript certificates. The caller locally pins the plan certificate hash. The transcript binds the existing signed transition and Merkle trace to every slot opening. An authenticated wrong step yields the exact outpoint and witness for the corresponding funded predicate. This is a full-publication client-side bridge, not an on-chain SLH-DSA verifier or a proof of canonical funding: independent local standing, prior state and chain view remain prerequisites. The current test uses the real upstream synthetic enrollment fixture and synthetic funding view; the independent native run above uses real regtest outputs. The initial Code Mode invocation timed out; the Node CLI in the final GitHub Actions run completed the entire suite successfully. The standalone binding test is verified below.
+
+## Final verification
+
+[CI run 49205356450](https://github.com/patrickdugan/QproofVM/actions/runs/49205356450) passed on tested source commit 05d93a86291ca568371bd4f7bee4f04b3bfdcb91. All prior deterministic receipts matched, 70 signed binding assertions passed (35 per mode), and both native regtest suites passed again (88 and 217 checks). The complete seven-file artifact was downloaded and its SHA-256 verified: a0c90b511c6112b8207a2138db972aeea6b040fc7c93977c1662290ece85a241. Each receipt hash is recorded in receipts/qpvm04-ci-final.json.
+
+| Client binding example | Raw | Checked |
+|---|---:|---:|
+| Fraud outputs for the three-step program | 3 | 4 |
+| Equivocation outputs | 4 | 4 |
+| Total funded plan outputs | 7 | 8 |
+| Native witness items per wrong step, including script | 9 | 13 |
+
+The suite verifies real SLH-DSA signatures for both plans and transcripts, correct mapping to a locally verified synthetic funding view, trace endpoints and Merkle root, transaction anchor, exact native fraud lane and outpoint, and equivocation evidence. It rejects unconfirmed/spent/mismapped outputs, changed funding amounts or chain IDs, duplicate slots and vouts, missing or incorrect local pins, wrong signature contexts, unsigned trace substitutions and even signed transcripts containing wrong, missing or cross-slot preimages. The underlying enrollment remains the upstream synthetic fixture; no actual regtest enrollment or combined native signed-plan funding campaign is claimed.
+
+### Reproduce the signed binding test
+
+```sh
+node settlement/binding-test.cjs upstream-q-proof/explorer/dist/receipt-verifier.js > /tmp/qpvm04-binding.json
+diff -u receipts/qpvm04-binding.json /tmp/qpvm04-binding.json
+```
+
+The client must establish the canonical chain view, choose and persist the initial plan pin, verify standing and prior state, and enforce key freshness across contracts and epochs. The current plan uses full trace publication; missing openings prevent acceptance. A native fraud or equivocation witness still authorizes any otherwise valid output-independent payout path. QPVM-03's mined payout counterexample remains intact.
+
+## Next research gate: QPVM-05
+
+Compare authenticated full-publication plans with bounded interactive trace-dispute variants, including script count, wire bytes and setup cost. A genuine native settlement claim requires a separately demonstrated output-binding mechanism under the explicit complete-ECC-compromise model. Keep that gate failed until such a mechanism survives both proof and regtest. Investigate combined real funding/plan verification without accepting peer-provided chain facts; specify publication and plan-pin selection before claiming permissionless dispute availability.
