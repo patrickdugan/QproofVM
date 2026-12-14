@@ -1,0 +1,15 @@
+{
+  "commit": "3df6f1797bfa812ad6e3dd8b3fd7257e9f6bd684",
+  "run_id": 49228794852,
+  "job_id": 151447571500,
+  "build": "success",
+  "benchmark": "failure",
+  "reason": "Ordered capacity control swapped identical public values in Q07-A; assertion of mutation inequality failed.",
+  "selected_log_lines": [
+    "2026-12-14T06:40:14.6848830Z thread 'main' (3297) panicked at src/main.rs:242:9:",
+    "2026-12-14T06:40:14.6849227Z assertion `left != right` failed",
+    "2026-12-14T06:40:14.6849564Z   left: [[100000, 100000, 45000], [195000, 46000], [190000]]",
+    "2026-12-14T06:40:14.6849937Z  right: [[100000, 100000, 45000], [195000, 46000], [190000]]",
+    "2026-12-14T06:40:14.6851733Z Command exited with non-zero status 101"
+  ]
+}

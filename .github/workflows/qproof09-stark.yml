@@ -1,0 +1,88 @@
+name: QPROOF-09 independent STARK frontier
+on:
+  push:
+    branches: ['research/qproof-09-stark-frontier']
+    paths: ['research/qproof-09/**', '.github/workflows/qproof09-stark.yml']
+  pull_request:
+    paths: ['research/qproof-09/**', '.github/workflows/qproof09-stark.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gym:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: timechainimmortality/q-proof
+          ref: 415fe22f85de662fc7afa2a175ae870996ee83dc
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe  $RUNNER_TEMP/lean.tar.zst" | sha256sum --check
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.19.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Download pinned Bitcoin Core 31.3
+        run: |
+          set -euo pipefail
+          archive=bitcoin-31.3-x86_64-linux-gnu.tar.gz
+          curl --fail --location --retry 3 "https://bitcoincore.org/bin/bitcoin-core-31.3/$archive" -o "$RUNNER_TEMP/$archive"
+          echo "864a06a5106e437a1b87b3c048cd7f14ee6140555262aae9d0e9e3b7bea87568  $RUNNER_TEMP/$archive" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+          echo "BITCOIND=$RUNNER_TEMP/bitcoin-31.3/bin/bitcoind" >> "$GITHUB_ENV"
+      - name: Replay Q07 and measure actual cryptographic primitive calls
+        run: UPSTREAM="$PWD/upstream" bash research/qproof-09/run.sh
+      - name: Retain sanitized receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qproof09-profile-receipt
+          path: research/qproof-09/run-receipts/profile.json
+          if-no-files-found: ignore
+  stark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build pinned experimental STARK backend
+        run: |
+          set -euo pipefail
+          rustc --version
+          cargo --version
+          cd research/qproof-09/stark
+          cargo build --release --locked
+          cargo tree --locked
+      - name: Run proof frontier
+        run: |
+          set -euo pipefail
+          mkdir -p research/qproof-09/run-receipts
+          /usr/bin/time -v research/qproof-09/stark/target/release/qproofvm-accounting-stark research/qproof-07/evidence/replay.json | tee research/qproof-09/run-receipts/stark.json
+      - name: Record dependency lock
+        if: always()
+        run: |
+          if test -f research/qproof-09/stark/Cargo.lock; then
+            echo QPROOF09_LOCK_BEGIN
+            cat research/qproof-09/stark/Cargo.lock
+            echo QPROOF09_LOCK_END
+          fi
+      - name: Retain sanitized STARK receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qproof09-stark-receipt
+          path: |
+            research/qproof-09/run-receipts/stark.json
+            research/qproof-09/stark/Cargo.lock
+          if-no-files-found: ignore
