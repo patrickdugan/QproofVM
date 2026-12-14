@@ -1,0 +1,43 @@
+{
+  "bitcoin_or_upstream_verifier_run": false,
+  "full_view_shares": [
+    100,
+    100
+  ],
+  "key_material_retained": false,
+  "manifest_bytes": 587,
+  "openssl": "OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)",
+  "passed": 24,
+  "raw_signature_bytes": 17088,
+  "reduced_view_shares": [
+    100,
+    0
+  ],
+  "status": "PASS_SYNTHETIC_NATIVE_CRYPTO_ONLY",
+  "tests": {
+    "bitflip_rejected": true,
+    "both_real_signatures": true,
+    "duplicate_outpoint_rejected": true,
+    "duplicate_owner_rejected": true,
+    "full_view_rejects_reduced_manifest": true,
+    "joint_coverage_100_100": true,
+    "missing_owner_rejected": true,
+    "outside_owner_rejected": true,
+    "overclaim_rejected": true,
+    "reduced_view_accepts_own_manifest": true,
+    "signature_order_independent": true,
+    "signed_amount_fee_mutation_rejected": true,
+    "signed_chain_mutation_rejected": true,
+    "signed_input_order_mutation_rejected": true,
+    "signed_output_order_mutation_rejected": true,
+    "signed_policy_mutation_rejected": true,
+    "signed_prior_digest_mutation_rejected": true,
+    "signed_recipient_mutation_rejected": true,
+    "signed_script_mutation_rejected": true,
+    "signed_txid_mutation_rejected": true,
+    "signed_view_mutation_rejected": true,
+    "truncated_signature_rejected": true,
+    "unresolved_zero_rejected": true,
+    "wrong_manifest_rejected_before_crypto": true
+  }
+}
