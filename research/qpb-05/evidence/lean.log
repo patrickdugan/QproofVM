@@ -1,0 +1,6 @@
+'QPB05.individual_consent' does not depend on any axioms
+'QPB05.outsider_refused' does not depend on any axioms
+'QPB05.missing_native' depends on axioms: [propext]
+'QPB05.missing_entitlement' depends on axioms: [propext]
+'QPB05.signature_count' depends on axioms: [propext]
+'QPB05.strict_saving' depends on axioms: [propext]
