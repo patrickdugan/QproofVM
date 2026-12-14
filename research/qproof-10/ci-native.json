@@ -1,0 +1,426 @@
+{
+  "status": "QPROOF10_FULL_SLH_NATIVE_PASS",
+  "tested_source": "7e00a9ee5330cf5f0ace0d42c3ecadacf4bb3e62",
+  "upstream": "415fe22f85de662fc7afa2a175ae870996ee83dc",
+  "runs": [
+    {
+      "run_id": 49234569615,
+      "job_id": 151466233685,
+      "run_url": "https://github.com/patrickdugan/QproofVM/actions/runs/49234569615",
+      "tested_source": "7e00a9ee5330cf5f0ace0d42c3ecadacf4bb3e62",
+      "native": {
+        "negative_controls": 393,
+        "profiles": [
+          {
+            "context_bytes": 31,
+            "fors_auth": 198,
+            "fors_leaves": 33,
+            "hash_calls": 6158,
+            "input_sha256": "fc3cf3e8bc02a548eafb07af56e31ddf4c59dc5c9742d6c761478a955adba5c8",
+            "journal_bytes": 1050,
+            "journal_sha256": "62b049a8606c6c6aec3b15805ae8a2fe19cfff469d45bb26dedbaec4e2a5e956",
+            "layers": 22,
+            "median_verify_ms": 0.597091,
+            "message_bytes": 924,
+            "name": "dag",
+            "negative_controls": 328,
+            "padded_sha256_blocks": 12536,
+            "signature_bytes": 17088,
+            "wots_chains": 770,
+            "wots_steps": 5835,
+            "xmss_auth": 66
+          },
+          {
+            "context_bytes": 32,
+            "fors_auth": 198,
+            "fors_leaves": 33,
+            "hash_calls": 6128,
+            "input_sha256": "9fc6d8157064944a4a7f905b0d5d052133f40135dd435805ff61d00d298429ab",
+            "journal_bytes": 492,
+            "journal_sha256": "87af429cc7ac90cc59d96c0f926526c3f2ebac38278ddee14022fc2fb2fcef5b",
+            "layers": 22,
+            "median_verify_ms": 0.589021,
+            "message_bytes": 365,
+            "name": "zero",
+            "negative_controls": 13,
+            "padded_sha256_blocks": 12468,
+            "signature_bytes": 17088,
+            "wots_chains": 770,
+            "wots_steps": 5805,
+            "xmss_auth": 66
+          },
+          {
+            "context_bytes": 29,
+            "fors_auth": 198,
+            "fors_leaves": 33,
+            "hash_calls": 6068,
+            "input_sha256": "baa3cf00b06aa78762a760475a47f14af75a7baa5660bd67d0b4153d0704439d",
+            "journal_bytes": 936,
+            "journal_sha256": "86dcdd0148c3ecfb912d60e2017e0159c4ec2acd6b30abea8b7e6910b7e732a4",
+            "layers": 22,
+            "median_verify_ms": 0.582422,
+            "message_bytes": 812,
+            "name": "bind",
+            "negative_controls": 13,
+            "padded_sha256_blocks": 12355,
+            "signature_bytes": 17088,
+            "wots_chains": 770,
+            "wots_steps": 5745,
+            "xmss_auth": 66
+          },
+          {
+            "context_bytes": 0,
+            "fors_auth": 198,
+            "fors_leaves": 33,
+            "hash_calls": 6248,
+            "input_sha256": "b82a96630790b01df8ead0b010123eabf632a24dfc7fcbae98a92edfe0b882bf",
+            "journal_bytes": 106,
+            "journal_sha256": "467d058854e2498c6edd4e71cacb9a25a71c60dd97c16428682fddda32c79e9b",
+            "layers": 22,
+            "median_verify_ms": 0.598387,
+            "message_bytes": 11,
+            "name": "empty-context",
+            "negative_controls": 13,
+            "padded_sha256_blocks": 12702,
+            "signature_bytes": 17088,
+            "wots_chains": 770,
+            "wots_steps": 5925,
+            "xmss_auth": 66
+          },
+          {
+            "context_bytes": 255,
+            "fors_auth": 198,
+            "fors_leaves": 33,
+            "hash_calls": 6098,
+            "input_sha256": "b0a9de09d8a88e0af651b1121b26d9a60c6ecd23f00fa25f9e5b2fd397fd9046",
+            "journal_bytes": 615,
+            "journal_sha256": "b32d1412a88ca142575fd0d0ff3ed1f94e0d40a6c06c908e5670ac5bed12f7ca",
+            "layers": 22,
+            "median_verify_ms": 0.585628,
+            "message_bytes": 265,
+            "name": "max-context",
+            "negative_controls": 13,
+            "padded_sha256_blocks": 12410,
+            "signature_bytes": 17088,
+            "wots_chains": 770,
+            "wots_steps": 5775,
+            "xmss_auth": 66
+          },
+          {
+            "context_bytes": 31,
+            "fors_auth": 198,
+            "fors_leaves": 33,
+            "hash_calls": 6248,
+            "input_sha256": "5922e08e6fe790cf070b55550650e79acc7121339c19da650529b4e4250289ee",
+            "journal_bytes": 151,
+            "journal_sha256": "104cf80b86dc270a208ed2718670addbc0bfa76e24b4b2b4d187e69cc985394f",
+            "layers": 22,
+            "median_verify_ms": 0.5983050000000001,
+            "message_bytes": 25,
+            "name": "unicode",
+            "negative_controls": 13,
+            "padded_sha256_blocks": 12702,
+            "signature_bytes": 17088,
+            "wots_chains": 770,
+            "wots_steps": 5925,
+            "xmss_auth": 66
+          }
+        ],
+        "proof_generated": false,
+        "scope": "all FIPS 205 pure SHA2-128f signature verification computations; Q07 canonical fixture bytes; synthetic keys",
+        "status": "QPROOF10_FULL_SLH_NATIVE_PASS"
+      },
+      "noble": {
+        "status": "QPROOF10_NOBLE_FIXTURES_PASS",
+        "upstream": "415fe22f85de662fc7afa2a175ae870996ee83dc",
+        "synthetic": true,
+        "fixtures": [
+          {
+            "name": "dag",
+            "bytes": 18106,
+            "message_bytes": 924,
+            "context_bytes": 31,
+            "sha256": "fc3cf3e8bc02a548eafb07af56e31ddf4c59dc5c9742d6c761478a955adba5c8",
+            "noble_negative_controls": 6
+          },
+          {
+            "name": "zero",
+            "bytes": 17548,
+            "message_bytes": 365,
+            "context_bytes": 32,
+            "sha256": "9fc6d8157064944a4a7f905b0d5d052133f40135dd435805ff61d00d298429ab",
+            "noble_negative_controls": 6
+          },
+          {
+            "name": "bind",
+            "bytes": 17992,
+            "message_bytes": 812,
+            "context_bytes": 29,
+            "sha256": "baa3cf00b06aa78762a760475a47f14af75a7baa5660bd67d0b4153d0704439d",
+            "noble_negative_controls": 6
+          },
+          {
+            "name": "empty-context",
+            "bytes": 17162,
+            "message_bytes": 11,
+            "context_bytes": 0,
+            "sha256": "b82a96630790b01df8ead0b010123eabf632a24dfc7fcbae98a92edfe0b882bf",
+            "noble_negative_controls": 6
+          },
+          {
+            "name": "max-context",
+            "bytes": 17671,
+            "message_bytes": 265,
+            "context_bytes": 255,
+            "sha256": "b0a9de09d8a88e0af651b1121b26d9a60c6ecd23f00fa25f9e5b2fd397fd9046",
+            "noble_negative_controls": 6
+          },
+          {
+            "name": "unicode",
+            "bytes": 17207,
+            "message_bytes": 25,
+            "context_bytes": 31,
+            "sha256": "5922e08e6fe790cf070b55550650e79acc7121339c19da650529b4e4250289ee",
+            "noble_negative_controls": 6
+          }
+        ]
+      },
+      "artifact_metadata": [
+        {
+          "id": 16727050125,
+          "name": "qproof10-native",
+          "digest": "sha256:9160c285e12f682b92cc86bfe624cb603c2bfda9d9cc21691407e682b696ceb9",
+          "size_in_bytes": 111079,
+          "expired": false
+        }
+      ],
+      "toolchain": [
+        "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+      ]
+    },
+    {
+      "run_id": 49234603372,
+      "job_id": 151466340988,
+      "run_url": "https://github.com/patrickdugan/QproofVM/actions/runs/49234603372",
+      "tested_source": "7e00a9ee5330cf5f0ace0d42c3ecadacf4bb3e62",
+      "native": {
+        "negative_controls": 393,
+        "profiles": [
+          {
+            "context_bytes": 31,
+            "fors_auth": 198,
+            "fors_leaves": 33,
+            "hash_calls": 6158,
+            "input_sha256": "fc3cf3e8bc02a548eafb07af56e31ddf4c59dc5c9742d6c761478a955adba5c8",
+            "journal_bytes": 1050,
+            "journal_sha256": "62b049a8606c6c6aec3b15805ae8a2fe19cfff469d45bb26dedbaec4e2a5e956",
+            "layers": 22,
+            "median_verify_ms": 0.5937790000000001,
+            "message_bytes": 924,
+            "name": "dag",
+            "negative_controls": 328,
+            "padded_sha256_blocks": 12536,
+            "signature_bytes": 17088,
+            "wots_chains": 770,
+            "wots_steps": 5835,
+            "xmss_auth": 66
+          },
+          {
+            "context_bytes": 32,
+            "fors_auth": 198,
+            "fors_leaves": 33,
+            "hash_calls": 6128,
+            "input_sha256": "9fc6d8157064944a4a7f905b0d5d052133f40135dd435805ff61d00d298429ab",
+            "journal_bytes": 492,
+            "journal_sha256": "87af429cc7ac90cc59d96c0f926526c3f2ebac38278ddee14022fc2fb2fcef5b",
+            "layers": 22,
+            "median_verify_ms": 0.5902550000000001,
+            "message_bytes": 365,
+            "name": "zero",
+            "negative_controls": 13,
+            "padded_sha256_blocks": 12468,
+            "signature_bytes": 17088,
+            "wots_chains": 770,
+            "wots_steps": 5805,
+            "xmss_auth": 66
+          },
+          {
+            "context_bytes": 29,
+            "fors_auth": 198,
+            "fors_leaves": 33,
+            "hash_calls": 6068,
+            "input_sha256": "baa3cf00b06aa78762a760475a47f14af75a7baa5660bd67d0b4153d0704439d",
+            "journal_bytes": 936,
+            "journal_sha256": "86dcdd0148c3ecfb912d60e2017e0159c4ec2acd6b30abea8b7e6910b7e732a4",
+            "layers": 22,
+            "median_verify_ms": 0.5841810000000001,
+            "message_bytes": 812,
+            "name": "bind",
+            "negative_controls": 13,
+            "padded_sha256_blocks": 12355,
+            "signature_bytes": 17088,
+            "wots_chains": 770,
+            "wots_steps": 5745,
+            "xmss_auth": 66
+          },
+          {
+            "context_bytes": 0,
+            "fors_auth": 198,
+            "fors_leaves": 33,
+            "hash_calls": 6248,
+            "input_sha256": "b82a96630790b01df8ead0b010123eabf632a24dfc7fcbae98a92edfe0b882bf",
+            "journal_bytes": 106,
+            "journal_sha256": "467d058854e2498c6edd4e71cacb9a25a71c60dd97c16428682fddda32c79e9b",
+            "layers": 22,
+            "median_verify_ms": 0.602268,
+            "message_bytes": 11,
+            "name": "empty-context",
+            "negative_controls": 13,
+            "padded_sha256_blocks": 12702,
+            "signature_bytes": 17088,
+            "wots_chains": 770,
+            "wots_steps": 5925,
+            "xmss_auth": 66
+          },
+          {
+            "context_bytes": 255,
+            "fors_auth": 198,
+            "fors_leaves": 33,
+            "hash_calls": 6098,
+            "input_sha256": "b0a9de09d8a88e0af651b1121b26d9a60c6ecd23f00fa25f9e5b2fd397fd9046",
+            "journal_bytes": 615,
+            "journal_sha256": "b32d1412a88ca142575fd0d0ff3ed1f94e0d40a6c06c908e5670ac5bed12f7ca",
+            "layers": 22,
+            "median_verify_ms": 0.585657,
+            "message_bytes": 265,
+            "name": "max-context",
+            "negative_controls": 13,
+            "padded_sha256_blocks": 12410,
+            "signature_bytes": 17088,
+            "wots_chains": 770,
+            "wots_steps": 5775,
+            "xmss_auth": 66
+          },
+          {
+            "context_bytes": 31,
+            "fors_auth": 198,
+            "fors_leaves": 33,
+            "hash_calls": 6248,
+            "input_sha256": "5922e08e6fe790cf070b55550650e79acc7121339c19da650529b4e4250289ee",
+            "journal_bytes": 151,
+            "journal_sha256": "104cf80b86dc270a208ed2718670addbc0bfa76e24b4b2b4d187e69cc985394f",
+            "layers": 22,
+            "median_verify_ms": 0.6021810000000001,
+            "message_bytes": 25,
+            "name": "unicode",
+            "negative_controls": 13,
+            "padded_sha256_blocks": 12702,
+            "signature_bytes": 17088,
+            "wots_chains": 770,
+            "wots_steps": 5925,
+            "xmss_auth": 66
+          }
+        ],
+        "proof_generated": false,
+        "scope": "all FIPS 205 pure SHA2-128f signature verification computations; Q07 canonical fixture bytes; synthetic keys",
+        "status": "QPROOF10_FULL_SLH_NATIVE_PASS"
+      },
+      "noble": {
+        "status": "QPROOF10_NOBLE_FIXTURES_PASS",
+        "upstream": "415fe22f85de662fc7afa2a175ae870996ee83dc",
+        "synthetic": true,
+        "fixtures": [
+          {
+            "name": "dag",
+            "bytes": 18106,
+            "message_bytes": 924,
+            "context_bytes": 31,
+            "sha256": "fc3cf3e8bc02a548eafb07af56e31ddf4c59dc5c9742d6c761478a955adba5c8",
+            "noble_negative_controls": 6
+          },
+          {
+            "name": "zero",
+            "bytes": 17548,
+            "message_bytes": 365,
+            "context_bytes": 32,
+            "sha256": "9fc6d8157064944a4a7f905b0d5d052133f40135dd435805ff61d00d298429ab",
+            "noble_negative_controls": 6
+          },
+          {
+            "name": "bind",
+            "bytes": 17992,
+            "message_bytes": 812,
+            "context_bytes": 29,
+            "sha256": "baa3cf00b06aa78762a760475a47f14af75a7baa5660bd67d0b4153d0704439d",
+            "noble_negative_controls": 6
+          },
+          {
+            "name": "empty-context",
+            "bytes": 17162,
+            "message_bytes": 11,
+            "context_bytes": 0,
+            "sha256": "b82a96630790b01df8ead0b010123eabf632a24dfc7fcbae98a92edfe0b882bf",
+            "noble_negative_controls": 6
+          },
+          {
+            "name": "max-context",
+            "bytes": 17671,
+            "message_bytes": 265,
+            "context_bytes": 255,
+            "sha256": "b0a9de09d8a88e0af651b1121b26d9a60c6ecd23f00fa25f9e5b2fd397fd9046",
+            "noble_negative_controls": 6
+          },
+          {
+            "name": "unicode",
+            "bytes": 17207,
+            "message_bytes": 25,
+            "context_bytes": 31,
+            "sha256": "5922e08e6fe790cf070b55550650e79acc7121339c19da650529b4e4250289ee",
+            "noble_negative_controls": 6
+          }
+        ]
+      },
+      "artifact_metadata": [
+        {
+          "id": 16727290920,
+          "name": "qproof10-native",
+          "digest": "sha256:58dc5b5f2934417a6396e6f556fe1767082fcedceaf1d81501e54de030bc0a25",
+          "size_in_bytes": 111080,
+          "expired": false
+        }
+      ],
+      "toolchain": [
+        "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+      ]
+    }
+  ],
+  "tested_blobs": [
+    {
+      "path": ".github/workflows/qproof10-slh.yml",
+      "blob": "1fc2abc299f30a65e4c6d55e03a4503a541dc58d"
+    },
+    {
+      "path": "research/qproof-10/core/Cargo.toml",
+      "blob": "45f61c8e76b0630af76f98432a895706a2225961"
+    },
+    {
+      "path": "research/qproof-10/core/src/lib.rs",
+      "blob": "c1e07aeb53da9fafc18c9e8df2c55e7c43878acb"
+    },
+    {
+      "path": "research/qproof-10/fixtures.ts",
+      "blob": "5ef901485d32e527a40c689e8e7deb8646db03e4"
+    },
+    {
+      "path": "research/qproof-10/native/Cargo.toml",
+      "blob": "eb54ead8eadb9eaef683d28dc12cd776393945e2"
+    },
+    {
+      "path": "research/qproof-10/native/src/main.rs",
+      "blob": "39635714fcf925669b58a1667c4be2bb3d615d48"
+    }
+  ],
+  "notes": "Receipts and exact native dependency lock extracted from successful job logs; artifacts not independently downloaded. Guest/proof gates tracked separately."
+}
