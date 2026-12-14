@@ -1,0 +1,19 @@
+{
+  "upstream_commit": "a87198d203ce30a7cd6c1361e1fa200554266688",
+  "upstream_blob": "c5afff164c19b7d31d60a41fa67de8e7ad246c8d",
+  "execution": "JavaScript tool isolate; audit function identical to standalone runner, with connector blob identifier; standalone Node hash wrapper not executed here",
+  "scope": "Exact pinned rootStanding body with seven syntax-only transformations and synthetic receipt/anchor predicates; no real cryptography or chain validation",
+  "counts": {
+    "oracle_checks": 6728,
+    "shared_view_checks": 1792,
+    "shared_view_uniqueness_violations": 0,
+    "oracle_mismatches": 0,
+    "order_checks": 2560,
+    "order_mismatches": 0,
+    "same_key_duplicate_checks": 64,
+    "guard_checks": 9,
+    "documentation_witnesses": 3
+  },
+  "failures": [],
+  "status": "PASS"
+}
