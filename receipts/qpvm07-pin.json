@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "checks": 299,
+  "timing_grid_cases": 288,
+  "registration_payload_bytes": 17293,
+  "limitations": [
+    "mock signature oracle for reference timing model",
+    "full real SLH signature tested by native harness",
+    "locally fixed scope and activation policy",
+    "first authenticated certificate wins even if plan data unavailable"
+  ]
+}

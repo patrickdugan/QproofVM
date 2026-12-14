@@ -53,3 +53,7 @@ Upstream inspiration: [David Chaum's Q-Proof](https://github.com/timechainimmort
 ## QPVM-06
 
 [Root-difference localization and canonical publication deadlines](docs/QPVM-06.md): a signed root audit finds reconvergent errors with logarithmic split queries and at most four authenticated state openings. Full-record chain publication supplies a reorg-sensitive local deadline policy. All 66,217 new checks passed, including a native mined fraud proof for a reconvergent trace and canonical request/response replay through a reorg. The time-only bond counterexample was confirmed on Core 31.3. Native payout and response-dependent penalties remain unresolved.
+
+## QPVM-07
+
+[Canonical plan pins and compact publication](docs/QPVM-07.md): deterministic selection of the earliest settled SLH-DSA plan certificate and a binary batch codec preserving the existing canonical audit clock. Reference checks passed; native reorg/compact-publication campaign pending CI. Native payout and response-dependent penalties remain unresolved.
