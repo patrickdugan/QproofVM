@@ -10,7 +10,8 @@ const {createCompactForkKit,createFragmentKit,createChoiceKit}=require("./lifecy
 const {createLifecycleGrantKit}=require("./lifecycle-grant.cjs"),{initializeGrantArchive,openGrantArchive}=require("./lifecycle-grant-store.cjs"),{createSuccessorKit}=require("./delegated-successor.cjs");
 
 async function main(){
-  const accept17=process.env.QPVM17_ACCEPT==="1";
+  const accept18=process.env.QPVM18_ACCEPT==="1";
+  const accept17=process.env.QPVM17_ACCEPT==="1"||accept18;
   const continue17=process.env.QPVM17_CONTINUE==="1"||accept17;
   const replay16=process.env.QPVM16_REPLAY==="1",accept16=process.env.QPVM16_ACCEPT==="1"||continue17;
   if(replay16&&accept16)throw Error("separate counterfactual native campaigns");
@@ -57,8 +58,10 @@ async function main(){
     const n=7,program=Array.from({length:n},(_,i)=>({op:"xor",arg:(17+37*i)&255}));
     const slotsA=Array.from({length:n+1},(_,i)=>d.fixture("qpvm15-a-"+i,true)),slotsB=Array.from({length:n+1},(_,i)=>d.fixture("qpvm15-b-"+i,true));
     const planA=q.makePlan(program,slotsA.map(x=>x.pub),"checked",2),planB=q.makePlan(program,slotsB.map(x=>x.pub),"checked",2),compiledA=q.compile(planA),compiledB=q.compile(planB);
+    const planC=accept18?q.makePlan(program,Array.from({length:n+1},(_,i)=>d.fixture("qpvm18-c-"+i,true).pub),"checked",2):null;
+    const compiledC=accept18?q.compile(planC):null;
     const sealPre=hash(Uint8Array.of(75,11,7)),sealScript=k.hashGate(hash(sealPre)),sealSpk=k.hex(k.p2wsh(sealScript));
-    const allRows=[...compiledA.rows,...compiledB.rows,{script:sealScript,spk:sealSpk}],amounts={};
+    const allRows=[...compiledA.rows,...compiledB.rows,...(compiledC?.rows??[]),{script:sealScript,spk:sealSpk}],amounts={};
     for(const row of allRows){
       const address=bech32(hash(row.script)),v=rpc("validateaddress",address);
       ok(v.isvalid&&v.scriptPubKey===row.spk,"funding script");
@@ -68,11 +71,12 @@ async function main(){
     const decoded=rpc("decoderawtransaction",wf.hex);
     const findVout=spk=>{const rows=decoded.vout.filter(x=>x.scriptPubKey.hex===spk&&x.value===0.001);ok(rows.length===1,"unique funded vout");return rows[0].n};
     const mapA=compiledA.rows.map(r=>findVout(r.spk)),mapB=compiledB.rows.map(r=>findVout(r.spk)),sealVout=findVout(sealSpk);
-    ok(new Set([...mapA,...mapB,sealVout]).size===allRows.length,"unique plan and seal outpoints");
+    const mapC=compiledC?compiledC.rows.map(r=>findVout(r.spk)):[];
+    ok(new Set([...mapA,...mapB,...mapC,sealVout]).size===allRows.length,"unique plan and seal outpoints");
     function fundingView(){
       const tip=rpc("getbestblockhash"),header=rpc("getblockheader",fundBlock),tx=rpc("getrawtransaction",funding,true,fundBlock);
       ok(header.confirmations>=6&&rpc("getblockhash",header.height)===fundBlock&&tx.txid===funding,"funding in active chain");
-      const outputs=[...mapA,...mapB].map(vout=>{
+      const outputs=[...mapA,...mapB,...mapC].map(vout=>{
         const o=tx.vout.find(x=>x.n===vout),utxo=rpc("gettxout",funding,vout,false);
         if(!o||Math.round(o.value*1e8)!==100000)throw Error("funding value");
         if(utxo&&(utxo.bestblock!==tip||utxo.scriptPubKey.hex!==o.scriptPubKey.hex||Math.round(utxo.value*1e8)!==100000))throw Error("UTXO snapshot mismatch");
@@ -132,7 +136,7 @@ async function main(){
     const adopt=x=>{const v=scan();return x.store.adopt(env(x),context(v),v)};
     const bind=(x,bundle)=>{const v=scan();return x.store.bind(env(x),context(v),v,{...local,funding:fundingView()},bundle,q)};
     const coins=w("listunspent",6).filter(c=>c.spendable&&c.amount>0.1);
-    ok(coins.length>=8,"separate confirmed disposable fee inputs");
+    ok(coins.length>=(accept18?11:8),"separate confirmed disposable fee inputs");
     const carriers=[];
     function publish(label,data,script){
       const coin=coins[carriers.length],raw=rpc("createrawtransaction",[{txid:coin.txid,vout:coin.vout}],[{data:k.hex(data)}]),funded=w("fundrawtransaction",raw,{add_inputs:false}),signed=w("signrawtransactionwithwallet",funded.hex);
@@ -253,6 +257,8 @@ async function main(){
       if(continue17){
         const peerAccepted=accept(peer);
         ok(peerAccepted.status==="DELEGATED_SUCCESSOR_ACCEPTED"&&peerAccepted.record_id===a.record_id,"independent peer for cross-purpose retirement control");
+        if(accept18)ok(accept(other).record_id===a.record_id,"independent observer for direct permit revocation");
+        const continuationObservers=[main,revoked,peer,...(accept18?[other]:[])];
         const {createContinuationKit}=require("./epoch-continuation.cjs");
         const kit17=createContinuationKit(p,wire,pins,tickets,retirement,b.xo,q.C.plan),L=main.store.continuationLineage();
         ok(L.record_id===a.record_id&&L.registration_key===keyA&&L.historical_keys.length===3,"exact accepted mixed-mode ancestor lineage");
@@ -301,13 +307,13 @@ async function main(){
             child_binding:childBinding};
         }
         const st=x=>x.store.continuation;
-        for(const x of [main,revoked,peer])ok(st(x).pin(childContext(x),permit17,sig17).status==="CONTINUATION_PERMIT_PINNED","root opt-in continuation permit "+x.name);
+        for(const x of continuationObservers)ok(st(x).pin(childContext(x),permit17,sig17).status==="CONTINUATION_PERMIT_PINNED","root opt-in continuation permit "+x.name);
         const linkSig=k.hex(signAfterReserve(successorLedger,successorId,3,()=>successor.sign(3,tickets.message(s17.link_id,choiceBody),hash(Uint8Array.of(17,3)))));
         const link={delegation:s17.link_id,body:choiceBody,signature:linkSig},linkTx=publishReg("epoch2_link",link);
         ok(st(main).adopt(childContext(main),childDesc).status==="CONTINUATION_WINDOW_UNSETTLED","unsettled link");
         mineEmpty();mineEmpty();
         ok(st(main).adopt(childContext(main),null).status==="CONTINUATION_CHOICE_DATA_REQUIRED","withheld child descriptor");
-        for(const x of [main,revoked,peer])ok(st(x).adopt(childContext(x),childDesc).status==="CONTINUATION_CHILD_ADOPTED","adopt exact child "+x.name);
+        for(const x of continuationObservers)ok(st(x).adopt(childContext(x),childDesc).status==="CONTINUATION_CHILD_ADOPTED","adopt exact child "+x.name);
         reopen(main);ok(st(main).adoption().child_id===childId,"child durable across reopen");
         const nextLocal=childContext(main).child_binding,cert17=q.planCertificate(nextLocal,planB,mapB).certificate,sigPlan17=sign(cert17,q.C.plan);
         const bundle17={plan:planB,mapping:mapB,plan_certificate:cert17,plan_signature:sigPlan17};
@@ -336,7 +342,7 @@ async function main(){
         ok(st(main).select(childContext(main)).status==="CONTINUATION_REGISTRATION_UNSETTLED","orphaned child settlement");
         rpc("reconsiderblock",settle17);
         ok(st(main).bind(childContext(main),bundle17).pin===bound17.pin,"exact canonical child registration restored");
-        let acceptedSecond=null;
+        let acceptedSecond=null,acceptedThird=null,testThird=null;
         if(accept17){
           const trace2=p.traceFor(honest.at(-1),program),tree2=p.tree(trace2);
           const blank2={version:2,inputs:[{...a.successor.seal,script:"",sequence:0xfffffffe}],outputs:[{value:80000,script:sealSpk},{value:0,script:p.TAG+p.ZERO}],locktime:0};
@@ -356,6 +362,7 @@ async function main(){
           const accepted2=accept2(main),accepted2b=accept2(revoked);
           ok(accepted2.status==="CONTINUATION_SUCCESSOR_ACCEPTED"&&accepted2.computation==="FULL_TRACE_VERIFIED"&&accepted2.successor.epoch===2&&accepted2.successor.state_root===p.stateRoot(trace2.at(-1)),"second honest native transition fully verified");
           ok(accepted2b.record_id===accepted2.record_id,"independent second acceptance agrees");
+          if(accept18)ok(accept2(other).record_id===accepted2.record_id,"third observer accepts second anchor");
           const u=rpc("gettxout",secondAnchor.txid,0,false);
           ok(u&&Math.round(u.value*1e8)===80000&&u.scriptPubKey.hex===sealSpk,"second actual accepted successor output");
           const envelope=st(main).accepted();
@@ -373,11 +380,108 @@ async function main(){
           ok(current2(main).status==="CONTINUATION_SUCCESSOR_CURRENT"&&current(main).status==="ACCEPTED_SUCCESSOR_CURRENT","both accepted anchors replay at same tip");
           acceptedSecond={acceptance:accepted2,record_bytes:Buffer.byteLength(p.canonical(envelope)),trace:trace2,
             anchor:{txid:secondAnchor.txid,block:block2,height:secondHeight,vsize:Math.ceil(secondAnchor.weight/4)}};
+          if(accept18){
+            const P=main.store.bounded.predecessor(3);
+            ok(P.record_id===accepted2.record_id&&P.authority_id===childId&&P.registration_key===childKey&&P.historical_keys.length===4,"exact cumulative three-epoch ancestry");
+            const start3=rpc("getblockcount"),opts3={publication_from:start3,publication_end:start3+2,activation_height:start3+4,window:3,min_depth:2};
+            const permit3=kit17.prepare(P,opts3),permitSig3=sign(permit3,kit17.C),s3=kit17.open(P,permit3,permitSig3);
+            const signer3=fixtureLMS(33),key3=k.hex(signer3.publicKey),desc3=s3.descriptor(key3),choice3=s3.choice(desc3),id3=s3.childId(desc3);
+            for(const oldKey of P.historical_keys)rejects(()=>s3.descriptor(oldKey),"all historical keys excluded at third epoch");
+            rejects(()=>s3.descriptor(P.historical_keys[0].slice(0,48)+"ff".repeat(32)),"old tree identifier excluded at third epoch");
+            let anchor3=null,height3=null;
+            function thirdSnapshot(v){
+              if(!anchor3)return null;
+              try{
+                const bh=rpc("getblockhash",height3),block=rpc("getblock",bh,2),parent=accepted2.successor.seal;
+                const spenders=block.tx.filter(t=>t.vin.some(i=>i.txid===parent.txid&&i.vout===parent.vout));
+                if(spenders.length!==1||spenders[0].txid!==anchor3.txid)return null;
+                const firstBlock=rpc("getblockhash",secondHeight),firstTx=rpc("getrawtransaction",parent.txid,true,firstBlock);
+                if(firstTx.txid!==parent.txid||firstTx.vout[parent.vout].scriptPubKey.hex!==sealSpk)throw Error("historical third parent");
+                const now=fundingView(),past=copy(now),spent=new Set();let parentSpent=false;
+                const from=rpc("getblockheader",fundBlock).height;
+                for(let h=from;h<height3;h++){
+                  const hash=rpc("getblockhash",h),b=rpc("getblock",hash,2);
+                  if(b.hash!==hash||b.height!==h)throw Error("unstable historical child block");
+                  for(const tx of b.tx)for(const i of tx.vin){
+                    if(i.txid===funding)spent.add(i.vout);
+                    if(i.txid===parent.txid&&i.vout===parent.vout)parentSpent=true;
+                  }
+                }
+                for(const o of past.outputs)o.unspent=!spent.has(o.vout);
+                const snapshot={tip_height:v.tip_height,tip_hash:v.tip_hash,parent,
+                  anchor:{txid:anchor3.txid,height:height3,block_hash:bh,raw:rpc("getrawtransaction",anchor3.txid,true,bh).hex},
+                  before:{height:height3-1,block_hash:rpc("getblockhash",height3-1),parent_unspent:!parentSpent,
+                    no_accepted_successor:true,funding:past},funding_now:now};
+                if(rpc("getbestblockhash")!==v.tip_hash)throw Error("unstable third snapshot");
+                return snapshot;
+              }catch{return null}
+            }
+
+            function ctx3(x){
+              const c=childContext(x),v=c.view,u=rpc("gettxout",secondAnchor.txid,0,false);
+              const child_binding={...local,prior:accepted2.successor,funding:fundingView()},child_snapshot=thirdSnapshot(v);
+              if(rpc("getbestblockhash")!==v.tip_hash)throw Error("unstable bounded view");
+              return {...c,epochs:[{epoch:2,child:c.child,child_binding:c.child_binding,child_snapshot:c.child_snapshot},
+                {epoch:3,child:{tip_height:v.tip_height,tip_hash:v.tip_hash,parent:accepted2.successor.seal,parent_unspent:!!u,no_accepted_successor:true,
+                  approved_permit:s3.pin,approved_choice:choice3},child_binding,child_snapshot}]};
+            }
+            const st3=x=>x.store.bounded.at(3),current3=x=>st3(x).replayAccepted(ctx3(x));
+            for(const x of [main,revoked,other])ok(st3(x).pin(ctx3(x),permit3,permitSig3).status==="CONTINUATION_PERMIT_PINNED","third permit "+x.name);
+            const ls=k.hex(signAfterReserve(childLedger,childKeyId,1,()=>childSigner.sign(1,tickets.message(s3.link_id,choice3),hash(Uint8Array.of(18,1)))));
+            const link3=publishReg("epoch3_link",{delegation:s3.link_id,body:choice3,signature:ls});
+            mineEmpty();mineEmpty();
+            for(const x of [main,revoked,other])ok(st3(x).adopt(ctx3(x),desc3).status==="CONTINUATION_CHILD_ADOPTED","third key adopted "+x.name);
+            const cert3=q.planCertificate(ctx3(main).epochs[1].child_binding,planC,mapC).certificate,ps3=sign(cert3,q.C.plan);
+            const body3=tickets.digest(cert3,ps3),ledger3=dir("third-ledger"),keyId3=retirement.keyId(key3);initialize(ledger3,keyId3);
+            const rs3=k.hex(signAfterReserve(ledger3,keyId3,0,()=>signer3.sign(0,tickets.message(id3,body3),hash(Uint8Array.of(18,2)))));
+            mineEmpty();ok(rpc("getblockcount")===opts3.activation_height,"third registration activation");
+            const reg3=publishReg("epoch3_registration",{delegation:id3,body:body3,signature:rs3});
+            mineEmpty();mineEmpty();mineEmpty();
+            const bundle3={plan:planC,mapping:mapC,plan_certificate:cert3,plan_signature:ps3},bound3=st3(main).bind(ctx3(main),bundle3);
+            ok(bound3.status==="CONTINUATION_PLAN_BOUND"&&bound3.predecessor===accepted2.record_id&&bound3.child_id===id3,"third actual funded plan bound");
+            const tr3=p.traceFor(trace2.at(-1),program),tree3=p.tree(tr3);
+            const blank3={version:2,inputs:[{...accepted2.successor.seal,script:"",sequence:0xfffffffe}],outputs:[{value:70000,script:sealSpk},{value:0,script:p.TAG+p.ZERO}],locktime:0};
+            const trans3={...pins.scopeOf(cert3),previous_state_root:accepted2.successor.state_root,next_state_root:p.stateRoot(tr3.at(-1)),trace_root:tree3.root,
+              intent_hash:p.intent(p.parse(p.encodeTx(blank3))),successor_vout:0};
+            const ts3=sign(trans3,p.C.transition),raw3=p.parse(p.encodeTx(blank3,p.anchor(trans3,ts3)));
+            anchor3=k.transaction({...accepted2.successor.seal,outputs:raw3.outputs,sequence:raw3.inputs[0].sequence,locktime:raw3.locktime,witness:[sealPre,sealScript]});
+            const header3={...bundle3,transition:trans3,transition_signature:ts3,raw:anchor3.hex};
+            ok(rpc("testmempoolaccept",[anchor3.hex])[0].allowed,"third anchor native mempool acceptance");
+            const block3=rpc("generateblock",mining,[anchor3.hex]).hash;height3=rpc("getblockcount");
+            const accept3=(x,t=tr3)=>st3(x).acceptAnchor(ctx3(x),header3,t);
+            ok(accept3(main).status==="UNKNOWN_CONTINUATION_ANCHOR_REPLAY","third anchor confirmation depth");
+            mineEmpty();const bad3=tr3.slice();bad3[1]^=1;
+            ok(accept3(main,bad3).status==="UNKNOWN_ACCEPTED_SUCCESSOR"&&st3(main).accepted()===null,"third trace mutation rejected");
+            const a3=accept3(main);
+            ok(a3.status==="CONTINUATION_SUCCESSOR_ACCEPTED"&&a3.successor.epoch===3&&a3.computation==="FULL_TRACE_VERIFIED","third actual anchor fully accepted "+JSON.stringify(a3));
+            for(const x of [revoked,other])ok(accept3(x).record_id===a3.record_id,"independent third acceptance "+x.name);
+            const u3=rpc("gettxout",anchor3.txid,0,false);
+            ok(u3&&Math.round(u3.value*1e8)===70000&&u3.scriptPubKey.hex===sealSpk&&!rpc("gettxout",secondAnchor.txid,0,false),"third actual accepted outpoint");
+            reopen(main);ok(current3(main).record_id===a3.record_id,"all three journals replay after reopen");
+            rpc("invalidateblock",block3);
+            ok(current3(main).status==="CONTINUATION_SUCCESSOR_FROZEN"&&st3(main).accepted().record_id===a3.record_id,"third reorg preserves journal");
+            ok(st3(main).bind(ctx3(main),bundle3).status==="CONTINUATION_ACCEPTED_RETAINED","third orphan cannot rebind");
+            rpc("reconsiderblock",block3);
+            ok(current3(main).status==="CONTINUATION_SUCCESSOR_CURRENT"&&current2(main).status==="CONTINUATION_SUCCESSOR_CURRENT"&&current(main).status==="ACCEPTED_SUCCESSOR_CURRENT","exact three-anchor branch restored");
+            // Publish root-signed middle-permit revocation on an isolated branch.
+            const rev2=sign(s17.revoke.statement(),kit17.R);
+            ok(s17.revoke.decode(s17.revoke.script(rev2))===rev2&&s3.revoke.decode(s17.revoke.script(rev2))===null,"real SLH permit-specific carrier");
+            const revTx=publish("epoch2_permit_revocation",s17.revoke.payload(rev2),s17.revoke.script(rev2)),frozen3=current3(other);
+            ok(frozen3.status==="CONTINUATION_SUCCESSOR_FROZEN"&&frozen3.cause==="CONTINUATION_PERMIT_REVOKED"&&current2(other).cause==="CONTINUATION_PERMIT_REVOKED","actual middle permit revokes descendants");
+            ok(current(other).status==="ACCEPTED_SUCCESSOR_CURRENT","prior first acceptance unaffected");
+            rpc("invalidateblock",revTx.block);reopen(other);
+            ok(current3(other).cause==="CONTINUATION_PERMIT_REVOKED"&&st3(other).accepted().record_id===a3.record_id,"permit revocation sticky across orphan/reopen");
+            ok(current3(main).status==="CONTINUATION_SUCCESSOR_CURRENT","observer lacking delivered revocation remains current");
+            acceptedThird={acceptance:a3,record_bytes:Buffer.byteLength(p.canonical(st3(main).accepted())),anchor:{txid:anchor3.txid,block:block3,height:height3,vsize:Math.ceil(anchor3.weight/4)},
+              permit_id:s3.pin,link_vsize:link3.vsize,registration_vsize:reg3.vsize,revocation_vsize:revTx.vsize,revocation_payload_bytes:revTx.payload_bytes,revocation_cause:frozen3.cause};
+            testThird=(x,cause)=>{const r=current3(x);ok(r.status==="CONTINUATION_SUCCESSOR_FROZEN"&&r.cause===cause&&st3(x).accepted().record_id===a3.record_id,"third inherits "+cause)};
+            signer3.close();
+          }
         }
         // Preserve this closure for inherited conflict tests below.
         continuationReceipt={permit_id:s17.pin,link_id:s17.link_id,child_id:childId,predecessor:a.record_id,plan_pin:bound17.pin,
           permit_signature_bytes:17088,link_signature_bytes:1292,link_vsize:linkTx.vsize,registration_vsize:reg17.vsize,scope:cert17,cross_purpose_retirement:crossFrozen.cause,
-          ...(accept17?{second:acceptedSecond}:{})};
+          ...(accept17?{second:acceptedSecond}:{}),...(accept18?{third:acceptedThird}:{})};
         continuationReceipt.testInherited=(x,cause)=>{
           const r=st(x).bind(childContext(x),bundle17);
           ok(r.status==="CONTINUATION_ANCESTOR_FROZEN"&&r.cause===cause,"inherited "+cause);
@@ -385,6 +489,7 @@ async function main(){
             const frozen=st(x).replayAccepted(childContext(x));
             ok(frozen.status==="CONTINUATION_SUCCESSOR_FROZEN"&&frozen.cause===cause&&st(x).accepted().record_id===acceptedSecond.acceptance.record_id,"accepted descendant inherits "+cause);
           }
+          if(accept18)testThird(x,cause);
         };
         childSigner.close();
       }
