@@ -1,0 +1,7 @@
+'QPB04.same_tx_different_witness' does not depend on any axioms
+'QPB04.different_recipient' does not depend on any axioms
+'QPB04.no_authority' depends on axioms: [propext]
+'QPB04.admitted' does not depend on any axioms
+'QPB04.accounting' depends on axioms: [propext, Quot.sound]
+'QPB04.partial_all_destroyed' depends on axioms: [propext]
+'QPB04.fee_bound' depends on axioms: [propext, Quot.sound]

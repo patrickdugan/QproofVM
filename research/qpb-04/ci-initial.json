@@ -1,0 +1,10 @@
+{
+  "commit": "15ae91d7d2ea968914118e664cd08e33fe05a52b",
+  "run_id": 49310108294,
+  "native": "BLOCKED_TYPECHECK",
+  "errors": [
+    "2026-12-14T14:32:44.0741986Z ##[error]qpb04-edge.ts(109,8): error TS2367: This comparison appears to be unintentional because the types '\"disprove\"' and '\"kick_off_timeout\"' have no overlap.",
+    "2026-12-14T14:32:44.0832256Z ##[error]Process completed with exit code 1."
+  ],
+  "model_lean": "PASS"
+}
