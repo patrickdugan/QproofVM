@@ -1,0 +1,8 @@
+run-receipts/
+__pycache__/
+stark/target/
+*.key
+*.pem
+.cookie
+wallet.dat
+regtest/
