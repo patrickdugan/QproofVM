@@ -7,13 +7,15 @@ const {R,createPermitRevocation}=require("./epoch-permit-revocation.cjs");
 // parent. A fresh SLH permit is explicit scope authorization; the previous
 // registration LMS key chooses the next key. It signs a QPL9 body under a
 // distinct delegation ID so the original archive also detects slot reuse.
-function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext){
+function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext,mode=null){
  const C="QPVM/EPOCH-CONTINUATION-PERMIT/v1",need=(v,m)=>{if(!v)throw Error(m)},same=wire.same,cp=x=>JSON.parse(p.canonical(x));
  const hex=(x,n=32)=>typeof x==="string"&&x.length===2*n&&/^[0-9a-f]+$/.test(x);
  const uint=(n,max=0xffffffff)=>Number.isSafeInteger(n)&&n>=0&&n<=max&&!Object.is(n,-0);
  const exact=(x,ks)=>x&&typeof x==="object"&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype&&Object.keys(x).length===ks.length&&ks.every(k=>Object.hasOwn(x,k));
  const keys=["publication_from","publication_end","activation_height","window","min_depth"];
- const id=x=>p.objectHash("QPVM/EPOCH-CONTINUATION-PERMIT-ID/v1",x);
+ const domain=mode?.template?"QPVM/EPOCH-TEMPLATE-DERIVED":"QPVM/EPOCH-CONTINUATION";
+ const authTag=mode?.template?domain+"-ANCHOR-AUTHORIZATION/v1":AUTH_TAG;
+ const id=x=>p.objectHash(domain+"-PERMIT-ID/v1",x);
  function prepare(L,options){
    need(L&&hex(L.record_id)&&hex(L.authorization_id)&&hex(L.authority_id)&&uint(L.anchor_height)&&uint(L.anchor_depth,144)&&L.anchor_depth>0&&
      uint(L.successor.epoch,0xfffffffe)&&L.successor.epoch===L.previous_scope.epoch&&hex(L.successor.state_root)&&
@@ -25,14 +27,15 @@ function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext){
    need(uint(f)&&uint(e)&&e>f&&e-f<=144&&uint(a)&&uint(w,144)&&w>0&&uint(d,144)&&d>0&&
      f>=L.anchor_height+L.anchor_depth-1&&a>=e+d-1&&a-e<=144&&uint(a+w),"bounded post-acceptance policy");
    const scope={...L.previous_scope,epoch:L.successor.epoch+1,parent:L.successor.seal};
-   return {version:1,predecessor:L.record_id,predecessor_authorization:L.authorization_id,predecessor_authority:L.authority_id,
+   const exactPermit={version:1,predecessor:L.record_id,predecessor_authorization:L.authorization_id,predecessor_authority:L.authority_id,
      lineage_hash:p.objectHash("QPVM/EPOCH-CONTINUATION-LINEAGE/v1",L),scope,previous_state_root:L.successor.state_root,...options};
+   return mode?.template?mode.derive(L,exactPermit):exactPermit;
  }
  function open(L,permit,signature){
    const options=Object.fromEntries(keys.map(k=>[k,permit[k]]));
    const expected=prepare(L,options);
-   need(same(expected,permit)&&shadowVerify(expected,signature,L.public_key,C),"root continuation permit");
-   const pin=id(expected),link_id=p.objectHash("QPVM/EPOCH-CONTINUATION-LINK/v1",{predecessor:L.record_id,authority:L.authority_id});
+   need(same(expected,permit)&&(mode?.template?mode.authorize(L,expected,signature):shadowVerify(expected,signature,L.public_key,C)),"root continuation permit");
+   const pin=id(expected),link_id=p.objectHash(domain+"-LINK/v1",{predecessor:L.record_id,authority:L.authority_id,...(mode?.template?{template:expected.template,epoch:expected.scope.epoch}:{})});
    const policy={activation_height:permit.activation_height,window:permit.window,min_depth:permit.min_depth};
    function descriptor(key){
      need(L.historical_keys.every(k=>k!==key&&k.slice(16,48)!==key.slice(16,48)),"historical LMS key/tree exclusion");
@@ -40,10 +43,10 @@ function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext){
    }
    function choice(d){
      need(same(d,descriptor(d.lms_public_key)),"child descriptor");
-     return p.objectHash("QPVM/EPOCH-CONTINUATION-CHOICE/v1",{permit:pin,descriptor:d});
+     return p.objectHash(domain+"-CHOICE/v1",{permit:pin,descriptor:d});
    }
    function observe(r){return r?.delegation===link_id?ret.observe(L.registration_key,r):null}
-   const childId=d=>p.objectHash("QPVM/EPOCH-CONTINUATION-CHILD/v1",{link:link_id,choice:choice(d),descriptor:reg.id(d)});
+   const childId=d=>p.objectHash(domain+"-CHILD/v1",{link:link_id,choice:choice(d),descriptor:reg.id(d)});
    const revoke=createPermitRevocation(p,wire,pin,L.public_key,shadowVerify);
    return {permit:cp(expected),pin,link_id,descriptor,choice,childId,observe,revoke};
  }
@@ -62,6 +65,7 @@ function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext){
    }
    function preflight(ctx){
      const L=lineage();if(!L)return {status:"CONTINUATION_ANCESTOR_REQUIRED"};
+     const blocked=mode?.status?.(ctx,L);if(blocked)return blocked;
      const a=parentReplay(ctx);
      if(a.status!=="ACCEPTED_SUCCESSOR_CURRENT")return {status:"CONTINUATION_ANCESTOR_FROZEN",cause:a.cause||a.status};
      need(a.record_id===L.record_id&&a.authorization_id===L.authorization_id&&same(a.successor,L.successor),"current ancestor identity");
@@ -216,6 +220,7 @@ function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext){
        if(!evidenceOnly){
          if(loadAccepted())return {status:"CONTINUATION_ACCEPTED_RETAINED"};
          if(!live(r))return {status:"CONTINUATION_RECOVERY_GUARD"};
+         if(g.anchor_deadline!==undefined&&r.v.tip_height>=g.anchor_deadline)return {status:"TEMPLATE_ANCHOR_DEADLINE"};
        }
        if(r.v.tip_height<end+g.min_depth-1)return {status:"CONTINUATION_REGISTRATION_UNSETTLED"};
        return first?{status:"CONTINUATION_REGISTRATION_SELECTED",child_id:a.child_id,predecessor:r.L.record_id,selected:first}:{status:"CONTINUATION_NO_REGISTRATION"};
@@ -249,17 +254,17 @@ function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext){
      return makeAcceptedJournal(p,wire,a.descriptor.scope,z.s.pin,()=>loadAdoption(z),{
        read:()=>get("accepted"),write:e=>put("accepted",e)
      },{
-       authTag:AUTH_TAG,recordTag:"QPVM/EPOCH-CONTINUATION-ACCEPTED-RECORD/v1",
+       authTag,recordTag:domain+"-ACCEPTED-RECORD/v1",
        authStatus:"CONTINUATION_ANCHOR_AUTHORIZATION_REPLAYED",acceptedStatus:"CONTINUATION_SUCCESSOR_ACCEPTED",
        currentStatus:"CONTINUATION_SUCCESSOR_CURRENT",frozenStatus:"CONTINUATION_SUCCESSOR_FROZEN",inheritCause:true,
-       identity:(saved,e)=>e.version===1&&e.predecessor===z.L.record_id&&e.predecessor_authorization===z.L.authorization_id&&
+       identity:(saved,e)=>e.version===(mode?.template?2:1)&&(!mode?.template||e.template===g.template)&&e.predecessor===z.L.record_id&&e.predecessor_authorization===z.L.authorization_id&&
          e.predecessor_authority===z.L.authority_id&&e.lineage_hash===g.lineage_hash&&e.permit===z.s.pin&&
          e.link===z.s.link_id&&e.choice===saved.record.body&&e.child_id===saved.child_id&&same(e.link_publication,saved.publication)
      });
    }
    function loadAccepted(){if(!get("accepted"))return null;return journal().load()}
    function replay(ctx,header,retained){
-     return replayEpochAnchor(p,wire,ctx,header,retained,x=>selectInternal(x,true),config,loadAdoption,bindSelected);
+     return replayEpochAnchor(p,wire,ctx,header,retained,x=>selectInternal(x,true),config,loadAdoption,bindSelected,authTag);
    }
    function acceptAnchor(ctx,header,trace){
      try{
