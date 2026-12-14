@@ -1,7 +1,7 @@
 "use strict";
 const {createProtocol}=require("../qpvm/protocol.cjs"),{createWireKit}=require("./compact-wire.cjs"),
  {createPinKit}=require("./plan-pin.cjs"),{createLMSRegistration}=require("./lms-registration.cjs"),{createRetirementKit}=require("./lms-retirement.cjs"),
- {createContinuationKit}=require("./epoch-continuation.cjs");
+ {createContinuationKit}=require("./epoch-continuation.cjs"),{createBoundedLineage}=require("./bounded-lineage.cjs");
 function run(hash){
  const h=n=>n.toString(16).padStart(64,"0"),pk="A".repeat(67),sigs=new Map(),lmsSigs=new Set();let p,checks=0,sigCounter=0;
  const ok=(v,m)=>{if(!v)throw Error(m);checks++},reject=f=>{try{f();return false}catch{return true}};
@@ -150,7 +150,74 @@ function run(hash){
  const permitted=ready(),jp=permitted.open();
  ok(jp.acceptAnchor(v2,head,trace).status==="CONTINUATION_SUCCESSOR_ACCEPTED","independent accepted child for permit conflict");
  ok(jp.observePermit(alternative,alt).status==="CONTINUATION_PERMIT_CONFLICT"&&permitted.open().replayAccepted(v2).cause==="CONTINUATION_PERMIT_CONFLICT","conflicting permit freezes retained acceptance");
- return {status:"PASS",checks,limitations:["symbolic root/LMS signatures, parent replay and RAM archive; actual protocol codec, selection, and full second execution replay","two accepted transitions in integrated native fixture; no third hop"]};
+ const rooted=ready(),first=rooted.open();
+ ok(first.acceptAnchor(v2,head,trace).status==="CONTINUATION_SUCCESSOR_ACCEPTED","bounded seed second acceptance");
+ const ioByEpoch=new Map(),ioFor=e=>{if(!ioByEpoch.has(e))ioByEpoch.set(e,setup().io);return ioByEpoch.get(e)};
+ let chain=createBoundedLineage(kit,1,()=>L,first,ioFor);
+ ok(chain.first_epoch===2&&chain.max_epoch===8,"fixed seven-continuation limit");
+ ok(reject(()=>chain.at(9))&&reject(()=>chain.at(1)),"out-of-range epochs");
+ const entries=[{epoch:2,child:v2.child,child_binding:v2.child_binding,child_snapshot:v2.child_snapshot}],allEvents=[marker,a,b,f];
+ const expectedPlans=new Map([[2,{cert,sig:sa,fund}]]),sessions=new Map([[2,session]]),acceptedRecords=new Map([[2,first.accepted().record_id]]);
+ const genericQ={
+   checkedPlan(l,plan,map,c,s){const x=expectedPlans.get(c.epoch);if(!x||!same(x.cert,c)||s!==x.sig||!same(x.fund,l.funding))throw Error("epoch funding/plan")},
+   checkClaimHeader(l,sco,s,sig,raw){const tx=p.parse(raw);if(!Object.keys(sco).every(k=>same(s[k],sco[k]))||s.previous_state_root!==l.prior.state_root||!verify(s,sig,pk,p.C.transition)||tx.outputs[1].script!==p.TAG+p.anchor(s,sig)||p.intent(tx)!==s.intent_hash)throw Error("epoch claim");return tx}
+ };
+ function allCtx(tip){
+   const v={tip_height:tip,tip_hash:h(tip),complete_from:14,complete_through:tip,events:allEvents.filter(e=>e.height<=tip)};
+   return {view:v,q:genericQ,epochs:entries.map(r=>({...r,child:{...r.child,tip_height:tip,tip_hash:v.tip_hash},
+     child_snapshot:r.child_snapshot?{...r.child_snapshot,tip_height:tip,tip_hash:v.tip_hash}:null}))};
+ }
+ let tip=41,initialState=trace.at(-1);
+ for(let epoch=3;epoch<=8;epoch++){
+   const P=chain.predecessor(epoch),st=chain.at(epoch),policy={publication_from:tip,publication_end:tip+2,activation_height:tip+4,window:3,min_depth:2};
+   ok(P.record_id===acceptedRecords.get(epoch-1)&&P.historical_keys.length===epoch+1,"cumulative ancestor and keys epoch "+epoch);
+   const pp=kit.prepare(P,policy),ps=sign(pp,kit.C),ss=kit.open(P,pp,ps),nextKey=key(epoch+5),dd=ss.descriptor(nextKey),body=ss.choice(dd),cid=ss.childId(dd);
+   sessions.set(epoch,ss);
+   for(const k of P.historical_keys)ok(reject(()=>ss.descriptor(k)),"historical key excluded at "+epoch);
+   const treeAlias=P.historical_keys[0].slice(0,48)+"ff".repeat(32);
+   ok(reject(()=>ss.descriptor(treeAlias)),"historical tree excluded at "+epoch);
+   const cc={...pp.scope,plan_hash:h(200+epoch),funding_txid:h(300+epoch),mapping_hash:h(400+epoch)},cs=sign(cc,"PLAN"),ff={...fund,txid:cc.funding_txid};
+   expectedPlans.set(epoch,{cert:cc,sig:cs,fund:ff});
+   const entry={epoch,child:{parent:P.successor.seal,parent_unspent:true,no_accepted_successor:true,approved_permit:ss.pin,approved_choice:body},
+     child_binding:{prior:P.successor,manifest,manifestSig,standing,funding:ff},child_snapshot:null};
+   entries.push(entry);
+   ok(st.pin(allCtx(tip),pp,ps).status==="CONTINUATION_PERMIT_PINNED","bounded permit "+epoch);
+   allEvents.push(ev(tip+1,auth(P.registration_key,ss.link_id,body,5)));
+   ok(st.adopt(allCtx(tip+3),dd).status==="CONTINUATION_CHILD_ADOPTED","bounded adoption "+epoch);
+   const bundle={plan:{},mapping:[1],plan_certificate:cc,plan_signature:cs};
+   allEvents.push(ev(tip+5,auth(nextKey,cid,reg.digest(cc,cs),0)));
+   ok(st.bind(allCtx(tip+8),bundle).status==="CONTINUATION_PLAN_BOUND","bounded registration "+epoch);
+   const tr=p.traceFor(initialState,program),sk={version:2,inputs:[{...P.successor.seal,script:"",sequence:0xfffffffe}],outputs:[{value:80000-epoch,script:manifest.seal_script},{value:0,script:p.TAG+p.ZERO}],locktime:0};
+   const trans={...pp.scope,previous_state_root:P.successor.state_root,next_state_root:p.stateRoot(tr.at(-1)),trace_root:p.tree(tr).root,intent_hash:p.intent(p.parse(p.encodeTx(sk))),successor_vout:0};
+   const ts=sign(trans,p.C.transition),raw=p.encodeTx(sk,p.anchor(trans,ts)),header={...bundle,transition:trans,transition_signature:ts,raw};
+   entry.child.parent_unspent=false;
+   entry.child_snapshot={parent:P.successor.seal,anchor:{txid:p.parse(raw).txid,height:tip+9,block_hash:h(500+epoch),raw},
+     before:{height:tip+8,block_hash:h(600+epoch),parent_unspent:true,no_accepted_successor:true,funding:ff},funding_now:ff};
+   tip+=10;
+   const out=st.acceptAnchor(allCtx(tip),header,tr);
+   ok(out.status==="CONTINUATION_SUCCESSOR_ACCEPTED"&&out.successor.epoch===epoch,"bounded full trace acceptance "+epoch+" "+JSON.stringify(out));
+   acceptedRecords.set(epoch,out.record_id);initialState=tr.at(-1);
+ }
+ chain=createBoundedLineage(kit,1,()=>L,rooted.open(),ioFor);
+ ok(chain.at(8).replayAccepted(allCtx(tip)).record_id===acceptedRecords.get(8),"eight accepted epochs replay after reopening");
+ const truncated=allCtx(tip);truncated.epochs.splice(1,1);
+ ok(chain.at(8).replayAccepted(truncated).status==="UNKNOWN_BOUNDED_LINEAGE","missing ancestor context");
+ const mixed=allCtx(tip);mixed.epochs[2].child.tip_hash=h(999);
+ ok(chain.at(8).replayAccepted(mixed).status==="UNKNOWN_BOUNDED_LINEAGE","mixed ancestor tip");
+ const rev4=sign(sessions.get(4).revoke.statement(),kit.R),carrier=sessions.get(4).revoke.script(rev4);
+ ok(sessions.get(4).revoke.decode(carrier)===rev4&&sessions.get(5).revoke.decode(carrier)===null,"permit-specific canonical revocation wire");
+ ok(chain.at(5).observeRevocation(rev4).status==="INVALID_CONTINUATION_REVOCATION","cross-permit revocation rejected");
+ ok(sessions.get(4).revoke.decode(carrier+"00")===null,"noncanonical revocation rejected");
+ allEvents.push({height:tip+1,tx_index:0,txid:h(1001),vout:0,script:carrier});
+ ok(chain.at(8).replayAccepted(allCtx(tip+1)).cause==="CONTINUATION_PERMIT_REVOKED","canonical revocation inherited by deepest descendant");
+ allEvents.pop();
+ chain=createBoundedLineage(kit,1,()=>L,rooted.open(),ioFor);
+ ok(chain.at(8).replayAccepted(allCtx(tip)).cause==="CONTINUATION_PERMIT_REVOKED","revocation persists after orphan and reopen");
+ ok(chain.at(3).replayAccepted(allCtx(tip)).status==="CONTINUATION_SUCCESSOR_CURRENT","earlier ancestor unaffected by later permit revocation");
+ ok(chain.at(4).accepted().record_id===acceptedRecords.get(4)&&chain.at(8).accepted().record_id===acceptedRecords.get(8),"revocation retains records");
+ const rev3=sign(sessions.get(3).revoke.statement(),kit.R);
+ ok(chain.at(3).observeRevocation(rev3).status==="CONTINUATION_PERMIT_REVOKED"&&chain.at(3).replayAccepted(allCtx(tip)).cause==="CONTINUATION_PERMIT_REVOKED","authenticated off-chain direct revocation");
+ return {status:"PASS",checks,accepted_epochs:8,continuations:7,revocation_payload_bytes:17124,limitations:["symbolic root/LMS signatures, parent replay and RAM archive; actual protocol codec, selection, and full execution replay","first epoch is a trusted fixture; epochs two through eight execute the continuation relation","native and integrated durable recursion qualification separate"]};
 }
 module.exports={run};
 if(require.main===module){const crypto=require("node:crypto");console.log(JSON.stringify(run(x=>Uint8Array.from(crypto.createHash("sha256").update(x).digest())),null,2))}

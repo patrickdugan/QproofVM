@@ -1,6 +1,7 @@
 "use strict";
 const {makeAcceptedJournal}=require("./accepted-successor-journal.cjs");
 const {AUTH_TAG,replayEpochAnchor}=require("./epoch-anchor-replay.cjs");
+const {R,createPermitRevocation}=require("./epoch-permit-revocation.cjs");
 
 // QPVM-17A: one cross-epoch continuation from a verified, accepted QPVM-16
 // parent. A fresh SLH permit is explicit scope authorization; the previous
@@ -16,7 +17,9 @@ function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext){
  function prepare(L,options){
    need(L&&hex(L.record_id)&&hex(L.authorization_id)&&hex(L.authority_id)&&uint(L.anchor_height)&&uint(L.anchor_depth,144)&&L.anchor_depth>0&&
      uint(L.successor.epoch,0xfffffffe)&&L.successor.epoch===L.previous_scope.epoch&&hex(L.successor.state_root)&&
-     Array.isArray(L.historical_keys)&&L.historical_keys.includes(L.registration_key),"accepted lineage");
+     Array.isArray(L.historical_keys)&&L.historical_keys.length<=256&&L.historical_keys.includes(L.registration_key)&&
+     L.historical_keys.every(k=>hex(k,56)&&k.startsWith("0000000500000004"))&&
+     new Set(L.historical_keys.map(k=>k.slice(16,48))).size===L.historical_keys.length,"accepted lineage");
    need(exact(options,keys),"permit policy fields");
    const {publication_from:f,publication_end:e,activation_height:a,window:w,min_depth:d}=options;
    need(uint(f)&&uint(e)&&e>f&&e-f<=144&&uint(a)&&uint(w,144)&&w>0&&uint(d,144)&&d>0&&
@@ -41,7 +44,8 @@ function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext){
    }
    function observe(r){return r?.delegation===link_id?ret.observe(L.registration_key,r):null}
    const childId=d=>p.objectHash("QPVM/EPOCH-CONTINUATION-CHILD/v1",{link:link_id,choice:choice(d),descriptor:reg.id(d)});
-   return {permit:cp(expected),pin,link_id,descriptor,choice,childId,observe};
+   const revoke=createPermitRevocation(p,wire,pin,L.public_key,shadowVerify);
+   return {permit:cp(expected),pin,link_id,descriptor,choice,childId,observe,revoke};
  }
  // All I/O is local, exclusive and durable in the integrated caller. A
  // trusted parentReplay closure independently replays the complete old
@@ -66,10 +70,37 @@ function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext){
        same(x.parent,L.successor.seal)&&same(ctx.child_binding.prior,L.successor),"same local tip and exact accepted parent state");
      return {status:"CONTINUATION_PARENT_CURRENT",L,v,x};
    }
+   function observeRevocation(signature){
+     try{
+       const z=config();if(!z)return {status:"CONTINUATION_PERMIT_REQUIRED"};
+       if(!z.s.revoke.verify(signature))return {status:"INVALID_CONTINUATION_REVOCATION"};
+       const old=get("revocation");
+       if(old)need(z.s.revoke.verify(old.signature),"corrupt permit revocation");
+       else put("revocation",{signature});
+       return {status:"CONTINUATION_PERMIT_REVOKED"};
+     }catch(e){return {status:"UNKNOWN_CONTINUATION",reason:e.message}}
+   }
+   function revocationStatus(z,v){
+     const old=get("revocation");
+     if(old){need(exact(old,["signature"])&&z.s.revoke.verify(old.signature),"corrupt retained revocation");return {status:"CONTINUATION_PERMIT_REVOKED"}}
+     // Scan before ancestor preflight: an independently verified local
+     // carrier must remain sticky even while an ancestor is frozen.
+     const events=rows({v,s:z.s}),seen=new Set();let attempts=0;
+     for(const e of events){
+       if(!/^6a4d[0-9a-f]{4}51455231/.test(e.script)||seen.has(e.script))continue;
+       seen.add(e.script);
+       if(++attempts>128)return {status:"CONTINUATION_REVOCATION_BUDGET"};
+       const sig=z.s.revoke.decode(e.script);
+       if(sig!==null){put("revocation",{signature:sig});return {status:"CONTINUATION_PERMIT_REVOKED"}}
+     }
+     return null;
+   }
    function guard(ctx){
+     const z=config(),revoked=z?revocationStatus(z,ctx.view):null;
      const r=preflight(ctx);if(r.status!=="CONTINUATION_PARENT_CURRENT")return r;
-     const z=config();if(!z)return {status:"CONTINUATION_PERMIT_REQUIRED"};
+     if(!z)return {status:"CONTINUATION_PERMIT_REQUIRED"};
      need(same(r.L,z.L),"ancestor changed");
+     if(revoked)return revoked;
      const alt=get("permit-conflict");
      if(alt){const a=open(z.L,alt.permit,alt.signature);need(a.pin!==z.s.pin,"invalid retained permit conflict");return {status:"CONTINUATION_PERMIT_CONFLICT"}}
      need(ctx.child.approved_permit===z.s.pin,"local permit approval");
@@ -242,9 +273,18 @@ function createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext){
        return j.current(ctx.child_binding,(h,r)=>replay(ctx,h,r));
      }catch(e){return {status:"UNKNOWN_ACCEPTED_SUCCESSOR",reason:e.message}}
    }
+   function acceptedLineage(){
+     const e=loadAccepted();if(!e)return null;
+     const z=config(),a=loadAdoption(z),r=e.record;
+     need(z&&a&&same(r.scope,a.descriptor.scope)&&r.successor.epoch===z.L.successor.epoch+1,"retained continuation lineage");
+     return cp({version:1,record_id:e.record_id,authorization_id:r.authorization_id,successor:r.successor,
+       previous_scope:r.scope,public_key:z.L.public_key,authority_id:a.child_id,registration_key:a.descriptor.lms_public_key,
+       historical_keys:[...z.L.historical_keys,a.descriptor.lms_public_key],anchor_height:r.authorization.anchor_height,
+       anchor_depth:z.s.permit.min_depth});
+   }
    loadAccepted(); // validate retained identity when reopening the store
-   return Object.freeze({pin,observePermit,adopt,select,bind,adoption:()=>loadAdoption(),acceptAnchor,replayAccepted,accepted:loadAccepted});
+   return Object.freeze({pin,observePermit,observeRevocation,adopt,select,bind,adoption:()=>loadAdoption(),acceptAnchor,replayAccepted,accepted:loadAccepted,lineage:acceptedLineage});
  }
- return {C,id,prepare,open,attach};
+ return {C,R,id,prepare,open,attach};
 }
 module.exports={createContinuationKit};

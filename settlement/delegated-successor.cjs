@@ -4,6 +4,7 @@ const {authorizeCandidate,revalidateCandidate,revalidateAdoptedEvidence}=require
 const {replayDelegatedAnchor}=require("./delegated-anchor-replay.cjs");
 const {makeAcceptedJournal}=require("./accepted-successor-journal.cjs");
 const {createContinuationKit}=require("./epoch-continuation.cjs");
+const {createBoundedLineage}=require("./bounded-lineage.cjs");
 const {createSyncKit}=require("./lms-sync.cjs");
 const {initializeSyncArchive,openSyncArchive}=require("./lms-sync-store.cjs");
 const need=(v,m)=>{if(!v)throw Error(m)};
@@ -200,18 +201,25 @@ function createSuccessorKit(p,wire,pins,reg,ret,rot,lms,grantKit,shadowVerify,pl
        anchor_height:r.authorization.anchor_height,anchor_depth:a.descriptor.policy.min_depth});
    }
    const continuationKit=createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext);
-   const childSync=createSyncKit(p,wire,reg,ret),childDir=path.join(dir,"continuation-key");
+   const childSync=createSyncKit(p,wire,reg,ret);
+   const firstEpoch=c.trust.scope.epoch+1;
+   function continuationIO(epoch){
+     // Preserve the previously qualified epoch-two filenames; later
+     // epochs have disjoint local records and independent LMS archives.
+     const prefix=epoch===firstEpoch?"continuation":"continuation-epoch-"+epoch;
+     const childDir=path.join(dir,prefix+"-key");
+     return {get:name=>{const f=path.join(dir,prefix+"-"+name+".json");return exists(f)?read(f):null},
+       put:(name,value)=>put(dir,prefix+"-"+name+".json",value),
+       archive:(key,initialize)=>initialize&&!exists(childDir)?initializeSyncArchive(childDir,key,childSync,ret):openSyncArchive(childDir,key,childSync,ret)};
+   }
    const continuation=continuationKit.attach(continuationLineage,ctx=>
-     replayAccepted(ctx.env,ctx.local,ctx.view,ctx.binding,ctx.snapshot,ctx.q),{
-       get:name=>{const f=path.join(dir,"continuation-"+name+".json");return exists(f)?read(f):null},
-       put:(name,value)=>put(dir,"continuation-"+name+".json",value),
-       archive:(key,initialize)=>initialize&&!exists(childDir)?initializeSyncArchive(childDir,key,childSync,ret):openSyncArchive(childDir,key,childSync,ret)
-     });
+     replayAccepted(ctx.env,ctx.local,ctx.view,ctx.binding,ctx.snapshot,ctx.q),continuationIO(firstEpoch));
+   const bounded=createBoundedLineage(continuationKit,c.trust.scope.epoch,continuationLineage,continuation,continuationIO);
    loadAdoption();grantConflict();
    // All legacy paths in this mode must be routed through this interlock.
    // The old low-level APIs are deliberately unchanged and remain separate.
    function legacyGate(){return {status:"DELEGATED_MODE_PINNED"}}
-   return Object.freeze({session,adoption:loadAdoption,observeGrant,adopt,select,bind,replayAnchor,acceptAnchor,replayAccepted,accepted:acceptedJournal.load,continuationLineage,continuation,legacyGate});
+   return Object.freeze({session,adoption:loadAdoption,observeGrant,adopt,select,bind,replayAnchor,acceptAnchor,replayAccepted,accepted:acceptedJournal.load,continuationLineage,continuation,bounded,legacyGate});
  }
  return {id,initialize:(dir,c)=>open(dir,c,true),open};
 }
