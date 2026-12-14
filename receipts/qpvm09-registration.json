@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "checks": 303,
+  "timing_grid_cases": 288,
+  "carrier_bytes": 1360,
+  "limitations": [
+    "mock registration signature oracle; RFC vector and real native fixture are separate",
+    "local prior delegation agreement required",
+    "visible same-slot reuse fails closed; hidden or out-of-window reuse is not detected by selection",
+    "no native payout guarantee"
+  ]
+}

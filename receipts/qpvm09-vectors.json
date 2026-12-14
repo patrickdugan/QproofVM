@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "checks": 26,
+  "external_lms_signatures": 2,
+  "source_commit": "77688282cbfc0070f5355efeae8d2ea2f57b9168",
+  "source_blob": "05c46cd941b02ab66c699a867c480766352eb522",
+  "parameters": {
+    "lms": 5,
+    "lmots": 4,
+    "height": 5,
+    "slots": 32,
+    "public_key_bytes": 56,
+    "signature_bytes": 1292
+  }
+}

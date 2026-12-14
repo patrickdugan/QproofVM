@@ -61,3 +61,7 @@ Upstream inspiration: [David Chaum's Q-Proof](https://github.com/timechainimmort
 ## QPVM-08
 
 [Authenticated finite allowlist tickets](docs/QPVM-08.md): pre-agreed SLH-DSA-signed registration sets permit 69–325-byte authenticated hash carriers while explicitly preserving first-ticket withholding behavior. All 3,806 new checks passed, including native reorg-driven ticket selection and a mined fraud proof; two-member registration measured 235 vB versus a 17,430-vB full-certificate candidate. Native payout and response-dependent penalty remain unresolved.
+
+## QPVM-09
+
+[Scoped LMS delegated registration](docs/QPVM-09.md): 32 independently usable one-time slots, 1,360-byte authenticated carriers for new candidate bodies, explicit reuse detection and a fixture-only durable reservation ledger. External RFC 8554 vectors and registration model passed; native campaign pending CI. Native payout authorization remains unresolved.
