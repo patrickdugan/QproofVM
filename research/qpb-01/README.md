@@ -44,4 +44,4 @@ Read AGENTS.md and the source audit. Workflow installs exact upstream a87198d203
 
 ## Status
 
-Candidate code and workflow submitted. Native and Lean status require actual CI receipts. Source audit and adoption model are limited to pinned examples and explicit assumptions; the full upstream BitVM graph adapter is not implemented. See AUDIT.md, PROPOSAL.md and REPORT.md when populated.
+QPB01_RESTRICTED_NATIVE_OVERLAY_PASS. Both CI runs passed 52 named native checks, the 86,004-assertion finite model and Lean compilation. See REPORT.md and ci-final.json. Full BitVM integration and matched four-arm deployment economics remain open.
