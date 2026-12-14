@@ -4,16 +4,29 @@ Independent research into a Q-Proof-native optimistic computation protocol on Bi
 
 QproofVM explores replacing contract authorization signatures with Chaum's post-quantum shadow keys and using Bitcoin itself as the ordering anchor. Each contract has its own manifest, seal and proof bundle. Participants verify locally. No federation, auxiliary consensus network, shared registry, token, or EspressoVM dependency is part of this design.
 
-The initial milestone is a verified-input policy model, a tiny deterministic VM, and a precise boundary between overlay authorization and Bitcoin settlement. No real funds; no claim of native PQ collateral safety.
+## Research status
 
-- [Protocol and threat model](docs/PROTOCOL.md)
-- [QPVM-01 results and next gates](docs/RESULTS.md)
-- [Machine-readable receipt](receipts/qpvm01.json)
+QPVM-01: verified-input policy and tiny VM. QPVM-02: real upstream v5 Q-Proof receipt signatures, SLH-DSA domain separation, detached OpenTimestamps proof checks against synthetic headers, independent Bitcoin transaction serialization/intent binding, and authenticated one-step trace proofs. The current verifier still uses full execution replay. It does not establish native PQ collateral safety, validated live-chain finality, or an enforceable optimistic challenge game.
 
-Run the dependency-free model with Node.js 18 or newer:
+- [Initial protocol sketch](docs/PROTOCOL.md)
+- [QPVM-02 wire format and results](docs/QPVM-02.md)
+- [QPVM-01 results](docs/RESULTS.md)
+- [QPVM-02 reproducibility receipt](receipts/qpvm02.json)
+
+Run the initial dependency-free policy model with Node.js 18 or newer:
 
 ```sh
 node model/test.cjs
 ```
 
-Upstream inspiration: [David Chaum's Q-Proof](https://github.com/timechainimmortality/q-proof/tree/415fe22f85de662fc7afa2a175ae870996ee83dc). QproofVM is an independent research project, not an official Chaum release. No upstream code was copied in this milestone.
+To replay QPVM-02, clone the upstream public repository and check out its pinned commit:
+
+```sh
+git clone https://github.com/timechainimmortality/q-proof.git upstream-q-proof
+git -C upstream-q-proof checkout 415fe22f85de662fc7afa2a175ae870996ee83dc
+node qpvm/test.cjs upstream-q-proof/explorer/dist/receipt-verifier.js
+```
+
+The replay requires no npm install; it checks the exact upstream browser bundle Git blob. This is a research harness tied to that bundle, using synthetic signet-format data only. The stable adapter can be wired to the pinned core exports later.
+
+Upstream inspiration: [David Chaum's Q-Proof](https://github.com/timechainimmortality/q-proof/tree/415fe22f85de662fc7afa2a175ae870996ee83dc). QproofVM is an independent research project, not an official Chaum release. No upstream code is vendored.

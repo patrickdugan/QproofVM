@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "checks": 2383,
+  "groups": {
+    "upstream_signatures": 14,
+    "timestamp_standing": 17,
+    "canonical_wire": 15,
+    "authorization": 20,
+    "transaction_binding": 9,
+    "trace_fraud": 2304,
+    "synthetic_confirmations": 4
+  },
+  "upstream_commit": "415fe22f85de662fc7afa2a175ae870996ee83dc",
+  "upstream_bundle_blob": "e1f2b963f4f2497b9db97cd1c4bed5f394ed8434",
+  "receipt_digest": "af56ed75643906373e323ce5ea277c35bac5e59c0c4d3208844cf6dadcb12962f061cafbc0deafbf3a662b6c62fb03c05ca75a0bffbbaef9cfc6c20b99d08669",
+  "manifest_hash": "3995d5f6df5f72b887dac42c459c96e27789ba2db9eae6a5ed76fde8a2d505ac",
+  "transition_txid": "02b24a5efef3f8bf2918063af66a3e252d647693d0fd1995d4c1af00930a1fad",
+  "signature_bytes": 17088,
+  "transaction_stripped_bytes": 141,
+  "trace_openings_lengths": [
+    1,
+    256
+  ],
+  "limitations": [
+    "synthetic trusted headers, no proof of work or live network",
+    "no Bitcoin Core or Script execution",
+    "full replay, no optimistic payout enforcement",
+    "fixture uses pinned browser bundle internals"
+  ]
+}
