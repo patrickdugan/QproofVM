@@ -76,4 +76,4 @@ Upstream inspiration: [David Chaum's Q-Proof](https://github.com/timechainimmort
 
 ## QPVM-12
 
-[Compact signed lineage evidence and approved recovery publication](docs/QPVM-12.md): exact binary fork proof, deduplicated retirement evidence, authenticated fragments and a 36-byte pre-agreed recovery marker. Reference passed; native campaign pending CI. Existing local trust and native payout boundaries remain.
+[Compact signed lineage evidence and approved recovery publication](docs/QPVM-12.md): exact binary fork proof, deduplicated retirement evidence, authenticated fragments and a 36-byte pre-agreed recovery marker. All 369 new checks passed, including a 169-vB approved-choice publication, actual reorg-gated recovery, and a mined three-fragment 71,288-byte binary fork proof. The historical real-signature roundtrip also passed. Existing local trust and native payout boundaries remain.

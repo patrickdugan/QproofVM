@@ -2,7 +2,7 @@
 
 ## Status
 
-REFERENCE_MODEL_PASS; combined native campaign submitted to CI. QproofVM remains contract-local, independent of EspressoVM, with no shared registry or auxiliary consensus. All keys and funds in the test fixtures are public synthetic data on isolated regtest.
+REFERENCE_MODEL_PASS / REAL_PROOF_ROUNDTRIP_PASS / NATIVE_PUBLICATION_AND_FORK_PASS. Full CI passed on hash-pinned Bitcoin Core 31.3. QproofVM remains contract-local, independent of EspressoVM, with no shared registry or auxiliary consensus. All keys and funds in the test fixtures are public synthetic data on isolated regtest.
 
 QPVM-11 demonstrated a durable local conflict latch using complete signed rotation histories. Its generation-one fork proof was 104,371 bytes of canonical JSON. This stage retains the exact signed semantics while eliminating textual signature expansion, repeated scope and repeated retirement proofs. It also provides an optional on-chain publication receipt for an exact recovery choice agreed before activation.
 
@@ -56,4 +56,37 @@ node settlement/lifecycle-wire-test.cjs
 node settlement/lifecycle-wire-regtest.cjs upstream-q-proof/explorer/dist/receipt-verifier.js
 ```
 
-Use the previously pinned upstream fixture and hash-pinned Core 31.3 binary. Native verification requires successful CI.
+Use the previously pinned upstream fixture and hash-pinned Core 31.3 binary. Native verification passed; receipts and independently checked artifact provenance are committed.
+
+## 5. Verified results
+
+[Actions run 49225619255](https://github.com/patrickdugan/QproofVM/actions/runs/49225619255) passed at tested source commit 4668ea8b59ef10420101af8ef609227874523f1d. All prior deterministic tests and nine preceding native Core campaigns passed again.
+
+| New gate | Checks |
+|---|---:|
+| Compact proof, fragmentation and approved-choice policy | 136 |
+| Native recovery publication, full dispute and fork transport | 233 |
+| Total | 369 |
+
+An independent real-signature replay of the committed QPVM-11 fork proof (fixture blob 1a5403480e0a7b9240031524b9cf2438c8d4ea58) reconstructed exactly the original logical proof and evidence ID. Its 104,371-byte canonical JSON representation became 71,288 bytes in QPF2, a 31.70% reduction. The new native generation-one conflict measured 104,369 JSON bytes and the same 71,288 binary bytes. Both complete SLH-DSA delegation and rotation signatures for each branch remain in the proof. The shared LMS evidence is encoded only once. The independently verified historical roundtrip receipt is receipts/qpvm12-historical.json; it is separate from the CI archive.
+
+| Measurement | Bytes or vB |
+|---|---:|
+| Historical canonical JSON proof | 104,371 B |
+| Compact QPF2 proof | 71,288 B |
+| Three authenticated QPG2 fragment payloads | 71,606 B |
+| Actual three mined fragment transactions | 71,984 vB |
+| Pre-agreed recovery marker payload | 36 B |
+| Actual recovery marker transaction | 169 vB |
+
+The native recovery experiment first mined an unrelated marker and settled the window: CHOICE_WINDOW_EXPIRED. A reorganization restored the pending window. The replacement branch included the exact already-approved marker at height 134; one confirmation was insufficient. With depth two at height 135, CHOICE_PUBLISHED was established. The local publication-gated append then accepted the root-signed fresh-key recovery while the original contract parent remained unspent. The subsequent delegated registration cost 1,486 vB, the signed transition anchor confirmed at height 140, and the seven-round audit produced a mined 994-vB fraud witness. The marker is not a substitute for the complete off-chain signed choice or for the local recovery checks.
+
+The root subsequently signed an incompatible alternative, and the existing journal froze. A separate observer received the three actual mined compact proof fragments in order 2, 0, 1 at heights 165–167. Neither incomplete reception nor a transport root alone caused a fork latch. The complete verified proof did. Invalidating the final fragment block removed canonical availability, but the previously verified conflict remained latched across reopening the journal. Reconsideration restored the fragment and did not clear the conflict. A Merkle-consistent transport of a corrupted signature failed full decoding. This test uses public synthetic keys, complete local chain scans and serialized nonrollback local state.
+
+### Artifact verification
+
+The downloaded 31-file CI artifact (293,787 bytes) independently matched SHA-256 `54ce9ff88b312c2e05476eb9e239c5916fb9dfbaabe103fff469be503f19ce54`. ZIP integrity passed; every JSON receipt reports PASS. Each file's SHA-256 and Git blob ID were computed directly from the downloaded bytes; the native log reconstructions match those blob IDs. See receipts/qpvm12-ci.json. The exact public synthetic fork proof and mined carrier transaction identifiers are retained in receipts/qpvm12-core.json.
+
+## Next gate
+
+QPVM-13 should address the remaining size floor from four full root signatures and linear prefix validation. Evaluate a separately scoped root-authorized lifecycle key or a pinned-prefix proof format with an explicit authentication and availability contract; compare against the full QPF2 verifier, and preserve the retirement/fork latch across every checkpoint and rotation. Report the tradeoffs between preauthorization, on-chain disclosure and off-chain trust. Native payout authorization and response-dependent penalties remain unresolved; none of the new marker or fragment semantics establishes a Bitcoin consensus covenant.
