@@ -1,0 +1,183 @@
+{
+  "status": "PASS",
+  "source": "c2c6246020e11fa5e75b873a1dbc2ea681704355",
+  "run_id": 49274540605,
+  "job_id": 151601130659,
+  "kernel_checks": 12,
+  "model_storage_checks": 75,
+  "native_checks": 181,
+  "core_version": 310300,
+  "anchor_replay": {
+    "before_fraud": {
+      "status": "DELEGATED_ANCHOR_AUTHORIZATION_REPLAYED",
+      "evidence_id": "efa80bfb4f2441093424cacffeeb863e9f8035ec7772a213125d0d21e14d82dc",
+      "evidence": {
+        "version": 1,
+        "grant": "ace4119914039a29058c3e74a51eaa896e4ba4805083ee77d5fa5c514dd36f5e",
+        "choice": "8a9b05d54e1f239ebc2bd37100d082272a5694ddece013592a109602701356d5",
+        "successor_id": "eb270d926d9830aa6cbb025b409c550f28f626ef5bfc89347b4b3aad309bb590",
+        "registration": {
+          "height": 133,
+          "txid": "4b60738aabf03d28dbed65252d48ca5b95839eb6ff323a6dc29c499a0671a43f",
+          "vout": 0
+        },
+        "signed_body": "8338997d7cd0860dd1f6327cac48a8b201cb1350298e486d76b46a8b5d30b4ba",
+        "plan_pin": "d24079c2e63b54533ce6d3365e042a4e033df2b251640164279b9e6227bfb0f4",
+        "anchor_txid": "609af3d0e324861b84133e263fcf8300f9280385954434afdb97688b8265d663",
+        "anchor_block": "24d77bc1fd4ab26744cc0eff5d815b3b57d0e7cedbda8f8cf90418bb8d3af005",
+        "anchor_height": 136,
+        "pre_anchor_block": "79de59689168bd01d02da0797aebfc9e7c1407c5801ad0073028a59d985d111c",
+        "raw_hash": "ab821fb84ffafb293d7984fffcf2cf140accb66f8296b78f505434c4e6531635",
+        "transition_hash": "be25eecdd7350df5e3aa2285e2c209ab8cf26c31c44c0c8404b18824f21054f2"
+      },
+      "funding_state": "ALL_UNSPENT",
+      "spent_outputs": 0,
+      "computation": "NOT_VERIFIED",
+      "accepted_successor": "NOT_RECORDED"
+    },
+    "after_fraud": {
+      "status": "DELEGATED_ANCHOR_AUTHORIZATION_REPLAYED",
+      "evidence_id": "efa80bfb4f2441093424cacffeeb863e9f8035ec7772a213125d0d21e14d82dc",
+      "evidence": {
+        "version": 1,
+        "grant": "ace4119914039a29058c3e74a51eaa896e4ba4805083ee77d5fa5c514dd36f5e",
+        "choice": "8a9b05d54e1f239ebc2bd37100d082272a5694ddece013592a109602701356d5",
+        "successor_id": "eb270d926d9830aa6cbb025b409c550f28f626ef5bfc89347b4b3aad309bb590",
+        "registration": {
+          "height": 133,
+          "txid": "4b60738aabf03d28dbed65252d48ca5b95839eb6ff323a6dc29c499a0671a43f",
+          "vout": 0
+        },
+        "signed_body": "8338997d7cd0860dd1f6327cac48a8b201cb1350298e486d76b46a8b5d30b4ba",
+        "plan_pin": "d24079c2e63b54533ce6d3365e042a4e033df2b251640164279b9e6227bfb0f4",
+        "anchor_txid": "609af3d0e324861b84133e263fcf8300f9280385954434afdb97688b8265d663",
+        "anchor_block": "24d77bc1fd4ab26744cc0eff5d815b3b57d0e7cedbda8f8cf90418bb8d3af005",
+        "anchor_height": 136,
+        "pre_anchor_block": "79de59689168bd01d02da0797aebfc9e7c1407c5801ad0073028a59d985d111c",
+        "raw_hash": "ab821fb84ffafb293d7984fffcf2cf140accb66f8296b78f505434c4e6531635",
+        "transition_hash": "be25eecdd7350df5e3aa2285e2c209ab8cf26c31c44c0c8404b18824f21054f2"
+      },
+      "funding_state": "SOME_SPENT",
+      "spent_outputs": 1,
+      "computation": "NOT_VERIFIED",
+      "accepted_successor": "NOT_RECORDED"
+    },
+    "late_conflict": "DELEGATED_CHOICE_CONFLICT",
+    "late_revocation": "LIFECYCLE_GRANT_REVOKED"
+  },
+  "audit": {
+    "steps": 7,
+    "rounds": 7,
+    "anchor_height": 136,
+    "anchor_txid": "609af3d0e324861b84133e263fcf8300f9280385954434afdb97688b8265d663",
+    "fraud_txid": "87211dfe9abfd76d38227d43ac780aa9f8e42d2dcb916b8a45b8f778839eca97",
+    "fraud_vsize": 994,
+    "fraud_block": "23ad1307554c28105fada21e305e26358aaa4dfa108c9fe96400dfbf078398d8",
+    "payload_bytes": 2342,
+    "publication": "off-chain authenticated openings; actual anchor and fraud mined"
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+      "conclusion": "success"
+    },
+    {
+      "name": "Fetch exact upstream fixture",
+      "conclusion": "success"
+    },
+    {
+      "name": "Check delegated successor model and durable store",
+      "conclusion": "success"
+    },
+    {
+      "name": "Reproduce deterministic receipts",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify signed dynamic slot plan and transcript",
+      "conclusion": "success"
+    },
+    {
+      "name": "Fetch hash-pinned Core 31.3 binary",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute isolated Bitcoin Core regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute dynamic commitment regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute signed-plan compact dispute on native regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute reconvergent trace audit and publication deadlines on regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute canonical registration and compact audit on isolated regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute signed allowlist ticket registration on isolated regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute delegated LMS registration on isolated regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute persistent LMS retirement and recovery on isolated regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute verified LMS evidence exchange and signed lineage conflict on regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute compact fork proof and approved recovery publication on regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify cached known-arm conflict and isolated native fragment transport",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify scoped lifecycle grant candidates and isolated native evidence",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify delegated successor adoption and native dispute",
+      "conclusion": "success"
+    },
+    {
+      "name": "Retain public synthetic receipts",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "artifact": {
+    "id": 16745345579,
+    "name": "qpvm16-receipts",
+    "size_in_bytes": 365419,
+    "github_reported_digest": "sha256:f7a013a3eb3f568addcd2917485a0a3095e9d8717c4ff4e56eb70e667869d165"
+  },
+  "limitations": [
+    "summary extracted from completed GitHub job logs and artifact API",
+    "archive bytes not independently downloaded/hashed here"
+  ]
+}

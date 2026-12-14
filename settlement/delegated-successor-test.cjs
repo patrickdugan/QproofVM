@@ -50,6 +50,42 @@ function run(p,wire,pins){
   ok(store.bind(env,local(21),v,{...binding,manifest:{enrollment:{public_key:"B".repeat(67)}}},bundleA,q).status==="LMS_REJECTED","different manifest root");
   const bound=store.bind(env,local(21),v,binding,bundleA,q);
   ok(bound.status==="DELEGATED_PLAN_BOUND"&&bound.pin===p.objectHash("QPVM/DYNAMIC/PLAN-CERT/v1",certA),"root signed plan checked");
+  const parent=trust.scope.parent,anchorTxid=h(500),fund={txid:certA.funding_txid,chain_id:trust.scope.chain_id,confirmed:true,outputs:[{vout:0,script:"0020"+h(501),value:100000,unspent:true}]};
+  const header={...bundleA,mapping:[0],transition:{...trust.scope,next_state_root:h(502),successor_vout:0},transition_signature:"fixture-transition",raw:"abcd"};
+  const replayBinding={...binding,prior:{seal:parent,epoch:trust.scope.epoch-1}};
+  const live={...view(23,[marker,erA,erB,erLegacy]),tip_hash:h(503)},consumed={...local(23),parent_unspent:false};
+  const snap={tip_height:23,tip_hash:live.tip_hash,parent,anchor:{txid:anchorTxid,block_hash:h(504),height:22,raw:header.raw},
+    before:{height:21,block_hash:h(505),parent_unspent:true,no_accepted_successor:true,funding:fund},funding_now:fund,min_anchor_depth:2,accepted_successor:null};
+  const replayQ={
+    checkedPlan(l,plan,map,cert,sig){if(!wire.same(l.funding,fund)||!wire.same(map,[0])||!wire.same(cert,certA)||sig!==sa)throw Error("historic funding/plan fixture");},
+    checkClaimHeader(l,scope,s,sig,raw){if(!wire.same(scope,trust.scope)||!wire.same(s,header.transition)||sig!==header.transition_signature||raw!==header.raw)throw Error("root claim fixture");return {txid:anchorTxid}}
+  };
+  const replay=(st=store,e=env,ss=snap,hh=header,vv=live,ll=consumed)=>st.replayAnchor(e,ll,vv,replayBinding,hh,ss,replayQ);
+  const ar=replay(),good="DELEGATED_ANCHOR_AUTHORIZATION_REPLAYED",unknown="UNKNOWN_ANCHOR_REPLAY";
+  ok(ar.status===good&&ar.computation==="NOT_VERIFIED"&&ar.accepted_successor==="NOT_RECORDED","authorization only after consumption");
+  ok(store.select(env,consumed,live).status==="RECOVERY_GUARD_FAILED","ordinary select remains guarded");
+  ok(replay(store,env,snap,null).status==="LMS_DATA_REQUIRED","replay requires selected body");
+  ok(replay(store,env,snap,{...header,plan_signature:sb}).status==="LMS_REJECTED","no signed-body substitution");
+  ok(replay(store,env,snap,{...header,transition_signature:"forged"}).status===unknown,"root transition authentication");
+  ok(replay(store,env,{...snap,tip_hash:h(506)}).status===unknown,"mixed tip rejected");
+  ok(replay(store,env,{...snap,parent:{txid:h(507),vout:0}}).status===unknown,"wrong parent rejected");
+  ok(replay(store,env,{...snap,anchor:{...snap.anchor,txid:h(508)}}).status===unknown,"different spending transaction");
+  ok(replay(store,env,{...snap,anchor:{...snap.anchor,raw:"abce"}}).status===unknown,"wrong canonical raw bytes");
+  ok(replay(store,env,{...snap,before:{...snap.before,parent_unspent:false}}).status===unknown,"pre-anchor parent spent");
+  ok(replay(store,env,{...snap,before:{...snap.before,no_accepted_successor:false}}).status===unknown,"prior accepted successor");
+  ok(replay(store,env,{...snap,anchor:{...snap.anchor,height:21},before:{...snap.before,height:20}}).status===unknown,"registration not settled before anchor");
+  ok(replay(store,env,{...snap,min_anchor_depth:3}).status===unknown,"anchor not sufficiently confirmed");
+  ok(replay(store,env,{...snap,funding_now:{...fund,outputs:[{...fund.outputs[0],value:99999}]}}).status===unknown,"funding mismatch");
+  const spent={...fund,outputs:[{...fund.outputs[0],unspent:false}]},afterSpend=replay(store,env,{...snap,funding_now:spent});
+  ok(afterSpend.status===good&&afterSpend.funding_state==="SOME_SPENT"&&afterSpend.evidence_id===ar.evidence_id,"spent funding preserves historical authorization ID");
+  const accepted={epoch:header.transition.epoch,seal:{txid:anchorTxid,vout:0},state_root:header.transition.next_state_root};
+  const acceptedLocal={...consumed,no_accepted_successor:false};
+  ok(replay(store,env,{...snap,accepted_successor:accepted},header,live,acceptedLocal).accepted_successor==="MATCHED_LOCAL_RECORD","matching independent accepted-state record");
+  ok(replay(store,env,{...snap,accepted_successor:accepted}).status===unknown,"inconsistent live accepted-state flag");
+  ok(replay(store,env,{...snap,accepted_successor:{...accepted,state_root:h(509)}},header,live,acceptedLocal).status===unknown,"different accepted state");
+  ok(replay(store,env,{...snap,tip_height:24,tip_hash:h(510)},header,{...live,tip_height:24,complete_through:24,tip_hash:h(510)},{...consumed,tip_height:24}).evidence_id===ar.evidence_id,"tip advance stable replay ID");
+  ok(replay(store,env,snap,header,{...live,events:[erA]}).status==="NO_CANONICAL_DELEGATED_CHOICE","orphaned adoption cannot replay");
+  ok(store.legacyGate().status==="DELEGATED_MODE_PINNED","replay cannot reopen legacy mode");
   ok(store.select(env,local(21),view(21,[erA])).status==="NO_CANONICAL_DELEGATED_CHOICE","orphaned adoption publication");
   ok(store.select(env,local(21),view(21,[{...marker,height:16},erA])).status==="ADOPTION_PUBLICATION_CHANGED","moved publication cannot silently replace adoption");
   ok(store.select(env,local(21),v).status==="DELEGATED_REGISTRATION_SELECTED","exact original view restored");
@@ -69,6 +105,13 @@ function run(p,wire,pins){
    ok(st.adopt(e,local(17),view(17,[marker])).status==="DELEGATED_SUCCESSOR_ADOPTED","independent adoption");
    return {st,e};
   }
+  const postConflict=another("post-conflict"),postRevoked=another("post-revoked"),postReuse=another("post-reuse");
+  ok(replay(postConflict.st,postConflict.e,snap,header,{...live,events:[...live.events,ev(23,s.script(two))]}).status==="DELEGATED_CHOICE_CONFLICT","late conflict learned after consumption");
+  ok(replay(postConflict.st,postConflict.e).status==="DELEGATED_CHOICE_CONFLICT","orphan cannot clear post-anchor conflict");
+  postRevoked.e.grantArchive.revoke(rev);
+  ok(replay(postRevoked.st,postRevoked.e).status==="LIFECYCLE_GRANT_REVOKED","late revocation after consumption");
+  const postRR=record(one.key,sid,bodyB,0,2);
+  ok(replay(postReuse.st,postReuse.e,snap,header,{...live,events:[...live.events,ev(23,reg.script(postRR.delegation,postRR.body,postRR.signature))]}).status==="LMS_KEY_RETIRED","late successor reuse after consumption");
   const conflict=another("conflict");
   ok(conflict.st.select(conflict.e,local(21),view(21,[marker,erA,ev(21,s.script(two))])).status==="DELEGATED_CHOICE_CONFLICT","late valid choice freezes");
   ok(conflict.st.select(conflict.e,local(21),v).status==="DELEGATED_CHOICE_CONFLICT","orphan cannot clear");
@@ -84,6 +127,7 @@ function run(p,wire,pins){
   journal.inspect([altStep]);
   ok(root.st.select(root.e,local(21),v).status==="LIFECYCLE_FORK","original root fork precedence");
   ok(store.select(env,local(21),v).status==="LIFECYCLE_FORK","root fork precedes grant conflict");
+  ok(replay(postConflict.st,postConflict.e).status==="LIFECYCLE_FORK","root fork precedes post-anchor conflict");
   ok(reject(()=>nextKit.open(d("adopt"),{...cfg,grant:alt,signature:altSig,grant_pin:kit.id(alt)})),"pinned config cannot switch");
   fs.writeFileSync(path.join(d("root"),"adoption.json"),"{}");
   ok(reject(()=>nextKit.open(d("root"),config("rootg","roots"))),"corrupt adoption fails closed");

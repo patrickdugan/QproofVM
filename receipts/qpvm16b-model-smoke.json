@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "checks": 31,
+  "limitations": [
+    "symbolic root signatures and authorization/chain adapter; full trace and canonical hash checked",
+    "one terminal record"
+  ],
+  "execution": "isolated V8, actual protocol and canonical codec, noncryptographic deterministic fixture hash, RAM storage; Node SHA-256/POSIX and native pending",
+  "syntax_checked": [
+    "settlement/delegated-successor.cjs",
+    "settlement/delegated-successor-regtest.cjs",
+    "settlement/accepted-successor-journal.cjs",
+    "settlement/accepted-successor-test.cjs"
+  ]
+}
