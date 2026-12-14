@@ -1,0 +1,42 @@
+{
+  "backend": "ethereum/spartan-whir@14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+  "first_fors_root": "50cc5fb3e2d715765956230dace1cb53",
+  "fixture_sha256": "fc3cf3e8bc02a548eafb07af56e31ddf4c59dc5c9742d6c761478a955adba5c8",
+  "full_custody_proof": false,
+  "full_signature_proof": false,
+  "hmsg": "5d020338813b126cf929e54125ad9660b1936fdd02ef1d388b44b3ba8e952c10d506",
+  "profile": {
+    "changed_public_fields": [
+      "R",
+      "seed",
+      "public root",
+      "context",
+      "message",
+      "digest"
+    ],
+    "constraint_mutations_rejected": 6,
+    "constraints": 601373,
+    "label": "hmsg",
+    "malformed_proofs_rejected": 3,
+    "matrix_nonzeros": 3280552,
+    "median_verify_ms": 139.60020500000002,
+    "pq_soundness_certified": false,
+    "precheck_ms": 276.75904699999995,
+    "proof_bytes": 488235,
+    "proof_sha256": "3545200c05a511af60294ffccaf110c00a694b9413d54239375d15c5c2b31876",
+    "proof_statement_mutations_rejected": 12,
+    "prove_ms": 557.246165,
+    "public_field_elements": 1037,
+    "public_raw_bytes": 1037,
+    "public_sha256": "0beb39e91e2e9127d7bfd1d1c9f4c5abe29b270483c9705f6f45e2a496371bf1",
+    "relation_sha256": "d6eb7bb57145e6ae8596ede249cd044a5b82dd20cd1218941fff754604d17870",
+    "security_config_classical_target_bits": 116,
+    "setup_ms": 434.27990500000004,
+    "sha256_compressions": 20,
+    "status": "PASS",
+    "verifying_key_serialized_bytes": 65611473,
+    "witness_variables": 590416,
+    "zero_knowledge": false
+  },
+  "status": "QPROOF11_COMPONENT_SNARK_PASS"
+}

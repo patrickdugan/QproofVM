@@ -1,0 +1,7 @@
+*.sh text eol=lf
+*.py text eol=lf
+*.rs text eol=lf
+*.cu text eol=lf
+*.bin binary
+evidence/* text eol=lf
+evidence/*.bin binary

@@ -1,0 +1,2 @@
+dft{height=16 width=256}: close time.busy=2.69ms time.idle=912ns
+commit_matrix: close time.busy=3.18ms time.idle=722ns

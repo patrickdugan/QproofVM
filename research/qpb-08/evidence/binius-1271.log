@@ -1,0 +1,9 @@
+INFO     Building circuit [ 26.3ms | 100.00% ]
+INFO     Generating witness [ 1.55ms | 2.61% / 100.00% ] operation: "witness_generation" | perfetto_category: "operation"
+INFO     ｉ [info]: Using SHA-256 hash suite for Merkle tree
+INFO     Setup [ 13.4ms | 54.10% / 100.00% ] log_inv_rate: 1
+INFO     Prove [ 32.3ms | 11.22% / 100.00% ] n_hidden_words: 9247 | n_bitand: 7281 | n_intmul: 0
+INFO     ｉ [info]:  | category: "metrics" | proof_size_bytes: 101136
+INFO     Verify [ 4.47ms | 60.46% / 100.00% ] n_hidden_words: 9247 | n_bitand: 7281 | n_intmul: 0
+	Maximum resident set size (kbytes): 22644
+	Exit status: 0
