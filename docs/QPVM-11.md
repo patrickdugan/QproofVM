@@ -2,7 +2,7 @@
 
 ## Status
 
-REFERENCE_MODEL_PASS. Storage and combined native campaigns are submitted to CI. Independent contract-local QproofVM; no EspressoVM, shared registry, committee or auxiliary consensus. All keys and funds in the campaigns are public synthetic fixtures on isolated regtest.
+REFERENCE_MODEL_PASS / STORAGE_PASS / NATIVE_SYNC_AND_FORK_PASS. Full CI passed on hash-pinned Bitcoin Core 31.3. Independent contract-local QproofVM; no EspressoVM, shared registry, committee or auxiliary consensus. All keys and funds in the campaigns are public synthetic fixtures on isolated regtest.
 
 QPVM-10 persisted a valid reuse proof after observing it. Two participants can instead each see only one of the conflicting signatures. Neither locally knows of reuse until the signatures are exchanged. This stage adds bounded authenticated evidence merging, inventory-directed exchange, and a durable conflict latch for incompatible root-signed delegation histories.
 
@@ -50,4 +50,31 @@ node settlement/lms-sync-test.cjs storage
 node settlement/lms-sync-regtest.cjs upstream-q-proof/explorer/dist/receipt-verifier.js
 ```
 
-Use the exact upstream browser fixture and previously hash-pinned Core 31.3 binary. Native and storage results require successful CI.
+Use the exact upstream browser fixture and previously hash-pinned Core 31.3 binary. Native and storage results passed; the verified receipts and artifact provenance are committed.
+
+## 5. Verified results
+
+[Actions run 49223587675](https://github.com/patrickdugan/QproofVM/actions/runs/49223587675) passed on tested source commit c7e12d6313cd58fa117138ae9b3e5bd3d69022b0. All preceding deterministic tests and eight prior native campaigns passed again.
+
+| New gate | Checks |
+|---|---:|
+| Bounded join, codec and signed-lineage model | 36,250 |
+| Durable sync archive and observed-lineage journal | 27 |
+| Native evidence exchange, recovery and fork conflict | 203 |
+| Total | 36,480 |
+
+Two independent observers retained different genuine LMS signatures at slot zero, with one observer learning its signature from a subsequently orphaned block. Neither initially detected reuse locally. The two exchanged three verified missing records in total (4,190 binary payload bytes, with 395 bytes of canonical JSON inventories). Both independently detected retirement and converged. After reopening their archives and merging further valid exposure records with a third observer, all three normalized snapshots matched and retained just three records. The original exported proof remained independently valid even after the canonical retained pair changed. Empty or duplicate snapshots did not retract evidence; a mixed valid/invalid exchange did not alter the stored snapshot.
+
+A two-record QPX1 packet was mined in a 2,899-vB transaction (2,773-byte payload), alongside the separate earlier 2,898-vB QPR0 proof publication. A late observer verified the packet and remained retired after its containing block was invalidated. The guarded clean-branch selector could not reenable the retired key. QPX1 is an evidence exchange carrier; its additional framing is not a compression of the known two-record retirement proof.
+
+The subsequent explicitly approved fresh-key recovery registered at 1,486 vB and anchored at height 138. The normal seven-round audit localized the fault and mined a 994-vB fraud witness. It still accepted both alternative payout scripts before mining. This remains a computational dispute proof, not native payout authorization.
+
+After the successful recovery/audit control, the synthetic SLH root signed a distinct valid generation-one alternative. The current observer latched LIFECYCLE_FORK; another observer with no adopted rotation detected the conflict after observing the two incompatible peer extensions. A third imported the portable proof. The first observed lineage could not be silently adopted or overwritten; restart, stale peer histories and further append attempts did not clear the conflict. The complete canonical JSON fork evidence occupied 104,371 bytes off-chain. Both signed choices are retained in the public synthetic receipt. No alternate lineage executed after conflict. This prototype deliberately provides no automatic conflict resolution or global agreement guarantee.
+
+### Artifact verification
+
+The downloaded 29-file artifact (196,035 bytes) matched SHA-256 `77be38f18c547b6d34b2f7a899fa8943dbe26dcac6c3596b83fa5345a649ffe4`. Local ZIP integrity validation passed, every JSON receipt reports PASS, and each receipt's Git blob and SHA-256 were calculated directly from the downloaded bytes. The independently reconstructed native receipts matched those blob IDs. The complete manifest is in receipts/qpvm11-ci.json; public synthetic fork evidence is in receipts/qpvm11-core.json.
+
+## Next gate
+
+QPVM-12 should investigate the cost of authenticating fresh delegation choices and fork evidence, including an independently reviewed compact binary proof, explicit authorization of lifecycle choices before publication, and the remaining impossibility boundary between local observations and global knowledge. A later lifecycle checkpoint must not silently clear a valid fork or a retired key. Retain the prior fully signed history and native controls. Do not infer consensus-enforced collateral payout or availability penalties from evidence exchange.
