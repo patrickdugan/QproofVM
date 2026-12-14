@@ -2,7 +2,7 @@
 
 ## Status
 
-REFERENCE_PASS (wire and registration models); combined native campaign submitted to CI. Independent QproofVM, contract-local Bitcoin ordering, no auxiliary registry, federation or EspressoVM. All native tests are disposable isolated regtest with deliberately public fixture keys.
+REFERENCE_PASS / NATIVE_REGISTRATION_PASS / COMPACT_AUDIT_PASS. The complete workflow passed on hash-pinned Bitcoin Core 31.3. Independent QproofVM, contract-local Bitcoin ordering, no auxiliary registry, federation or EspressoVM. All native tests are disposable isolated regtest with deliberately public fixture keys.
 
 ## 1. Canonical plan pin
 
@@ -40,4 +40,37 @@ node settlement/plan-pin.cjs
 node settlement/pin-regtest.cjs upstream-q-proof/explorer/dist/receipt-verifier.js
 ```
 
-Use the already pinned Core 31.3 binary and exact upstream fixture. Reference receipts are committed; native results require successful CI.
+Use the already pinned Core 31.3 binary and exact upstream fixture. Reference and native receipts and independently checked artifact provenance are committed.
+
+## 4. Verified results
+
+[Actions run 49212804459](https://github.com/patrickdugan/QproofVM/actions/runs/49212804459) passed at tested commit 94e1a78da1c1424bf98fe59234f44cca3abb343f. The previous deterministic suites and all four prior Core regtest campaigns also passed again.
+
+| New gate | Checks |
+|---|---:|
+| Compact carrier and clock parity | 7,924 |
+| Canonical registration policy | 299 |
+| Native signed registration, reorg and compact audit | 129 |
+| Total | 8,352 |
+
+The native test used two independently funded seven-step plans (15 dispute outputs per plan) sharing one separately funded seal and authenticated epoch scope. The registration activation height was 127; the window ended at 130 and depth was two. A wrong-context signature was ignored. On the first branch the valid certificate for plan A appeared at height 129; the other plan and an exact duplicate appeared later. The first valid settled pin bound actual funding, and missing plan A data did not permit falling through to plan B. Invalidating the first branch revoked the settled result. The replacement branch put plan B first at height 129 and the recomputed pin changed; the same actual funding transaction contained both sets of outputs. The signed transition anchor was mined at height 132, after the replacement window settled.
+
+Each full signed certificate occupied 17,293 payload bytes; the observed registration transaction was 17,430 vB. This is a substantial per-registration cost. It was accepted under the tested Core 31.3 regtest policy, not a claim of compatibility with older or differently configured relay policies. The 128-candidate budget is a fail-closed bound, not a spam-resistance proof.
+
+The compact root audit requested states 0 and 7, three subtree splits, then states 2 and 3. The trace reconverged, with first wrong transition at step 2. It rejected a same-block preplayed response even though the record was well-formed, reconstructed the seven-round transcript and selected the exact funded predicate of plan B. Later audit publication did not change the registered pin. Core mined the native fraud witness (993 vB in this one-payout-output fixture), and the subsequent local funding check rejected reusing the spent plan. The two alternative disposable payout scripts were both accepted before mining, preserving the previously established output-binding obstruction.
+
+| Publication experiment | Baseline | Compact |
+|---|---:|---:|
+| Identical logical audit records, including duplicate and preplay controls: payload bytes | 5,812 (separate legacy JSON payloads) | 2,048 |
+| Eight independent namespace requests: payload bytes | 320 (separate binary payloads) | 285 (batch) |
+| Eight independent namespace requests: candidate transaction vsize | 1,384 (sum of separate counterfactual candidates) | 422 (one mined batch) |
+
+The first comparison is a 64.76% reduction in actual encoded payload bytes; the compact fourteen-transaction audit occupied 3,779 vB. The eight-record batching comparison reduces transaction vsize by 69.51%. Each independent candidate in that comparison uses the same confirmed fee input; their summed size is a cost baseline, not eight simultaneously spendable transactions. The batch contains eight distinct synthetic namespaces, not eight funded live contracts. Dependent rounds retain their strict later-block deadline semantics.
+
+### Artifact verification
+
+The downloaded sixteen-file artifact (26,119 bytes) matched SHA-256 89e67e3cf536f4769723a938034c927760aa3d9ba09e2954b45b9f716960ecec. Each of eleven deterministic receipt Git blobs matched the tested commit; all five native receipt blobs matched independently reconstructed successful CI log JSON. The exact archive/file hashes are in receipts/qpvm07-ci.json.
+
+## Next gate
+
+The immediate optimization target is the 17-kB registration signature, with an explicit availability and anti-equivocation contract. Compare fully published certificates with hash-only registrations plus separately authenticated evidence and quantify the fail-closed withholding behavior. Keep plan selection, local chain observation and the native payout gate separate. Neither the compact carrier nor the canonical registration convention supplies an output covenant or response-dependent penalty. No production collateral safety under total ECC compromise has been demonstrated.

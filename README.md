@@ -56,4 +56,4 @@ Upstream inspiration: [David Chaum's Q-Proof](https://github.com/timechainimmort
 
 ## QPVM-07
 
-[Canonical plan pins and compact publication](docs/QPVM-07.md): deterministic selection of the earliest settled SLH-DSA plan certificate and a binary batch codec preserving the existing canonical audit clock. Reference checks passed; native reorg/compact-publication campaign pending CI. Native payout and response-dependent penalties remain unresolved.
+[Canonical plan pins and compact publication](docs/QPVM-07.md): deterministic selection of the earliest settled SLH-DSA plan certificate and a binary batch codec preserving the existing canonical audit clock. All 8,352 new checks passed, including real SLH-DSA plan publication, reorg-driven pin replacement and a mined fraud witness from the compact audit. The binary carrier cut the observed like-for-like audit payload from 5,812 to 2,048 bytes. Native payout and response-dependent penalties remain unresolved.
