@@ -25,4 +25,4 @@ Run the pinned workflow or clone the exact Q-Proof and Spartan-WHIR commits in s
 
 Extend to the remaining FORS trees and their T_k root compression, then 22 WOTS+/XMSS layers with all chain lengths derived from constrained inputs, matching the final public root. Avoid prover-selected intermediate claims by constraining dataflow or requiring exact shared public endpoints under a receiver-pinned composition statement. Compare full witness proof, partitioned proof composition and SPARK/full-ZK schedules; measure key size and actual verification work as well as proof size. The complete Q07 statement further requires receipt and ECDSA/chain binding, timestamp, conflict enumeration, budget/cache semantics and current-view checks. No native settlement, global completeness or full G6 proof.
 
-Current status: candidate circuits and workflow submitted; results pending actual CI.
+Current status: QPROOF11_COMPONENT_SNARK_PASS. Both components passed on push and independent PR runs; see REPORT.md and ci-final.json. Full signature/custody proofs remain open.
