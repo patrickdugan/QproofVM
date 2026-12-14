@@ -3,6 +3,9 @@ const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypt
 const {authorizeCandidate,revalidateCandidate,revalidateAdoptedEvidence}=require("./lifecycle-grant-store.cjs");
 const {replayDelegatedAnchor}=require("./delegated-anchor-replay.cjs");
 const {makeAcceptedJournal}=require("./accepted-successor-journal.cjs");
+const {createContinuationKit}=require("./epoch-continuation.cjs");
+const {createSyncKit}=require("./lms-sync.cjs");
+const {initializeSyncArchive,openSyncArchive}=require("./lms-sync-store.cjs");
 const need=(v,m)=>{if(!v)throw Error(m)};
 const syncDir=dir=>{const fd=fs.openSync(dir,"r");try{fs.fsyncSync(fd)}finally{fs.closeSync(fd)}};
 function read(file){
@@ -182,11 +185,33 @@ function createSuccessorKit(p,wire,pins,reg,ret,rot,lms,grantKit,shadowVerify,pl
      return acceptedJournal.current(bindingLocal,
        (h,r)=>acceptedReplay(env,local,view,bindingLocal,snapshot,q,h,r));
    }
+   // Derive cross-epoch lineage from the exact accepted record and the
+   // independently verified, pinned legacy + delegated configuration.
+   // This accessor provides signing inputs only; current use always
+   // passes replayAccepted at the same stable tip.
+   function continuationLineage(){
+     const e=acceptedJournal.load();if(!e)return null;
+     const a=loadAdoption(),r=e.record;
+     need(a&&same(r.scope,c.trust.scope),"accepted predecessor scope");
+     return cp({version:1,record_id:e.record_id,authorization_id:r.authorization_id,
+       successor:r.successor,previous_scope:c.trust.scope,public_key:c.trust.public_key,
+       authority_id:a.adoption.successor_id,registration_key:a.descriptor.lms_public_key,
+       historical_keys:[c.genesis.descriptor,...c.steps.map(s=>s.next.descriptor)].map(d=>d.lms_public_key).concat(session.grant.authority_key,a.descriptor.lms_public_key),
+       anchor_height:r.authorization.anchor_height,anchor_depth:a.descriptor.policy.min_depth});
+   }
+   const continuationKit=createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext);
+   const childSync=createSyncKit(p,wire,reg,ret),childDir=path.join(dir,"continuation-key");
+   const continuation=continuationKit.attach(continuationLineage,ctx=>
+     replayAccepted(ctx.env,ctx.local,ctx.view,ctx.binding,ctx.snapshot,ctx.q),{
+       get:name=>{const f=path.join(dir,"continuation-"+name+".json");return exists(f)?read(f):null},
+       put:(name,value)=>put(dir,"continuation-"+name+".json",value),
+       archive:(key,initialize)=>initialize&&!exists(childDir)?initializeSyncArchive(childDir,key,childSync,ret):openSyncArchive(childDir,key,childSync,ret)
+     });
    loadAdoption();grantConflict();
    // All legacy paths in this mode must be routed through this interlock.
    // The old low-level APIs are deliberately unchanged and remain separate.
    function legacyGate(){return {status:"DELEGATED_MODE_PINNED"}}
-   return Object.freeze({session,adoption:loadAdoption,observeGrant,adopt,select,bind,replayAnchor,acceptAnchor,replayAccepted,accepted:acceptedJournal.load,legacyGate});
+   return Object.freeze({session,adoption:loadAdoption,observeGrant,adopt,select,bind,replayAnchor,acceptAnchor,replayAccepted,accepted:acceptedJournal.load,continuationLineage,continuation,legacyGate});
  }
  return {id,initialize:(dir,c)=>open(dir,c,true),open};
 }

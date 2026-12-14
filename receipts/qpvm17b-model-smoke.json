@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "checks": 80,
+  "limitations": [
+    "symbolic root/LMS signatures, parent replay and RAM archive; actual protocol codec, selection, and full second execution replay",
+    "two accepted transitions in integrated native fixture; no third hop"
+  ],
+  "execution": "isolated V8; actual protocol, canonical codec and full execution; deterministic noncryptographic fixture hash, symbolic signatures/parent and chain reader/RAM archives",
+  "node_sha256": "PENDING",
+  "native": "PENDING",
+  "syntax_checked": [
+    "settlement/epoch-continuation.cjs",
+    "settlement/epoch-continuation-test.cjs",
+    "settlement/accepted-successor-journal.cjs",
+    "settlement/delegated-successor-regtest.cjs",
+    "settlement/epoch-anchor-replay.cjs"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "status": "FAIL",
+  "source": "a2ca1fa0f5a6e4ae25a36bdeeb77e97740778149",
+  "run": 49277354780,
+  "job": 151610877949,
+  "error": "TypeError: shadowVerify is not a function at epoch-continuation.cjs:29:32; native fixture local b shadowed upstream crypto bundle",
+  "repair": "rename accepted result to acceptedB",
+  "artifact": {
+    "id": 16747136520,
+    "size": 368821,
+    "digest": "sha256:76633bcba610130259182914877dd65899dd49364207931e34f8dec056cb4f31"
+  },
+  "archive_verification": {
+    "independent_sha256": "76633bcba610130259182914877dd65899dd49364207931e34f8dec056cb4f31",
+    "zip_integrity": "PASS",
+    "bytes": 368821,
+    "entries": 43,
+    "qpvm17_model": "PASS, 47 checks",
+    "qpvm17_core": "empty; fixture failed before native receipt"
+  }
+}
