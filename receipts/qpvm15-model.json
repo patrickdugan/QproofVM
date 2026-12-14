@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "checks": 46,
+  "limitations": [
+    "symbolic signature oracles, real serialized POSIX stores",
+    "funding boundary stub in model; actual funded plans in native campaign",
+    "one terminal delegated hop; no legacy history promotion"
+  ]
+}

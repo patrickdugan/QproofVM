@@ -85,3 +85,7 @@ Upstream inspiration: [David Chaum's Q-Proof](https://github.com/timechainimmort
 ## QPVM-14
 
 [Scoped lifecycle authorization grants](QPVM-14.md): 261 checks passed. Genuine root-authorized 1,388-byte lifecycle candidate carriers, 2,804-byte delegated conflict evidence and independent root revocation. The new authorization relation leaves legacy adoption and native payout constraints unchanged.
+
+## QPVM-15
+
+[Typed delegated successor adoption and registration](QPVM-15.md): 190 new checks passed; an actual scoped grant authorized one successor hop and a distinct LMS registration ID, with real funded plan binding and a mined 994-vB fraud proof. Original root history and local conflict latches are preserved; multi-hop and native payout remain unresolved.

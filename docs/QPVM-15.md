@@ -2,7 +2,7 @@
 
 ## Status
 
-Implementation and test harness submitted to CI. Built on QPVM-14 at cf1f33ea4ee34e858a9445bd591e1149107a3918. This is a deliberately bounded new authorization mode: one terminal delegated hop after a fully verified legacy root-signed prefix. No EspressoVM, external registry or auxiliary consensus. All fixtures are public synthetic identities and isolated regtest funds.
+MODEL_AND_STORAGE_PASS / NATIVE_ADOPTION_REGISTRATION_DISPUTE_PASS. All 190 new checks and the complete earlier QPVM campaign passed. Built on QPVM-14 at cf1f33ea4ee34e858a9445bd591e1149107a3918. This is a deliberately bounded new authorization mode: one terminal delegated hop after a fully verified legacy root-signed prefix. No EspressoVM, external registry or auxiliary consensus. All fixtures are public synthetic identities and isolated regtest funds.
 
 ## Authorization relation
 
@@ -42,8 +42,40 @@ node settlement/delegated-successor-test.cjs
 node settlement/delegated-successor-regtest.cjs upstream-q-proof/explorer/dist/receipt-verifier.js
 ```
 
-Use the pinned upstream browser bundle and verified Bitcoin Core 31.3 binary from prior stages. Results are pending CI.
+Use the pinned upstream browser bundle and verified Bitcoin Core 31.3 binary from prior stages. The final tested source passed full CI.
 
 ## Regression log
 
 Initial run 49236364126 failed before the new model could execute because local archive association fields used camel-case keys outside the existing canonical ASCII object grammar. The repair uses snake-case stored names mapped explicitly to the existing local API fields. No protocol or signature check was weakened. The new model now runs before the earlier regression suites. The initial failed artifact is retained under Actions artifact 16727921496.
+
+## Verified results
+
+[CI run 49236679283](https://github.com/patrickdugan/QproofVM/actions/runs/49236679283) passed at tested source d7479ad2788bd99cf8bfec49cd1c3446da217e7f. All earlier QPVM deterministic receipts reproduced and every native campaign through QPVM-14 passed again. The first run failed on the local archive field naming constraint; the corrected config used canonical snake-case names with explicit mapping to the existing local APIs.
+
+| New suite | Checks |
+|---|---:|
+| Symbolic authorization and actual POSIX adoption/archive tests | 46 |
+| Actual SLH/LMS, funded plans and native Core 31.3 | 144 |
+| Total | 190 |
+
+The grant was 932 canonical JSON bytes plus its 17,088-byte raw SLH signature and the existing 2,772-byte old-key retirement proof. The genuinely signed choice was mined at height 128 (1,388-byte payload, 1,525 vB); its locally approved adoption was durably recorded at 130, before successor activation 131. The two typed successor registrations (1,360-byte payload, 1,497 vB each) appeared at heights 133 and 134. A valid registration under the legacy descriptor ID appeared at height 132 and remained ineligible for the typed successor. The earliest eligible signed body bound to the exact root-signed plan and actual canonical funding. Withholding that body or presenting the later candidate failed closed. No legacy successor SLH signature was generated for the positive path. The legacy adopted generation remained zero.
+
+| Positive-path publication | Payload bytes | Native vsize |
+|---|---:|---:|
+| Scoped successor choice | 1,388 | 1,525 |
+| One selected successor registration | 1,360 | 1,497 |
+| Sum | 2,748 | 3,022 |
+
+This subtotal excludes the off-chain root grant, old-key proof, plan body and its root signature, other test candidates, funding, anchor, and fraud spend. It is an actual measured positive-path subtotal, not an end-to-end protocol transaction count or signature compression. Compared with the two original raw SLH signatures for a successor delegation and rotation (34,176 bytes), this new authorization uses one raw root grant signature plus one LMS choice signature (18,380 bytes). The scope, policy, availability and separate local adoption conditions change the authorization relation; the legacy root-level conflict proof is not compressed by this comparison.
+
+The registration settlement block was orphaned and reconsidered. Removing the original adoption branch and mining an empty replacement prevented registration without deleting the recorded adoption; restoring the original exact canonical publication restored binding. A seven-step signed transition anchor was actually mined at height 136, consuming the seal. Seven authenticated off-chain audit responses occupied 2,342 canonical JSON bytes and produced the exact native fraud witness. Core mined a 994-vB fraud spend; both alternative payout scripts were accepted before mining, preserving the output-binding obstruction. After the positive branch, a counterfactual reorg restored the unspent parent for adverse tests. No new positive spend was accepted after exposing the conflicts.
+
+Late delegated conflict (2,941 vB native proof carrier), root revocation (17,261 vB), a distinct valid root grant for the same predecessor, successor LMS same-slot reuse and the original root-level fork all stopped use. Conflict/revocation survived orphan and reopen; a separate observer lacking the delivered conflict could still bind, demonstrating the evidence-availability premise. The root fork took precedence. The local path association rejected substituting a different archive. These are local safety rules under trusted nonrollback storage; public fixture keys and synthetic upstream enrollment remain mandatory limitations. No general multi-hop delegated history or post-anchor authorization policy is implemented.
+
+### Artifact verification
+
+The downloaded 38-file archive (363,008 bytes) matched SHA-256 `9b99e0e7a40e55e9f5550d4333c66a2cfdd0191150af1a1c106acc5c1cb1c01d`. ZIP integrity and all PASS statuses were checked. GitHub log masking shortened one QPVM-11 repeat's public fixture SLH signature; deterministic replay of the exact public fixture statement restored the original bytes and matched the downloaded Git blob ID. All 38 receipt hashes are retained in [qpvm15-ci.json](../receipts/qpvm15-ci.json). The initial failed archive was separately downloaded and checked. The new model and native results are [qpvm15-model.json](../receipts/qpvm15-model.json) and [qpvm15-core.json](../receipts/qpvm15-core.json).
+
+## Next gate
+
+QPVM-16 should make this one-hop delegated authority an explicit replayable successor evidence relation across the anchor/accepted-transition boundary, with late conflict/revocation and funding-spend semantics specified before further chaining. Independently test absence of legacy-mode fallback, state/current-view consistency, and a fully typed proof of successor authorization with prior history and durable evidence. Keep the native output-covenant and response-penalty gates separate and unresolved under complete ECC compromise. Retain the existing root-signed control.
