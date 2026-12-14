@@ -231,9 +231,9 @@ async function main(){
       const wrong=honest.slice();wrong[2]^=1;
       ok(accept(main,null).status==="ACCEPTED_DATA_REQUIRED"&&main.store.accepted()===null,"withheld trace cannot accept");
       ok(accept(main,wrong).status==="UNKNOWN_ACCEPTED_SUCCESSOR"&&main.store.accepted()===null,"actual full replay rejects mutated trace");
-      const a=accept(main),b=accept(revoked);
+      const a=accept(main),acceptedB=accept(revoked);
       ok(a.status==="DELEGATED_SUCCESSOR_ACCEPTED"&&a.computation==="FULL_TRACE_VERIFIED"&&a.successor.state_root===p.stateRoot(honest.at(-1)),"actual honest anchor accepted with full VM execution");
-      ok(b.record_id===a.record_id,"independent honest acceptance agrees");
+      ok(acceptedB.record_id===a.record_id,"independent honest acceptance agrees");
       const seal=rpc("gettxout",anchor.txid,0,false);
       ok(seal&&seal.scriptPubKey.hex===sealSpk&&Math.round(seal.value*1e8)===90000,"actual successor outpoint unspent");
       reopen(main);ok(main.store.accepted().record_id===a.record_id&&current(main).status==="ACCEPTED_SUCCESSOR_CURRENT","reopen and full replay from retained body");
@@ -323,7 +323,7 @@ async function main(){
       const rev=sign(session.revocation(),grantKit.R),lateRev=publish("accepted_late_revocation",session.revokePayload(rev),session.revokeScript(rev));
       ok(current(revoked).cause==="LIFECYCLE_GRANT_REVOKED","late root revocation freezes accepted state");
       rpc("invalidateblock",lateRev.block);reopen(revoked);
-      ok(current(revoked).cause==="LIFECYCLE_GRANT_REVOKED"&&revoked.store.accepted().record_id===b.record_id,"revocation persists across orphan/reopen");
+      ok(current(revoked).cause==="LIFECYCLE_GRANT_REVOKED"&&revoked.store.accepted().record_id===acceptedB.record_id,"revocation persists across orphan/reopen");
       if(continue17){continuationReceipt.testInherited(revoked,"LIFECYCLE_GRANT_REVOKED");delete continuationReceipt.testInherited}
       successor.close();
       return {status:"PASS",chain:"regtest",core_version:version,checks:checks.length,check_labels:checks.length?checks:[],acceptance:a,

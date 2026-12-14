@@ -1,6 +1,6 @@
 # QPVM-17A: bounded cross-epoch delegated continuation
 
-Status: QPVM-17A model/storage CI step passed at tested source a2ca1fa0f5a6e4ae25a36bdeeb77e97740778149 (run 49277354780); native qualification pending. Isolated model smoke 47/47. Base 33d4ca81663d188ed9989751b9d7889b3043ed47 (QPVM-16B) passed full CI run 49276054102: 32 accepted-model checks, 184 fraudulent-native-arm checks and 175 honest-native-arm checks, along with the earlier regressions. The honest 159-vB anchor yielded a 75,175-byte accepted record. The 366,409-byte QPVM-16B archive was downloaded and independently SHA-256 verified; all 41 JSON receipts report PASS. See [qualification receipt](../receipts/qpvm16b-ci-summary.json).
+Status: QPVM-17A model/storage CI step passed at tested source a2ca1fa0f5a6e4ae25a36bdeeb77e97740778149 (run 49277354780); native run 49277354780 failed in the cross-epoch fixture: a local accepted-state variable shadowed the upstream cryptography bundle, so shadowVerify was undefined. Renamed the variable; rerun pending. All prior regression and honest/fraudulent native steps passed. Isolated model smoke 47/47. Base 33d4ca81663d188ed9989751b9d7889b3043ed47 (QPVM-16B) passed full CI run 49276054102: 32 accepted-model checks, 184 fraudulent-native-arm checks and 175 honest-native-arm checks, along with the earlier regressions. The honest 159-vB anchor yielded a 75,175-byte accepted record. The 366,409-byte QPVM-16B archive was downloaded and independently SHA-256 verified; all 41 JSON receipts report PASS. See [qualification receipt](../receipts/qpvm16b-ci-summary.json).
 
 ## Authority and scope
 
@@ -27,3 +27,5 @@ The extra root signature is an explicit scope expansion (17,088 raw bytes); the 
 ## Follow-up controls
 
 Cache authenticated carrier bytes separately from their publication eligibility. Exact retransmissions observed outside the window cannot suppress an eligible in-window copy. The model checks this for both the link and child registration. The native campaign also introduces an actual public-fixture LMS same-slot proof spanning the predecessor plan registration and new continuation link; a separate peer must retain retirement and freeze its descendant after reopen. The positive branches do not receive that counterfactual proof.
+
+The failed run and artifact are retained; no authorization gate was relaxed.
