@@ -1,6 +1,6 @@
 # QPVM-18A: bounded accepted lineage and individual continuation revocation
 
-Status: candidate. QPVM-17B source 193d4c8a9b33e44d0361ceae82d4c0c1c8022da1 passed complete CI run 49286326414: 80 continuation model checks, 292 continuation native checks, 402 second-acceptance native checks. Both honest anchors measured 159 vB; second journal 75,713 canonical JSON bytes. Downloaded archive (375,816 bytes) independently SHA-256 verified, ZIP integrity passed, all 44 JSON receipts PASS. QPVM-18A isolated model: 171/171 checks. Node and third native campaign pending.
+Status: candidate. QPVM-17B source 193d4c8a9b33e44d0361ceae82d4c0c1c8022da1 passed complete CI run 49286326414: 80 continuation model checks, 292 continuation native checks, 402 second-acceptance native checks. Both honest anchors measured 159 vB; second journal 75,713 canonical JSON bytes. Downloaded archive (375,816 bytes) independently SHA-256 verified, ZIP integrity passed, all 44 JSON receipts PASS. See [qualification receipt](../receipts/qpvm17b-ci-summary.json). QPVM-18A isolated model: 171/171 checks. Node and third native campaign pending.
 
 ## Bounded lineage
 
