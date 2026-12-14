@@ -16,7 +16,7 @@ function setup(p,wire,pins){
     return {grant:gid,key:k,activation,signature:p.hex(s)};
   }
   const one=signed(key(2),17,0),two=signed(key(3),18,1),repeat=signed(key(2),17,2),reuse=signed(key(2),17,0,2),out=signed(key(4),21,0,3),cross=signed(key(2),17,0,4,h(999));
-  return {...f,kit,prepared,opts,grant,signature,session,rootSign,signed,one,two,repeat,reuse,out,cross,rev:rootSign(session.revocation(),kit.R)};
+  return {...f,kit,prepared,opts,grant,signature,session,rootSign,verify,lms,signed,one,two,repeat,reuse,out,cross,rev:rootSign(session.revocation(),kit.R)};
 }
 function runModel(p,wire,pins){
   const f=setup(p,wire,pins),{kit,prepared,trust,a,ab,reg,rot,grant,signature,session:s,opts,evidence,key,h,rootSign,signed,one,two,repeat,reuse,out,cross,rev}=f;

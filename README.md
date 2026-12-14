@@ -7,7 +7,7 @@ Independent research into post-quantum Bitcoin standing and contract-local optim
 | Track | Scope | Entry points |
 |---|---|---|
 | QPROOF-01–08 | Ownership standing, transaction-wide custody DAGs, scoped authorization, Lean relations, bounded evidence, Core-backed replay and compact transport | [Architecture](docs/ARCHITECTURE.md), [track index](docs/QPROOF-HISTORY.md), [QPROOF-08](research/qproof-08/README.md) |
-| QPVM-01–14 | Per-contract execution traces, native arithmetic fraud predicates, SLH/LMS registration, publication policy, key retirement, recovery and lifecycle conflicts | [Protocol](docs/PROTOCOL.md), [track index](docs/QPVM-HISTORY.md), [QPVM-12](docs/QPVM-12.md), [QPVM-13](docs/QPVM-13.md), [QPVM-14](docs/QPVM-14.md) |
+| QPVM-01–15 | Per-contract execution traces, native arithmetic fraud predicates, SLH/LMS registration, publication policy, key retirement, recovery and lifecycle conflicts | [Protocol](docs/PROTOCOL.md), [track index](docs/QPVM-HISTORY.md), [QPVM-12](docs/QPVM-12.md), [QPVM-13](docs/QPVM-13.md), [QPVM-14](docs/QPVM-14.md), [QPVM-15](docs/QPVM-15.md) |
 
 The standing engine and experimental dispute layer are separate implementations with different evidence grammars and trust boundaries. They share a research objective and pinned upstream inspiration; this merge does not claim interoperability between their wire formats. No EspressoVM runtime, BFT service, bridge, auxiliary chain, token or consensus change is required. Native hash-only predicates cannot yet enforce the authorized payout under complete ECC compromise. This is research software only, with public fixture keys, and must not be used to secure real funds.
 

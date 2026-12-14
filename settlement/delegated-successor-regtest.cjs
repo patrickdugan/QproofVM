@@ -1,0 +1,234 @@
+"use strict";
+const fs=require("node:fs"),os=require("node:os"),path=require("node:path"),crypto=require("node:crypto");
+const previous=require("../qpvm/test.cjs"),{createProtocol}=require("../qpvm/protocol.cjs"),{createEnrollmentAdapter}=require("../qpvm/enrollment.cjs"),{createScriptKit}=require("./script.cjs"),{createDynamicKit}=require("./dynamic.cjs"),{createCompactKit}=require("./compact.cjs"),{createBindingKit}=require("./binding.cjs"),{createInteractiveKit,nextIndex,narrow}=require("./interactive.cjs");
+const {freePort,runBin,bech32}=require("./regtest.cjs");
+const {createRootKit}=require("./root-audit.cjs"),{createClockKit}=require("./audit-clock.cjs");
+const {createWireKit}=require("./compact-wire.cjs"),{createPinKit}=require("./plan-pin.cjs"),{createLMSRegistration}=require("./lms-registration.cjs"),{createLMS}=require("./lms.cjs"),{initialize,signAfterReserve}=require("./lms-ledger.cjs");
+const {createRetirementKit,createRotationKit}=require("./lms-retirement.cjs"),{initializeArchive,openArchive,initializeHistory,openHistory,guard}=require("./lms-observer.cjs");
+const {createSyncKit,createForkKit}=require("./lms-sync.cjs"),{initializeSyncArchive,openSyncArchive,initializeForkJournal,openForkJournal,forkGuard}=require("./lms-sync-store.cjs");
+const {createCompactForkKit,createFragmentKit,createChoiceKit}=require("./lifecycle-wire.cjs");
+const {createLifecycleGrantKit}=require("./lifecycle-grant.cjs"),{initializeGrantArchive,openGrantArchive}=require("./lifecycle-grant-store.cjs"),{createSuccessorKit}=require("./delegated-successor.cjs");
+
+async function main(){
+  const fixture=fs.readFileSync(process.argv[2]);
+  const blob=crypto.createHash("sha1").update("blob "+fixture.length+"\0").update(fixture).digest("hex");
+  if(blob!=="e1f2b963f4f2497b9db97cd1c4bed5f394ed8434")throw Error("wrong upstream bundle");
+  const b=previous.loadPinnedBundle(fixture.toString("utf8"));
+  let captured;
+  await previous.run(b,(hash,verify)=>{
+    const p=createProtocol(hash,verify);
+    return {...p,verifyEvidence(...args){const r=p.verifyEvidence(...args);if(!captured&&r.status==="VALID_EVIDENCE")captured={p,args};return r}};
+  },createEnrollmentAdapter);
+  if(!captured)throw Error("missing synthetic enrollment");
+  const {p,args}=captured,[original,,, ,,, ,priorFixture]=args;
+  const standing=args[2],k=createScriptKit(b.Q),d=createDynamicKit(k,b.Q),compact=createCompactKit(k,d),q=createBindingKit(p,k,d,b.xo,compact),interactive=createInteractiveKit(p,k,q,b.xo),rootAudit=createRootKit(p,k,q,b.xo),clock=createClockKit(p),wire=createWireKit(p),pins=createPinKit(p,wire,b.xo,q.C.plan),lms=createLMS(x=>Uint8Array.from(crypto.createHash("sha256").update(x).digest())),tickets=createLMSRegistration(p,wire,pins,lms,b.xo,q.C.plan),retirement=createRetirementKit(p,wire,lms,tickets),rotation=createRotationKit(p,wire,tickets,retirement,b.xo),sync=createSyncKit(p,wire,tickets,retirement),fork=createForkKit(p,wire,rotation),codec=createCompactForkKit(p,wire,tickets,retirement,rotation,fork),fragments=createFragmentKit(p,wire,codec.max_bytes),choice=createChoiceKit(p,wire,rotation);
+  const scheme=b.Sf["SLH-DSA-SHA2-128f"],keys=scheme.keygen(Uint8Array.from({length:32},(_,i)=>i+1));
+  const sign=(v,c)=>b.fy(scheme.sign(b.Ye(b.ct(v)),keys.secretKey,b.Ye(c)));
+  const hash=x=>Uint8Array.from(crypto.createHash("sha256").update(x).digest());
+  const copy=x=>JSON.parse(JSON.stringify(x)),checks=[],observations=[];
+  const ok=(v,m)=>{if(!v)throw Error(m);checks.push(m)};
+  const rejects=(fn,m)=>{let rejected=false;try{fn()}catch{rejected=true}ok(rejected,m)};
+  const daemon=process.env.BITCOIND||"bitcoind",cli=process.env.BITCOIN_CLI||"bitcoin-cli";
+  const datadir=fs.mkdtempSync(path.join(os.tmpdir(),"qpvm15-regtest-")),port=await freePort();
+  const base=["-regtest","-datadir="+datadir,"-rpcport="+port];
+  function call(wallet,cmd,...args){
+    const out=runBin(cli,[...base,...(wallet?["-rpcwallet=qpvm"]:[]),cmd,...args.map(x=>typeof x==="object"?JSON.stringify(x):String(x))]);
+    if(out==="")return null;try{return JSON.parse(out)}catch{return out}
+  }
+  const rpc=(...a)=>call(false,...a),w=(...a)=>call(true,...a);
+  const {launch,stopAndClean}=require("./regtest-process.cjs");
+  let node=null;
+  try{
+    ok(b.fy(Uint8Array.of(...scheme.prefix,...keys.publicKey))===original.enrollment.public_key,"fixture identity");
+    node=launch(daemon,[...base,"-listen=0","-connect=0","-discover=0","-dnsseed=0","-fallbackfee=0.0002","-server=1"]);
+    const cookie=path.join(datadir,"regtest",".cookie");
+    for(let i=0;i<600&&!fs.existsSync(cookie);i++)await new Promise(r=>setTimeout(r,100));
+    if(!fs.existsSync(cookie))throw Error("regtest RPC cookie did not appear");
+    const info=JSON.parse(runBin(cli,[...base,"-rpcwait","-rpcwaittimeout=60","getblockchaininfo"]));ok(info.chain==="regtest","isolated regtest");
+    const version=rpc("getnetworkinfo").version,chain_id=rpc("getblockhash",0);
+    rpc("createwallet","qpvm");const mining=w("getnewaddress","","bech32");rpc("generatetoaddress",121,mining);
+    const payoutA=rpc("validateaddress",w("getnewaddress","","bech32")).scriptPubKey;
+    const payoutB=rpc("validateaddress",w("getnewaddress","","bech32")).scriptPubKey;
+    ok(payoutA!==payoutB,"distinct disposable destinations");
+    const n=7,program=Array.from({length:n},(_,i)=>({op:"xor",arg:(17+37*i)&255}));
+    const slotsA=Array.from({length:n+1},(_,i)=>d.fixture("qpvm15-a-"+i,true)),slotsB=Array.from({length:n+1},(_,i)=>d.fixture("qpvm15-b-"+i,true));
+    const planA=q.makePlan(program,slotsA.map(x=>x.pub),"checked",2),planB=q.makePlan(program,slotsB.map(x=>x.pub),"checked",2),compiledA=q.compile(planA),compiledB=q.compile(planB);
+    const sealPre=hash(Uint8Array.of(75,11,7)),sealScript=k.hashGate(hash(sealPre)),sealSpk=k.hex(k.p2wsh(sealScript));
+    const allRows=[...compiledA.rows,...compiledB.rows,{script:sealScript,spk:sealSpk}],amounts={};
+    for(const row of allRows){
+      const address=bech32(hash(row.script)),v=rpc("validateaddress",address);
+      ok(v.isvalid&&v.scriptPubKey===row.spk,"funding script");
+      if(amounts[address])throw Error("duplicate funding script");amounts[address]=0.001;
+    }
+    const funding=w("sendmany","",amounts),blocks=rpc("generatetoaddress",6,mining),wf=w("gettransaction",funding),fundBlock=wf.blockhash;
+    const decoded=rpc("decoderawtransaction",wf.hex);
+    const findVout=spk=>{const rows=decoded.vout.filter(x=>x.scriptPubKey.hex===spk&&x.value===0.001);ok(rows.length===1,"unique funded vout");return rows[0].n};
+    const mapA=compiledA.rows.map(r=>findVout(r.spk)),mapB=compiledB.rows.map(r=>findVout(r.spk)),sealVout=findVout(sealSpk);
+    ok(new Set([...mapA,...mapB,sealVout]).size===allRows.length,"unique plan and seal outpoints");
+    function fundingView(){
+      const tip=rpc("getbestblockhash"),header=rpc("getblockheader",fundBlock),tx=rpc("getrawtransaction",funding,true,fundBlock);
+      ok(header.confirmations>=6&&rpc("getblockhash",header.height)===fundBlock&&tx.txid===funding,"funding in active chain");
+      const outputs=[...mapA,...mapB].map(vout=>{
+        const o=tx.vout.find(x=>x.n===vout),utxo=rpc("gettxout",funding,vout,false);
+        if(!o||Math.round(o.value*1e8)!==100000)throw Error("funding value");
+        if(utxo&&(utxo.bestblock!==tip||utxo.scriptPubKey.hex!==o.scriptPubKey.hex||Math.round(utxo.value*1e8)!==100000))throw Error("UTXO snapshot mismatch");
+        return {vout,script:o.scriptPubKey.hex,value:100000,unspent:!!utxo};
+      });
+      ok(rpc("getbestblockhash")===tip,"stable funding snapshot");
+      return {txid:funding,chain_id,confirmed:true,outputs};
+    }
+    const initial=hash(k.bytes(blocks.at(-1)))[0],manifest={...original,chain_id,nonce:"f0".repeat(32),genesis_seal:{txid:funding,vout:sealVout},initial_state_root:p.stateRoot(initial),seal_script:sealSpk,program};
+    const manifestSig=sign(manifest,p.C.manifest),prior={epoch:0,seal:manifest.genesis_seal,state_root:manifest.initial_state_root},audit_policy={request_window:3,response_window:3,min_depth:2};
+    let local={manifest,manifestSig,standing,prior,funding:fundingView(),audit_policy};
+    const from=rpc("getblockcount"),pub=manifest.enrollment.public_key;
+    const scope=q.planCertificate(local,planA,mapA).scope;
+    const fixtureLMS=i=>lms.fixture(Uint8Array.from({length:16},(_,j)=>(i+j)&255),hash(Uint8Array.of(15,i)));
+    const oldSigner=fixtureLMS(17),authority=fixtureLMS(81),successor=fixtureLMS(145),alternate=fixtureLMS(193);
+    const old=tickets.descriptor(scope,{activation_height:from-4,window:3,min_depth:2},k.hex(oldSigner.publicKey)),genesis={descriptor:old,signature:sign(old,tickets.C)},trust={scope,public_key:pub,initial_pin:tickets.id(old)};
+    const oldRecord=i=>{
+      const body=p.H("QPVM15/OLD/PUBLIC-FIXTURE/v1",Uint8Array.of(i));
+      return {delegation:trust.initial_pin,body,signature:k.hex(oldSigner.unsafeTestSign(0,tickets.message(trust.initial_pin,body),hash(Uint8Array.of(15,0,i))))};
+    };
+    const evidence=retirement.proof(old.lms_public_key,oldRecord(1),oldRecord(2));oldSigner.close();
+    ok(retirement.validate(evidence,old.lms_public_key),"real old key retirement");
+    const grantKit=createLifecycleGrantKit(p,wire,tickets,retirement,rotation,lms,b.xo),prepared=grantKit.prepare(trust,genesis,[]);
+    const opts={authority_key:k.hex(authority.publicKey),publication_end:from+2,min_activation:from+3,max_activation:from+5,window:3,min_depth:2,reason:"reuse"};
+    const grant=prepared.descriptor(opts,evidence),signature=sign(grant,grantKit.C),grant_pin=grantKit.id(grant),config={trust,genesis,steps:[],grant,signature,grant_pin,evidence};
+    const successorKit=createSuccessorKit(p,wire,pins,tickets,retirement,rotation,lms,grantKit,b.xo,q.C.plan),root=path.join(datadir,"qpvm15");
+    fs.mkdirSync(root,{mode:0o700});const dir=n=>path.join(root,n);
+    const session=prepared.open(grant,signature,grant_pin,evidence),keyA=k.hex(successor.publicKey),keyB=k.hex(alternate.publicKey),activation=from+4;
+    alternate.close();
+    const authorityLedger=dir("authority-ledger"),authorityId=retirement.keyId(grant.authority_key);
+    initialize(authorityLedger,authorityId);
+    const choice=(key,slot,at)=>({grant:grant_pin,key,activation:at,signature:k.hex(signAfterReserve(authorityLedger,authorityId,slot,()=>authority.sign(slot,session.message(key,at),hash(Uint8Array.of(15,1,slot)))))});
+    const a=choice(keyA,0,activation),z=choice(keyB,1,activation+1);authority.close();
+    const approved=session.observe(a).choice,conflict=session.conflict(a,z),sid=successorKit.id(grant_pin,approved.choice_id,approved.next);
+    ok(sid!==tickets.id(approved.next)&&session.validProof(conflict),"typed successor identity and genuine conflict");
+    let history=initializeHistory(dir("history"),trust,genesis,rotation),journal=initializeForkJournal(dir("root-journal"),trust,history,fork),oldArchive=initializeSyncArchive(dir("old"),old.lms_public_key,sync,retirement);
+    ok(oldArchive.importProof(evidence).status==="LMS_KEY_RETIRED","old proof persisted");
+    const configFor=name=>({...config,archives:{history:dir("history"),journal:dir("root-journal"),old_archive:dir("old"),grant_archive:dir(name+"-grant"),successor_archive:dir(name+"-key")}});
+    const mkObserver=name=>({name,store:successorKit.initialize(dir(name),configFor(name)),grantArchive:initializeGrantArchive(dir(name+"-grant"),session),successorArchive:initializeSyncArchive(dir(name+"-key"),keyA,sync,retirement)});
+    const main=mkObserver("main"),peer=mkObserver("peer"),revoked=mkObserver("revoked"),other=mkObserver("other");
+    function reopen(x){x.store=successorKit.open(dir(x.name),configFor(x.name));x.grantArchive=openGrantArchive(dir(x.name+"-grant"),session);x.successorArchive=openSyncArchive(dir(x.name+"-key"),keyA,sync,retirement)}
+    function env(x){return {history,journal,oldArchive,grantArchive:x.grantArchive,successorArchive:x.successorArchive}}
+    function scan(){
+      const tip=rpc("getbestblockhash"),height=rpc("getblockcount"),events=[];
+      for(let h=from;h<=height;h++){
+        const bh=rpc("getblockhash",h),block=rpc("getblock",bh,2);
+        if(block.hash!==bh||block.height!==h)throw Error("unstable block");
+        for(let ti=0;ti<block.tx.length;ti++){const tx=block.tx[ti];for(const o of tx.vout)if(o.value===0&&o.scriptPubKey.hex.startsWith("6a"))events.push({height:h,tx_index:ti,vout:o.n,txid:tx.txid,script:o.scriptPubKey.hex})}
+      }
+      if(rpc("getbestblockhash")!==tip)throw Error("unstable scan");
+      return {tip_height:height,complete_from:from,complete_through:height,events};
+    }
+    const parentUnspent=()=>!!rpc("gettxout",funding,sealVout,false);
+    const context=v=>({tip_height:v.tip_height,parent_unspent:parentUnspent(),no_accepted_successor:history.load().steps.length===0,approved_grant:grant_pin,approved_choice:approved.choice_id});
+    const select=x=>{const v=scan();return x.store.select(env(x),context(v),v)};
+    const adopt=x=>{const v=scan();return x.store.adopt(env(x),context(v),v)};
+    const bind=(x,bundle)=>{const v=scan();return x.store.bind(env(x),context(v),v,{...local,funding:fundingView()},bundle,q)};
+    const coins=w("listunspent",6).filter(c=>c.spendable&&c.amount>0.1);
+    ok(coins.length>=8,"separate confirmed disposable fee inputs");
+    const carriers=[];
+    function publish(label,data,script){
+      const coin=coins[carriers.length],raw=rpc("createrawtransaction",[{txid:coin.txid,vout:coin.vout}],[{data:k.hex(data)}]),funded=w("fundrawtransaction",raw,{add_inputs:false}),signed=w("signrawtransactionwithwallet",funded.hex);
+      ok(signed.complete,"carrier signed "+label);const tx=rpc("decoderawtransaction",signed.hex);
+      ok(rpc("testmempoolaccept",[signed.hex])[0].allowed,"native carrier "+label);
+      const block=rpc("generateblock",mining,[signed.hex]).hash,got=rpc("getrawtransaction",tx.txid,true,block);
+      ok(got.hex===signed.hex&&got.vout.some(o=>o.value===0&&o.scriptPubKey.hex===script),"exact mined carrier "+label);
+      const r={label,txid:tx.txid,block,height:rpc("getblockcount"),payload_bytes:data.length,vsize:tx.vsize};carriers.push(r);return r;
+    }
+    const mineEmpty=()=>rpc("generateblock",mining,[]).hash;
+    ok(select(main).status==="ADOPTION_REQUIRED"&&main.store.legacyGate().status==="DELEGATED_MODE_PINNED","explicit typed adoption required");
+    const adoptionTx=publish("delegated_choice",session.payload(a),session.script(a));
+    ok(adopt(main).status==="LIFECYCLE_WINDOW_UNSETTLED","premature adoption blocked");
+    mineEmpty();mineEmpty();
+    for(const x of [main,peer,revoked,other]){
+      const adopted=adopt(x);ok(adopted.status==="DELEGATED_SUCCESSOR_ADOPTED"&&adopted.adoption.successor_id===sid,"explicit adoption "+x.name);
+    }
+    ok(history.load().head.generation===0&&parentUnspent(),"legacy history and native parent unchanged");
+    reopen(main);ok(main.store.adoption().adoption.successor_id===sid,"durable adoption reopened");
+    const certA=q.planCertificate(local,planA,mapA).certificate,certB=q.planCertificate(local,planB,mapB).certificate,sa=sign(certA,q.C.plan),sb=sign(certB,q.C.plan),bundleA={plan:planA,mapping:mapA,plan_certificate:certA,plan_signature:sa},bundleB={plan:planB,mapping:mapB,plan_certificate:certB,plan_signature:sb};
+    const bodyA=tickets.digest(certA,sa),bodyB=tickets.digest(certB,sb),successorLedger=dir("successor-ledger"),successorId=retirement.keyId(keyA);
+    initialize(successorLedger,successorId);
+    const signedReg=(id,body,slot)=>({delegation:id,body,signature:k.hex(signAfterReserve(successorLedger,successorId,slot,()=>successor.sign(slot,tickets.message(id,body),hash(Uint8Array.of(15,2,slot)))))});
+    const legacy=signedReg(tickets.id(approved.next),bodyB,2),rA=signedReg(sid,bodyA,0),rB=signedReg(sid,bodyB,1);
+    const publishReg=(name,r)=>publish(name,tickets.payload(r.delegation,r.body,r.signature),tickets.script(r.delegation,r.body,r.signature));
+    mineEmpty();ok(rpc("getblockcount")===activation,"successor registration activation");
+    publishReg("legacy_id_control",legacy);
+    const first=publishReg("typed_registration_first",rA);publishReg("typed_registration_later",rB);
+    ok(select(main).status==="REGISTRATION_UNSETTLED","registration must settle");
+    const settlement=mineEmpty(),selected=select(main);
+    ok(selected.status==="DELEGATED_REGISTRATION_SELECTED"&&selected.selected.body===bodyA&&selected.selected.txid===first.txid,"earliest typed registration excludes legacy carrier");
+    ok(bind(main,null).status==="LMS_DATA_REQUIRED"&&bind(main,bundleB).status==="LMS_REJECTED","withheld first body cannot fall through");
+    const bound=bind(main,bundleA);
+    ok(bound.status==="DELEGATED_PLAN_BOUND"&&bound.successor_id===sid,"real signed plan and native funding bound");
+    rpc("invalidateblock",settlement);ok(select(main).status==="REGISTRATION_UNSETTLED","orphaned settlement blocks selection");rpc("reconsiderblock",settlement);
+    ok(bind(main,bundleA).pin===bound.pin,"reconsider restores selected binding");
+    const originalTip=rpc("getbestblockhash"),originalHeight=rpc("getblockcount");
+    rpc("invalidateblock",adoptionTx.block);
+    let replacement;
+    while(rpc("getblockcount")<originalHeight){const bh=mineEmpty();if(!replacement)replacement=bh}
+    ok(select(main).status==="NO_CANONICAL_DELEGATED_CHOICE"&&main.store.adoption().adoption.successor_id===sid,"orphaned adoption freezes use without deleting record");
+    rpc("invalidateblock",replacement);rpc("reconsiderblock",adoptionTx.block);
+    ok(rpc("getbestblockhash")===originalTip&&bind(main,bundleA).pin===bound.pin,"original exact publication restored");
+    rejects(()=>signAfterReserve(successorLedger,successorId,0,()=>0),"registration slot cannot be reused");
+    // Gate before anchoring. No legacy successor descriptor signature exists.
+    local={...local,funding:fundingView(),plan_pin:bound.pin};
+    const honest=p.traceFor(initial,program),bad=honest.slice(),edge=2;bad[edge+1]^=16;
+    const tree=rootAudit.tree(bad),blank={version:2,inputs:[{...prior.seal,script:"",sequence:0xfffffffe}],outputs:[{value:90000,script:sealSpk},{value:0,script:p.TAG+p.ZERO}],locktime:0};
+    const transition={version:1,manifest_hash:p.manifestHash(manifest),network:manifest.network,chain_id,epoch:1,parent:prior.seal,role:"operator",previous_state_root:prior.state_root,next_state_root:p.stateRoot(bad.at(-1)),trace_root:tree.root,intent_hash:p.intent(p.parse(p.encodeTx(blank))),successor_vout:0};
+    const transition_signature=sign(transition,p.C.transition),anchored=p.parse(p.encodeTx(blank,p.anchor(transition,transition_signature)));
+    const anchor=k.transaction({...prior.seal,outputs:anchored.outputs,sequence:anchored.inputs[0].sequence,locktime:anchored.locktime,witness:[sealPre,sealScript]});
+    const audit_certificate=rootAudit.certificate(certA,transition,anchor.txid,audit_policy),audit_signature=sign(audit_certificate,rootAudit.C);
+    const header={...bundleA,transition,transition_signature,raw:anchor.hex,audit_certificate,audit_signature};
+    ok(rpc("testmempoolaccept",[anchor.hex])[0].allowed,"signed anchor accepted");
+    const anchorBlock=rpc("generateblock",mining,[anchor.hex]).hash,anchorHeight=rpc("getblockcount");
+    ok(rpc("getrawtransaction",anchor.txid,true,anchorBlock).hex===anchor.hex&&!parentUnspent(),"exact anchor mined, parent consumed");
+    ok(select(main).status==="RECOVERY_GUARD_FAILED","no new registration after parent consumed");
+    const audit=rootAudit.start(local,header),answer=r=>r.kind==="opening"?{merkle:tree.opening(r.index),opening:d.open(slotsA[r.index].secrets,bad[r.index]).map(k.hex)}:tree.split(r.level,r.index);
+    let st=audit.state(),rounds=0;
+    while(st.status==="REQUEST"){st=audit.accept(answer(st.request));rounds++}
+    ok(st.status==="AUTHENTICATED_FRAUD"&&st.index===edge,"authenticated selective root audit");
+    const row=compiledA.rows.findIndex(x=>x.kind==="fraud"&&x.index===edge&&x.lane==="byte");
+    ok(st.outpoint.txid===funding&&st.outpoint.vout===mapA[row],"audit identifies actual selected plan output");
+    const witness=st.witness.map(k.bytes),spend=dest=>k.transaction({...st.outpoint,outputs:[{value:90000,script:dest}],witness});
+    const left=spend(payoutA),right=spend(payoutB);
+    ok(rpc("testmempoolaccept",[left.hex])[0].allowed&&rpc("testmempoolaccept",[right.hex])[0].allowed,"native payout boundary reproduced");
+    const fraudBlock=rpc("generateblock",mining,[right.hex]).hash;
+    ok(rpc("getblock",fraudBlock,1).tx.includes(right.txid)&&rpc("gettxout",funding,mapA[row],false)===null,"mapped native fraud witness mined");
+    // Counterfactual branches after the positive experiment. No further
+    // accepted successor or payout is made after exposing conflicting evidence.
+    rpc("invalidateblock",anchorBlock);
+    ok(parentUnspent()&&bind(main,bundleA).status==="DELEGATED_PLAN_BOUND","counterfactual restores unspent parent and plan");
+    const late=publish("late_delegated_conflict",session.proofPayload(conflict),session.proofScript(conflict));
+    ok(select(main).status==="DELEGATED_CHOICE_CONFLICT","late conflict blocks adopted registration");
+    rpc("invalidateblock",late.block);reopen(main);
+    ok(select(main).status==="DELEGATED_CHOICE_CONFLICT","orphan and reopen preserve grant conflict");
+    ok(bind(peer,bundleA).status==="DELEGATED_PLAN_BOUND","isolated peer without delivered evidence can disagree");
+    const rev=sign(session.revocation(),grantKit.R),revTx=publish("root_revocation",session.revokePayload(rev),session.revokeScript(rev));
+    ok(select(revoked).status==="LIFECYCLE_GRANT_REVOKED","root revocation blocks adopted registration");
+    rpc("invalidateblock",revTx.block);reopen(revoked);
+    ok(select(revoked).status==="LIFECYCLE_GRANT_REVOKED","revocation survives orphan and reopen");
+    const altGrant=prepared.descriptor({...opts,max_activation:from+6},evidence),altSig=sign(altGrant,grantKit.C);
+    ok(other.store.observeGrant({grant:altGrant,signature,evidence}).status==="INVALID_OR_SAME_GRANT","invalid alternative grant ignored");
+    ok(other.store.observeGrant({grant:altGrant,signature:altSig,evidence}).status==="ROOT_GRANT_CONFLICT","valid alternative grant freezes same predecessor");
+    reopen(other);ok(select(other).status==="ROOT_GRANT_CONFLICT","grant-scope freeze survives reopen");
+    const reuse={delegation:sid,body:bodyB,signature:k.hex(successor.unsafeTestSign(0,tickets.message(sid,bodyB),hash(Uint8Array.of(15,9))))};
+    successor.close();
+    const reuseProof=retirement.proof(keyA,rA,reuse);
+    ok(peer.successorArchive.importProof(reuseProof).status==="LMS_KEY_RETIRED"&&select(peer).status==="LMS_KEY_RETIRED","late same-slot successor exposure blocks");
+    // A root-signed competing legacy rotation is a cross-mode stop,
+    // even when no root-level fork has yet been observed.
+    const rootStep={next:{descriptor:approved.next,signature:sign(approved.next,tickets.C)},statement:approved.statement,signature:sign(approved.statement,rotation.C),evidence};
+    ok(journal.inspect([rootStep]).status==="PEER_EXTENDS_LOCAL"&&select(peer).status==="ROOT_EXTENSION_OBSERVED","cross-mode root extension blocks delegated successor");
+    const altChoice=session.observe(z).choice,rootAlt={next:{descriptor:altChoice.next,signature:sign(altChoice.next,tickets.C)},statement:altChoice.statement,signature:sign(altChoice.statement,rotation.C),evidence};
+    const rootFork=fork.compare(trust,genesis,[rootStep],[rootAlt]);
+    ok(journal.importProof(rootFork.evidence).status==="LIFECYCLE_FORK"&&select(main).status==="LIFECYCLE_FORK","original root fork retains precedence");
+    ok(history.load().head.generation===0,"legacy history was never promoted");
+    return {status:"PASS",chain:"regtest",core_version:version,checks:checks.length,check_labels:checks,authorization:{grant_pin,grant_json_bytes:p.canonical(grant).length,grant_raw_signature_bytes:17088,old_proof_bytes:retirement.proofPayload(evidence).length,successor_id:sid,legacy_descriptor_id:tickets.id(approved.next),adoption:main.store.adoption().adoption,selected_body:bodyA,plan_pin:bound.pin,activation_height:activation,legacy_generation:history.load().head.generation},carriers,audit:{steps:n,rounds,anchor_height:anchorHeight,anchor_txid:anchor.txid,fraud_txid:right.txid,fraud_vsize:Math.ceil(right.weight/4),fraud_block:fraudBlock,payload_bytes:st.response_json_bytes??null,publication:"off-chain authenticated openings; actual anchor and fraud mined"},outcomes:{conflict:main.grantArchive.status().status,revocation:revoked.grantArchive.status().status,grant_conflict:"ROOT_GRANT_CONFLICT",successor_reuse:peer.successorArchive.status().status,root_fork:journal.status().status},limitations:["synthetic upstream enrollment, public fixture keys and isolated regtest","one terminal delegated hop; no mixed-mode legacy history promotion","complete local stable chain view and trusted nonrollback archive association; explicit local approval required","post-anchor dispute replay uses pinned pre-anchor verified plan; no new post-spend adoption","native payout and response-dependent penalty unresolved"]};
+  }finally{
+    keys.secretKey.fill(0);
+    await stopAndClean(node,rpc,datadir,!!process.env.KEEP_QPVM_REGTEST);
+  }
+}
+main().then(r=>console.log(JSON.stringify(r,null,2))).catch(e=>{console.error(e);process.exitCode=1});

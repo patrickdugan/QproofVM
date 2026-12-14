@@ -47,7 +47,7 @@ function openSyncArchive(dir,key,kit,retirement){
     const records=kit.decode(key,script);if(!records)return {status:"INVALID_PACKET"};
     return receive(records);
   }
-  return {key,keyId:retirement.keyId(key),snapshot,status,merge,observe,importProof,receive,receivePacket,inventory:()=>kit.inventory(key,snapshot()),delta:i=>kit.delta(key,snapshot(),i)};
+  return {directory:path.resolve(dir),key,keyId:retirement.keyId(key),snapshot,status,merge,observe,importProof,receive,receivePacket,inventory:()=>kit.inventory(key,snapshot()),delta:i=>kit.delta(key,snapshot(),i)};
 }
 function initializeSyncArchive(dir,key,kit,retirement){
   const initial=kit.normalize(key,[]);createDir(dir);put(dir,"snapshot.json",initial,SNAP_LIMIT,true);
@@ -104,7 +104,7 @@ function openForkJournal(dir,trust,history,kit){
     if(against.status==="PEER_EXTENDS_LOCAL")put(dir,"observed.json",copy(peerSteps),FORK_LIMIT);
     return r;
   }
-  return {status,importProof,inspect};
+  return {directory:path.resolve(dir),status,importProof,inspect};
 }
 function initializeForkJournal(dir,trust,history,kit){
   const {steps}=history.load();createDir(dir);put(dir,"trust.json",copy(trust),TRUST_LIMIT,true);put(dir,"observed.json",copy(steps),FORK_LIMIT,true);

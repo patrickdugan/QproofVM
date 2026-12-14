@@ -47,7 +47,7 @@ function openArchive(dir,key,kit){
     if(status().status==="LMS_KEY_RETIRED")return status();
     put(dir,"proof-"+kit.proofId(e)+".json",e);return status();
   }
-  return {key,keyId,status,observe,importProof};
+  return {directory:path.resolve(dir),key,keyId,status,observe,importProof};
 }
 function initializeArchive(dir,key,kit){
   mkdir(dir);put(dir,"key.json",{version:1,public_key:key,key_id:kit.keyId(key)});return openArchive(dir,key,kit);
@@ -79,7 +79,7 @@ function openHistory(dir,trust,rotation){
     put(dir,"rotation-"+String(steps.length+1).padStart(3,"0")+".json",step);
     return load().head;
   }
-  return {load,append,public_key:trust.public_key};
+  return {directory:path.resolve(dir),load,append,public_key:trust.public_key};
 }
 // Always recheck local lifecycle, stored evidence, and canonical view at use.
 // This adapter requires serialized calls, and does not make the chain scan or
