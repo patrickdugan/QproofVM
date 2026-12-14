@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as bitcoin from 'bitcoinjs-lib';
+import { FakeChain, fund, makeReceiptV5, publishAndStamp, seed, shadow, TEST_ALG, policy } from './test/fixtures';
+import { bitcoinParams, publicKeyOf, shadowSign, receiptDigest, type Receipt } from './src/index';
+import { Dag, Snapshot, catalogDigest, CONTEXT, type RootEntry, type Link, type Verdict } from './qproofvm-dag';
+const net = 'mainnet' as const;
+const clone = <T>(v:T):T=>JSON.parse(JSON.stringify(v));
+const op = (id:string,i=0)=>id+':'+i;
+const confirmed = (v:Verdict,standing:number,depth:number) => {
+  assert.equal(v.kind,standing?'positive':'zero');
+  if (v.kind==='positive'||v.kind==='zero') { assert.equal(v.standing,standing); assert.equal(v.depth,depth); }
+};
+function spend(chain:FakeChain, inputs:{txid:string;vout:number}[], outs:{value:number;keyByte:number;shadowByte:number|null}[]) {
+  const tx=new bitcoin.Transaction();
+  for(const i of inputs) tx.addInput(Buffer.from(i.txid,'hex').reverse(),i.vout);
+  const outputs=outs.map(o=>{
+    const priv=seed(o.keyByte),pubkey=publicKeyOf(priv),payment=bitcoin.payments.p2wpkh({pubkey,network:bitcoinParams(net)});
+    tx.addOutput(payment.output!,BigInt(o.value));return {priv,pubkey,payment};
+  });
+  const txid=chain.addTx(tx),hex=tx.toHex();
+  const bindings=outs.map((o,vout)=>o.shadowByte===null?null:makeReceiptV5({txid,vout,value:o.value,hex,...outputs[vout]},o.shadowByte,net));
+  return {txid,bindings,tx};
+}
+function signed(manifest:Link['manifest'],bindings:(Receipt|null)[],owners:number[]):Link {
+  return {manifest,bindings,auth:owners.map(n=>({key:shadow(n).public_key,signature:shadowSign(seed(n),manifest,CONTEXT,TEST_ALG)}))};
+}
+test('pinned Type B receipts, real recipient bindings and joint DAG authorization',async()=>{
+  assert.equal(TEST_ALG,'SLH-DSA-SHA2-128f');
+  const chain=new FakeChain();
+  const a=fund(chain,11,100,net,1),b=fund(chain,12,100,net,2),z=fund(chain,13,50,net,3);
+  chain.mine(2);
+  const ra=await publishAndStamp(chain,makeReceiptV5(a,21,net),2);
+  const rb=await publishAndStamp(chain,makeReceiptV5(b,22,net),2);
+  const cutoff=chain.tip;
+  const cat:RootEntry[]=[{outpoint:op(a.txid),kind:'receipt',receipt:ra,candidates:[]},
+    {outpoint:op(b.txid),kind:'receipt',receipt:rb,candidates:[]},
+    {outpoint:op(z.txid),kind:'zero',reason:'explicit synthetic local policy exclusion'}];
+  const pin=catalogDigest(cat),p={...policy(cutoff,net),minConfirmations:2,minAnchorDepth:2,maxDepth:16};
+  const snap=()=>new Snapshot(chain.tip,chain.roots);
+  const links=new Map<string,Link>();
+  const open=(opts:{roots?:RootEntry[];pin?:string;headers?:Snapshot;links?:Map<string,Link>;records?:typeof chain.txs;policy?:typeof p}={})=>
+    new Dag(opts.headers??snap(),opts.policy??p,opts.roots??cat,opts.pin??pin,opts.records??chain.txs,opts.links??links);
+  const base=open();
+  confirmed(await base.resolve(op(a.txid)),100,0);
+  confirmed(await base.resolve(op(b.txid)),100,0);
+  confirmed(await base.resolve(op(z.txid)),0,0);
+  assert.equal((await base.resolve(op('ff'.repeat(32)))).kind,'unknown');
+  assert.throws(()=>open({roots:cat.slice(0,2)}),/catalog commitment/);
+  const badRoot=clone(cat);
+  if(badRoot[0].kind==='receipt') badRoot[0].receipt.qproof_signature='AA';
+  assert.equal((await open({roots:badRoot,pin:catalogDigest(badRoot)}).resolve(op(a.txid))).kind,'invalid');
+  const late=await publishAndStamp(chain,makeReceiptV5(a,29,net),2);
+  const competing=clone(cat);
+  if(competing[0].kind==='receipt')competing[0].candidates=[late];
+  confirmed(await open({roots:competing,pin:catalogDigest(competing)}).resolve(op(a.txid)),100,0);
+  const wrong=clone(competing);
+  if(wrong[0].kind==='receipt'){wrong[0].receipt=late;wrong[0].candidates=[ra];}
+  assert.equal((await open({roots:wrong,pin:catalogDigest(wrong)}).resolve(op(a.txid))).kind,'invalid');
+
+  const t1=spend(chain,[a,b,z],[{value:100,keyByte:31,shadowByte:41},{value:100,keyByte:32,shadowByte:42},{value:40,keyByte:33,shadowByte:null}]);
+  chain.mine(2);
+  const prep=open();const m1=(await prep.expected(t1.txid,t1.bindings)).manifest;
+  assert.equal(m1.scope,base.scope);assert.deepEqual(m1.outputs.map(o=>o.standing),[100,100,0]);assert.equal(m1.fee,10);assert.equal(m1.burn,0);
+  links.set(t1.txid,signed(m1,t1.bindings,[21,22]));
+  const first=open();confirmed(await first.resolve(op(t1.txid)),100,1);confirmed(await first.resolve(op(t1.txid,1)),100,1);confirmed(await first.resolve(op(t1.txid,2)),0,1);
+
+  const t2=spend(chain,[{txid:t1.txid,vout:0},{txid:t1.txid,vout:1},{txid:t1.txid,vout:2}],
+    [{value:195,keyByte:34,shadowByte:43},{value:40,keyByte:35,shadowByte:44}]);
+  chain.mine(2);
+  const m2=(await open().expected(t2.txid,t2.bindings)).manifest;
+  assert.deepEqual(m2.outputs.map(o=>o.standing),[195,5]);assert.equal(m2.burn,0);
+  links.set(t2.txid,signed(m2,t2.bindings,[41,42]));
+  const view2=open();confirmed(await view2.resolve(op(t2.txid)),195,2);confirmed(await view2.resolve(op(t2.txid,1)),5,2);
+  assert.notEqual(view2.view,first.view);assert.equal(view2.scope,first.scope);
+
+  const t3=spend(chain,[{txid:t2.txid,vout:0},{txid:t2.txid,vout:1}],[{value:190,keyByte:36,shadowByte:45}]);
+  chain.mine(2);
+  const m3=(await open().expected(t3.txid,t3.bindings)).manifest;
+  assert.equal(m3.fee,45);assert.equal(m3.burn,10);
+  links.set(t3.txid,signed(m3,t3.bindings,[43,44]));
+  const good=open();confirmed(await good.resolve(op(t3.txid)),190,3);
+
+  const omitted=new Map(links);omitted.delete(t1.txid);
+  assert.equal((await open({links:omitted}).resolve(op(t3.txid))).kind,'unknown');
+  const dropZero=cat.filter(e=>e.outpoint!==op(z.txid));
+  assert.equal((await open({roots:dropZero,pin:catalogDigest(dropZero)}).resolve(op(t1.txid))).kind,'unknown');
+  const noSign=new Map(links);noSign.set(t1.txid,{...clone(links.get(t1.txid)!),auth:links.get(t1.txid)!.auth.slice(0,1)});
+  assert.equal((await open({links:noSign}).resolve(op(t3.txid))).kind,'invalid');
+  const wrongBinding=new Map(links);const lb=clone(links.get(t1.txid)!);lb.bindings[0]=lb.bindings[1];wrongBinding.set(t1.txid,lb);
+  assert.equal((await open({links:wrongBinding}).resolve(op(t1.txid))).kind,'invalid');
+  const noBinding=new Map(links);const nb=clone(links.get(t1.txid)!);nb.bindings[0]=null;noBinding.set(t1.txid,nb);
+  assert.equal((await open({links:noBinding}).resolve(op(t1.txid))).kind,'unknown');
+  const badSig=new Map(links);const bs=clone(links.get(t1.txid)!);bs.auth[0].signature='AA';badSig.set(t1.txid,bs);
+  assert.equal((await open({links:badSig}).resolve(op(t1.txid))).kind,'invalid');
+  const altered=new Map(links);const al=clone(links.get(t2.txid)!);al.manifest.inputs[0].proof='ff'.repeat(32);altered.set(t2.txid,al);
+  assert.equal((await open({links:altered}).resolve(op(t2.txid))).kind,'invalid');
+  assert.equal((await open({policy:{...p,maxDepth:1}}).resolve(op(t3.txid))).kind,'invalid');
+  const overlap=[...cat,{outpoint:op(t1.txid),kind:'zero',reason:'synthetic conflict'} as RootEntry];
+  assert.equal((await open({roots:overlap,pin:catalogDigest(overlap)}).resolve(op(t1.txid))).kind,'invalid');
+  const fork=new Map(chain.roots);fork.set(chain.txs.get(t2.txid)!.inclusion!.height,new Uint8Array(32).fill(222));
+  const reorg=open({headers:new Snapshot(chain.tip,fork)});
+  assert.notEqual(reorg.view,good.view);assert.equal(reorg.scope,good.scope);
+  assert.equal((await reorg.resolve(op(t3.txid))).kind,'unknown');
+  confirmed(await good.resolve(op(t3.txid)),190,3);
+  const stale=new Map(chain.txs);const badTx=clone(stale.get(t1.txid)!);badTx.hex=t2.tx.toHex();stale.set(t1.txid,badTx);
+  assert.equal((await open({records:stale}).resolve(op(t3.txid))).kind,'invalid');
+  const proofMutation=new Map(chain.txs);const pr=clone(proofMutation.get(t1.txid)!);pr.inclusion!.pos=1;proofMutation.set(t1.txid,pr);
+  assert.equal((await open({records:proofMutation}).resolve(op(t3.txid))).kind,'unknown');
+  chain.mine(2);const extended=open();assert.equal(extended.scope,good.scope);assert.notEqual(extended.view,good.view);
+  confirmed(await extended.resolve(op(t3.txid)),190,3);
+  // The fake chain can include inconsistent spends; our local preflight flags
+  // observed conflicts. This is not an alternative to full Bitcoin validation.
+  const double=spend(chain,[a],[{value:90,keyByte:50,shadowByte:51}]);chain.mine(2);
+  assert.equal((await open().resolve(op(t1.txid))).kind,'invalid');
+  assert.equal((await open().resolve(op(double.txid))).kind,'invalid');
+  console.log(JSON.stringify({status:'PASS_SYNTHETIC_UPSTREAM_DAG',algorithm:TEST_ALG,root_format:ra.claim.format,
+    first_standing:[100,100,0],second_standing:[195,5],third_standing:[190],burn:10,
+    receipt_fingerprint_chars:receiptDigest(ra).length,link_depth:3,real_bitcoin_consensus:false}));
+});
