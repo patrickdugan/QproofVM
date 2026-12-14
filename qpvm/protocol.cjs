@@ -100,23 +100,46 @@ function createProtocol(hash, shadowVerify) {
     return b;
   }
   function anchor(s,sig){return H("QPVM/ANCHOR/v1",bytes(objectHash("QPVM/STATEMENT/v1",s)),hash(signatureBytes(sig)))}
-  function verifyEvidence(m,manifestSig,standing,s,sig,raw,trace,prior){
+  // The authorization closure is supplied by the trusted local protocol
+  // implementation, never deserialized from a peer's evidence. The
+  // existing SLH entry point retains its signature grammar and anchor.
+  function verifyCore(m,manifestSig,standing,s,sig,raw,trace,prior,authorize,headerOnly=false){
     try{
-      const id=manifestHash(m),e=m.enrollment;signatureBytes(manifestSig);signatureBytes(sig);
+      const id=manifestHash(m),e=m.enrollment;signatureBytes(manifestSig);
       check(standing&&standing.status==="standing"&&standing.digest===e.receipt_digest&&standing.key_id===e.key_id&&standing.public_key===e.public_key&&standing.network===m.network&&standing.outpoint===e.outpoint.txid+":"+e.outpoint.vout&&standing.cutoff_height===e.cutoff_height&&standing.anchor_cutoff_height===e.anchor_cutoff_height&&standing.min_depth===e.min_depth,"standing");
       check(shadowVerify(m,manifestSig,e.public_key,C.manifest),"manifest signature");
       check(exact(prior,["epoch","seal","state_root"])&&uint(prior.epoch)&&outpoint(prior.seal)&&ishex(prior.state_root,32),"prior");
       if(prior.epoch===0)check(eqOut(prior.seal,m.genesis_seal)&&prior.state_root===m.initial_state_root,"genesis");
       check(exact(s,["version","network","chain_id","manifest_hash","role","epoch","parent","previous_state_root","next_state_root","trace_root","intent_hash","successor_vout"])&&s.version===1&&s.network===m.network&&s.chain_id===m.chain_id&&s.manifest_hash===id&&s.role==="operator"&&uint(s.epoch)&&s.epoch===prior.epoch+1&&outpoint(s.parent)&&eqOut(s.parent,prior.seal)&&s.previous_state_root===prior.state_root&&ishex(s.next_state_root,32)&&ishex(s.trace_root,32)&&ishex(s.intent_hash,32)&&s.successor_vout===0,"statement scope");
-      check(shadowVerify(s,sig,e.public_key,C.transition),"transition signature");
+      const commitment=authorize(s,sig,e.public_key);
+      check(ishex(commitment,32),"authenticated transition commitment");
       const t=parse(raw);template(t,s.parent,m.seal_script);
-      check(intent(t)===s.intent_hash&&t.outputs[1].script===TAG+anchor(s,sig),"transaction binding");
+      check(intent(t)===s.intent_hash&&t.outputs[1].script===TAG+commitment,"transaction binding");
+      if(headerOnly)return {status:"VALID_SCOPED_HEADER",successor:{epoch:s.epoch,seal:{txid:t.txid,vout:0},state_root:s.next_state_root}};
       check(Array.isArray(trace)&&trace.length===m.program.length+1&&stateRoot(trace[0])===s.previous_state_root&&stateRoot(trace.at(-1))===s.next_state_root&&tree(trace).root===s.trace_root,"trace endpoints/root");
       check(m.program.every((x,i)=>step(trace[i],x)===trace[i+1]),"execution");
       return {status:"VALID_EVIDENCE",successor:{epoch:s.epoch,seal:{txid:t.txid,vout:0},state_root:s.next_state_root}};
     }catch(e){return {status:"INVALID_EVIDENCE",reason:String(e.message||e)}}
   }
-  return {C,TAG,ZERO,canonical,hex,bytes,cat,hash,H,objectHash,stateRoot,traceFor,tree,verifyOpening,fraud,endpointFraud,parse,intent,encodeTx,manifestHash,anchor,verifyEvidence};
+  function verifyEvidence(m,ms,standing,s,sig,raw,trace,prior){
+    return verifyCore(m,ms,standing,s,sig,raw,trace,prior,(statement,signature,key)=>{
+      signatureBytes(signature);check(shadowVerify(statement,signature,key,C.transition),"transition signature");
+      return anchor(statement,signature);
+    });
+  }
+  function scopedAuth(authorize){
+    return (statement,signature,key)=>{
+      check(ishex(signature,1292)&&typeof authorize==="function","scoped LMS signature encoding");
+      return authorize(statement,signature,key);
+    };
+  }
+  function verifyScopedHeader(m,ms,standing,s,sig,raw,prior,authorize){
+    return verifyCore(m,ms,standing,s,sig,raw,null,prior,scopedAuth(authorize),true);
+  }
+  function verifyScopedEvidence(m,ms,standing,s,sig,raw,trace,prior,authorize){
+    return verifyCore(m,ms,standing,s,sig,raw,trace,prior,scopedAuth(authorize));
+  }
+  return {C,TAG,ZERO,canonical,hex,bytes,cat,hash,H,objectHash,stateRoot,traceFor,tree,verifyOpening,fraud,endpointFraud,parse,intent,encodeTx,manifestHash,anchor,verifyEvidence,verifyScopedHeader,verifyScopedEvidence};
 }
 
 module.exports={createProtocol};

@@ -3,7 +3,9 @@
 // Explicit root authorization of a finite family of future scopes.
 // A derived permit carries a template reference, never a fabricated signature.
 const C="QPVM/EPOCH-TEMPLATE-PERMIT/v1",R="QPVM/EPOCH-TEMPLATE-REVOKE/v1";
-function createTemplatePermitKit(p,wire,shadowVerify){
+function createTemplatePermitKit(p,wire,shadowVerify,execution=false){
+ const rootDomain=execution?"QPVM/EPOCH-EXECUTION-TEMPLATE":"QPVM/EPOCH-TEMPLATE";
+ const C=rootDomain+"-PERMIT/v1",R=rootDomain+"-REVOKE/v1",frame=execution?"51585231":"51545231";
  const need=(v,m)=>{if(!v)throw Error(m)},same=wire.same,cp=x=>JSON.parse(p.canonical(x));
  const uint=(n,max=0xffffffff)=>Number.isSafeInteger(n)&&n>=0&&n<=max&&!Object.is(n,-0);
  const hex=(x,n=32)=>typeof x==="string"&&x.length===2*n&&/^[0-9a-f]+$/.test(x);
@@ -21,7 +23,7 @@ function createTemplatePermitKit(p,wire,shadowVerify){
    for(let i=0;i<a.length;i+=3){const n=a[i]*65536+a[i+1]*256+a[i+2];s+=A[n>>>18]+A[n>>>12&63]+A[n>>>6&63]+A[n&63]}
    return s;
  }
- const id=t=>p.objectHash("QPVM/EPOCH-TEMPLATE-ROOT-ID/v1",t);
+ const id=t=>p.objectHash(rootDomain+"-ROOT-ID/v1",t);
  const contract=L=>Object.fromEntries(["version","manifest_hash","network","chain_id","role"].map(k=>[k,L.previous_scope[k]]));
  const settled=L=>L.anchor_height+L.anchor_depth-1;
  function schedule(L,t){
@@ -42,7 +44,7 @@ function createTemplatePermitKit(p,wire,shadowVerify){
    const first=schedule(base,o),earliest=first.options.activation_height+o.window+o.min_depth;
    const period=o.min_depth-1+o.delay+o.publication_blocks+o.activation_delay+o.window+o.min_depth;
    need(uint(earliest+(o.count-1)*period)&&earliest+(o.count-1)*period<=o.expiry_height,"template expiry precludes signed depth");
-   return {version:1,base_record:base.record_id,base_authorization:base.authorization_id,base_authority:base.authority_id,
+   return {version:execution?2:1,...(execution?{execution_auth:"scoped_lms_v1"}:{}),base_record:base.record_id,base_authorization:base.authorization_id,base_authority:base.authority_id,
      base_lineage_hash:p.objectHash("QPVM/EPOCH-CONTINUATION-LINEAGE/v1",base),base_epoch:base.successor.epoch,contract:contract(base),...o};
  }
  function open(base,t,signature){
@@ -64,16 +66,16 @@ function createTemplatePermitKit(p,wire,shadowVerify){
    function derive(L,e){
      const n=next(L),o=n.options;
      need(e.version===1&&e.scope.epoch===n.epoch&&Object.keys(o).every(k=>e[k]===o[k]),"exact deterministic derived policy");
-     return {...e,version:2,template:pin,anchor_deadline:n.deadline};
+     return {...e,version:execution?3:2,...(execution?{execution_auth:"scoped_lms_v1"}:{}),template:pin,anchor_deadline:n.deadline};
    }
    const revocation=epoch=>({version:1,template:pin,epoch:target(epoch),action:"revoke"});
    function verifyRevocation(epoch,sig){try{raw(sig);return shadowVerify(revocation(epoch),sig,base.public_key,R)===true}catch{return false}}
-   function payload(epoch,sig){need(verifyRevocation(epoch,sig),"invalid template revocation");return p.cat(p.bytes("51545231"),p.bytes(pin),Uint8Array.of(epoch&255,epoch>>>8&255,epoch>>>16&255,epoch>>>24),raw(sig))}
+   function payload(epoch,sig){need(verifyRevocation(epoch,sig),"invalid template revocation");return p.cat(p.bytes(frame),p.bytes(pin),Uint8Array.of(epoch&255,epoch>>>8&255,epoch>>>16&255,epoch>>>24),raw(sig))}
    const script=(epoch,sig)=>wire.push(payload(epoch,sig));
    function decode(s){
      try{
        const a=wire.unpush(s,17128);
-       need(a.length===17128&&p.hex(a.slice(0,4))==="51545231"&&p.hex(a.slice(4,36))===pin,"template revocation frame");
+       need(a.length===17128&&p.hex(a.slice(0,4))===frame&&p.hex(a.slice(4,36))===pin,"template revocation frame");
        const epoch=a[36]+256*a[37]+65536*a[38]+16777216*a[39],signature=encode(a.slice(40));
        need(verifyRevocation(epoch,signature)&&script(epoch,signature)===s,"canonical template revocation");
        return {epoch,signature};
@@ -138,7 +140,7 @@ function createTemplatePermitKit(p,wire,shadowVerify){
        let attempts=0;const seen=new Set();
        for(const e of view.events){
          need(e&&uint(e.height)&&e.height>=view.complete_from&&e.height<=view.tip_height&&uint(e.tx_index)&&uint(e.vout)&&hex(e.txid)&&typeof e.script==="string","template event");
-         if(!/^6a4d[0-9a-f]{4}51545231/.test(e.script)||seen.has(e.script))continue;
+         if(!/^6a4d[0-9a-f]{4}/.test(e.script)||e.script.slice(8,16)!==frame||seen.has(e.script))continue;
          seen.add(e.script);if(++attempts>128)return {status:"TEMPLATE_REVOCATION_BUDGET"};
          const r=z.s.decode(e.script);if(r)retain(z,r.epoch,r.signature);
        }
@@ -152,7 +154,7 @@ function createTemplatePermitKit(p,wire,shadowVerify){
        return {status:"TEMPLATE_CURRENT",template_id:z.s.pin,revoked};
      }catch(e){return {status:"UNKNOWN_TEMPLATE",reason:e.message}}
    }
-   const mode=Object.freeze({template:true,
+   const mode=Object.freeze({template:true,execution,
      derive(L,e){const z=config();need(z,"template required");return z.s.derive(L,e)},
      authorize(L,permit,ref){const z=config();return !!z&&ref===z.s.pin&&permit.template===z.s.pin&&z.s.next(L).epoch===permit.scope.epoch},
      status(ctx,L){

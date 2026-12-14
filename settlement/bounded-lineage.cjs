@@ -39,7 +39,7 @@ function createBoundedLineage(kit,baseEpoch,rootLineage,first,ioFor){
    return Object.freeze({pin:(c,...a)=>call("pin",c,...a),adopt:(c,...a)=>call("adopt",c,...a),
      select:c=>call("select",c),bind:(c,...a)=>call("bind",c,...a),
      acceptAnchor:(c,...a)=>call("acceptAnchor",c,...a),replayAccepted:c=>call("replayAccepted",c),
-     observePermit:s.observePermit,observeRevocation:s.observeRevocation,accepted:s.accepted,
+     observePermit:s.observePermit,observeRevocation:s.observeRevocation,observeLMS:s.observeLMS,accepted:s.accepted,
      adoption:s.adoption,lineage:s.lineage});
  }
  return Object.freeze({at,predecessor,first_epoch:lo,max_epoch:hi});

@@ -204,20 +204,27 @@ function createSuccessorKit(p,wire,pins,reg,ret,rot,lms,grantKit,shadowVerify,pl
    const childSync=createSyncKit(p,wire,reg,ret);
    const firstEpoch=c.trust.scope.epoch+1;
    const rootReplay=ctx=>replayAccepted(ctx.env,ctx.local,ctx.view,ctx.binding,ctx.snapshot,ctx.q);
+   const exactPinned=()=>exists(path.join(dir,"continuation-permit.json"));
+   const templatePinned=()=>exists(path.join(dir,"template-root-template.json"));
+   const executionPinned=()=>exists(path.join(dir,"execution-root-template.json"));
+   need([exactPinned(),templatePinned(),executionPinned()].filter(Boolean).length<=1,"conflicting local continuation modes");
+   function rootIO(prefix){
+     return {get:name=>{const f=path.join(dir,prefix+"-root-"+name+".json");return exists(f)?read(f):null},
+       put:(name,value)=>put(dir,prefix+"-root-"+name+".json",value)};
+   }
    const templatePolicy=createTemplatePermitKit(p,wire,shadowVerify);
-   const templateStore=templatePolicy.attach(continuationLineage,rootReplay,{
-     get:name=>{const f=path.join(dir,"template-root-"+name+".json");return exists(f)?read(f):null},
-     put:(name,value)=>put(dir,"template-root-"+name+".json",value)
-   },()=>!exists(path.join(dir,"continuation-permit.json")));
-   need(!templateStore.has()||!exists(path.join(dir,"continuation-permit.json")),"conflicting local continuation modes");
+   const executionPolicy=createTemplatePermitKit(p,wire,shadowVerify,true);
+   const templateStore=templatePolicy.attach(continuationLineage,rootReplay,rootIO("template"),()=>!exactPinned()&&!executionPinned());
+   const executionStore=executionPolicy.attach(continuationLineage,rootReplay,rootIO("execution"),()=>!exactPinned()&&!templatePinned());
    const continuationKit=createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext,{
-     status:()=>templateStore.has()?{status:"CONTINUATION_MODE_CONFLICT"}:null
+     status:()=>templatePinned()||executionPinned()?{status:"CONTINUATION_MODE_CONFLICT"}:null
    });
    const templateKit=createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext,templateStore.mode);
-   function continuationIO(epoch,isTemplate=false){
+   const executionKit=createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext,executionStore.mode);
+   function continuationIO(epoch,isTemplate=false,isExecution=false){
      // Preserve the previously qualified epoch-two filenames; later
      // epochs have disjoint local records and independent LMS archives.
-     const prefix=isTemplate?"template-epoch-"+epoch:epoch===firstEpoch?"continuation":"continuation-epoch-"+epoch;
+     const prefix=isExecution?"execution-epoch-"+epoch:isTemplate?"template-epoch-"+epoch:epoch===firstEpoch?"continuation":"continuation-epoch-"+epoch;
      const childDir=path.join(dir,prefix+"-key");
      return {get:name=>{const f=path.join(dir,prefix+"-"+name+".json");return exists(f)?read(f):null},
        put:(name,value)=>put(dir,prefix+"-"+name+".json",value),
@@ -231,11 +238,17 @@ function createSuccessorKit(p,wire,pins,reg,ret,rot,lms,grantKit,shadowVerify,pl
    const template=Object.freeze({pin:templateStore.pin,observeTemplate:templateStore.observeTemplate,
      observeRevocation:templateStore.observeRevocation,scan:templateStore.scan,session:L=>templateStore.session(L,templateKit),
      continuation:templateFirst,bounded:templateBounded});
+   const executionIO=e=>continuationIO(e,false,true);
+   const executionFirst=executionKit.attach(continuationLineage,rootReplay,executionIO(firstEpoch));
+   const executionBounded=createBoundedLineage(executionKit,c.trust.scope.epoch,continuationLineage,executionFirst,executionIO);
+   const executionTemplate=Object.freeze({pin:executionStore.pin,observeTemplate:executionStore.observeTemplate,
+     observeRevocation:executionStore.observeRevocation,scan:executionStore.scan,session:L=>executionStore.session(L,executionKit),
+     continuation:executionFirst,bounded:executionBounded});
    loadAdoption();grantConflict();
    // All legacy paths in this mode must be routed through this interlock.
    // The old low-level APIs are deliberately unchanged and remain separate.
    function legacyGate(){return {status:"DELEGATED_MODE_PINNED"}}
-   return Object.freeze({session,adoption:loadAdoption,observeGrant,adopt,select,bind,replayAnchor,acceptAnchor,replayAccepted,accepted:acceptedJournal.load,continuationLineage,continuation,bounded,template,legacyGate});
+   return Object.freeze({session,adoption:loadAdoption,observeGrant,adopt,select,bind,replayAnchor,acceptAnchor,replayAccepted,accepted:acceptedJournal.load,continuationLineage,continuation,bounded,template,executionTemplate,legacyGate});
  }
  return {id,initialize:(dir,c)=>open(dir,c,true),open};
 }
