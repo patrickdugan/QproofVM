@@ -45,6 +45,9 @@ test('pinned Type B receipts, real recipient bindings and joint DAG authorizatio
   confirmed(await base.resolve(op(a.txid)),100,0);
   confirmed(await base.resolve(op(b.txid)),100,0);
   confirmed(await base.resolve(op(z.txid)),0,0);
+  const exposed=await base.resolve(op(a.txid));
+  if(exposed.kind==='positive')exposed.standing=0;
+  confirmed(await base.resolve(op(a.txid)),100,0);
   assert.equal((await base.resolve(op('ff'.repeat(32)))).kind,'unknown');
   assert.throws(()=>open({roots:cat.slice(0,2)}),/catalog commitment/);
   const badRoot=clone(cat);
@@ -54,6 +57,9 @@ test('pinned Type B receipts, real recipient bindings and joint DAG authorizatio
   const competing=clone(cat);
   if(competing[0].kind==='receipt')competing[0].candidates=[late];
   confirmed(await open({roots:competing,pin:catalogDigest(competing)}).resolve(op(a.txid)),100,0);
+  const unanchored=clone(cat);
+  if(unanchored[0].kind==='receipt')delete unanchored[0].receipt.anchor;
+  assert.equal((await open({roots:unanchored,pin:catalogDigest(unanchored)}).resolve(op(a.txid))).kind,'unknown');
   const wrong=clone(competing);
   if(wrong[0].kind==='receipt'){wrong[0].receipt=late;wrong[0].candidates=[ra];}
   assert.equal((await open({roots:wrong,pin:catalogDigest(wrong)}).resolve(op(a.txid))).kind,'invalid');

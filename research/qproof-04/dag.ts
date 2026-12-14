@@ -65,6 +65,7 @@ export class Snapshot implements HeaderSource {
     });
     this.roots = new Map(entries);
     this.id = hash('QPROOFVM/TEST-HEADER-SNAPSHOT/v0', {tip, entries});
+    Object.freeze(this);
   }
   async tipHeight() { return this.tip; }
   async merkleRootAt(height: number) {
@@ -146,7 +147,7 @@ export class Dag {
 
   async resolve(op: string): Promise<Verdict> {
     await this.initialize();
-    return this.resolveInternal(op,0);
+    return copy(await this.resolveInternal(op,0)); // do not expose memo objects
   }
 
   private async resolveInternal(op: string, nesting: number): Promise<Verdict> {

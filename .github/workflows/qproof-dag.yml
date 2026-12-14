@@ -28,6 +28,7 @@ jobs:
           test "$(git -C upstream rev-parse HEAD)" = 415fe22f85de662fc7afa2a175ae870996ee83dc
           node --version
           npm ci --prefix upstream/core --ignore-scripts --no-audit --no-fund
+          npm ci --prefix upstream/cloud --ignore-scripts --no-audit --no-fund
       - name: Run upstream core tests
         working-directory: upstream/core
         run: npm test
