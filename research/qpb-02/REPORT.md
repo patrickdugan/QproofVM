@@ -32,3 +32,24 @@ The initial CI failed before Rust build on TypeScript's inferred optional result
 4. Maintain conditional standing versus native payout separation, and compare real costs only after observed runs.
 
 Only sanitized receipts and source metadata are committed. No private wallet files or secrets.
+
+## Final native qualification
+
+**QPB02_UPSTREAM_TERMINAL_EDGES_PASS.** Both original in-flight push and PR runs completed successfully at the exact tested source 85d902a3d352a3f3bfb25070206d64f654f420e1. 38 native checks per run; actual upstream bridge builds finished in 4m15s and 4m32s. The complete native JSON receipts matched byte-for-byte on independently generated disposable fixtures. Both native ZIPs and both model ZIPs were downloaded, checked by SHA256 and CRC, and their file hashes verified. See evidence/ci-final.json. This supersedes the historical pending status above.
+
+| Measured metric | Both runs |
+|---|---:|
+| Take1 native transaction | 380 vB |
+| KickOffTimeout native transaction | 181 vB |
+| Shared anchor (2 receipts) | 154 vB |
+| Extra graph bytes | 0 vB |
+| Take1 setup JSON | 71,375 B |
+| Timeout setup JSON | 70,289 B |
+| Dynamic 2-of-2 verifier grant | 47,471 B |
+| Detached timestamp paths | 265 / 263 B |
+| Take1 retained standing | 399,620 sats |
+| Timeout retained reward standing | 9,991 sats |
+| Timeout sink destruction | 189,827 sats |
+| Timeout fee destruction | 182 sats |
+
+These are actual Core-confirmed terminal spends constructed and MuSig2-signed by the pinned upstream Rust crate, funded directly at their connectors. The fixed Take1 uses no online shadow approval. The timeout uses two existing verifier shadow signatures and a constrained enrolled reward recipient. The native setup uses one additional shared anchor transaction; amortized anchor is 77 vB per receipt for this two-edge batch. Both immature spends were refused, mature spends mined, missing/altered evidence refused, stale snapshot and depth loss rejected, and reconsideration restored the exact grant. No full PegOut, Take2, Disprove/DisproveChain, permissionless reward entitlement, global conflict completeness or native PQ settlement is qualified. This milestone does not alter either upstream repository.
