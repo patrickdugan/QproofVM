@@ -1,0 +1,27 @@
+{
+  "commit": "d7338aec9e2de87bea4567f81a3dbc973b589199",
+  "run_id": 49271644358,
+  "native": "BLOCKED_TYPECHECK",
+  "model_lean": "PASS",
+  "native_failure": [
+    "2026-12-14T11:05:14.2635483Z ##[error]qpb-campaign.ts(60,101): error TS2345: Argument of type 'Buffer<ArrayBufferLike>[]' is not assignable to parameter of type 'NonSharedBuffer[]'.",
+    "2026-12-14T11:05:14.2653988Z   Type 'Buffer<ArrayBufferLike>' is not assignable to type 'NonSharedBuffer'.",
+    "2026-12-14T11:05:14.2655006Z     Type 'ArrayBufferLike' is not assignable to type 'ArrayBuffer'.",
+    "2026-12-14T11:05:14.2655909Z       Type 'SharedArrayBuffer' is not assignable to type 'ArrayBuffer'.",
+    "2026-12-14T11:05:14.2657741Z           Type '\"SharedArrayBuffer\"' is not assignable to type '\"ArrayBuffer\"'.",
+    "2026-12-14T11:05:14.2698015Z ##[error]Process completed with exit code 1."
+  ],
+  "lean_model_log": [
+    "2026-12-14T11:05:02.8920011Z   \"status\": \"QPB01_MODEL_PASS\",",
+    "2026-12-14T11:05:07.2240511Z 'QPB01.enrollment_binding' does not depend on any axioms",
+    "2026-12-14T11:05:07.2247584Z 'QPB01.unauthorized_outside_graph' does not depend on any axioms",
+    "2026-12-14T11:05:07.2248374Z 'QPB01.conditional_preservation' does not depend on any axioms",
+    "2026-12-14T11:05:07.2249191Z 'QPB01.late_reenrollment' depends on axioms: [propext, Quot.sound]",
+    "2026-12-14T11:05:07.2249982Z 'QPB01.allocation_sum' depends on axioms: [propext, Quot.sound]",
+    "2026-12-14T11:05:07.2250911Z 'QPB01.conservation' depends on axioms: [propext, Quot.sound]",
+    "2026-12-14T11:05:07.2251631Z 'QPB01.fee_bound' depends on axioms: [propext, Quot.sound]",
+    "2026-12-14T11:05:07.2252515Z 'QPB01.honest_intersection' depends on axioms: [propext, Quot.sound]",
+    "2026-12-14T11:05:07.2253240Z 'QPB01.nonadoption_counterexample' does not depend on any axioms",
+    "2026-12-14T11:05:07.2254410Z 'QPB01.native_not_overlay' depends on axioms: [propext]"
+  ]
+}

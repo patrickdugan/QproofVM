@@ -55,7 +55,7 @@ function enroll(op:string,j:number,graph:Branch[]):Enrollment{
 }
 type Op={op:'sha256'|'append'|'prepend';arg?:Uint8Array};
 function batch(digests:Buffer[]){
-  const layers=[digests.map(d=>sha(concat(Uint8Array.of(0),d)))];
+  const layers:Buffer[][]=[digests.map(d=>sha(concat(Uint8Array.of(0),d)))];
   while(layers.at(-1)!.length>1){const a=layers.at(-1)!,b:Buffer[]=[];
     for(let i=0;i<a.length;i+=2)b.push(sha(concat(Uint8Array.of(1),a[i],a[i+1]??a[i])));layers.push(b);}
   return {root:layers.at(-1)![0],path:(index:number):Op[]=>{
@@ -137,9 +137,14 @@ async function main(){
   const t0=performance.now(),a=accepted(await ex.current(targets[0]),190000),normalMs=performance.now()-t0;
   const normalWork=ex.metrics();
   accepted(await open(s).current(targets[1]),185000);
+  check('exchange normal deposit',(await open(s).deposit(targets[0],p2wpkh(members[0].ecc),190000)).decision,'accept');
+  check('exchange dispute deposit',(await open(s).deposit(targets[1],p2wpkh(members[1].ecc),185000)).decision,'accept');
+  check('exchange unauthorized deposit',(await open(s).deposit(targets[2],p2wpkh(members[0].ecc),180000)).decision,'decline');
+  check('exchange wrong recipient',(await open(s).deposit(targets[0],p2wpkh(members[1].ecc),190000)).decision,'decline');
   check('complete ECC compromise: confirmed unauthorized settlement',kind(await open(s).current(targets[2])),'unauthorized');
   const missing=clone(data);delete missing.enrollments[ops[0]];
   check('withheld enrollment',kind(await open(s,missing).current(targets[0])),'missing');
+  check('exchange missing evidence quarantined',(await open(s,missing).deposit(targets[0],p2wpkh(members[0].ecc),190000)).decision,'quarantine');
   const badStamp=clone(data);badStamp.enrollments[ops[0]].ots=stamped[1].ots;
   check('wrong timestamp leaf',kind(await open(s,badStamp).current(targets[0])),'invalid');
   const oldCut={...p,cutoff:height-1};
@@ -147,6 +152,7 @@ async function main(){
   check('peer omits independently retained eligible rival',kind(await open(s,data,p,{[ops[0]]:[stamped[3] as Stamped<Enrollment>]}).current(targets[0])),'conflicting');
   const peer=clone(data);peer.alternatives[ops[0]]=[stamped[3] as Stamped<Enrollment>];
   check('peer presents eligible rival',kind(await open(s,peer).current(targets[0])),'conflicting');
+  check('exchange conflict quarantined',(await open(s,peer).deposit(targets[0],p2wpkh(members[0].ecc),190000)).decision,'quarantine');
   check('hidden rival negative control',kind(await open(s).current(targets[0])),'authorized');
   const altered=clone(data);altered.enrollments[ops[0]].body.claim.graph[0].grants[0]=1;
   check('altered graph',kind(await open(s,altered).current(targets[0])),'invalid');
@@ -177,6 +183,9 @@ async function main(){
   const link:Link={manifest:m,bindings,auth:[{key:members[0].pq,signature:pq(0,m,CUSTODY)}]};data.links[tid]=link;
   const ct=performance.now(),fact=accepted(await open(s2).current(at(tid,1)),70000),custodyMs=performance.now()-ct;
   check('partial standing on second output',fact.value,115000);
+  check('exchange partial threshold accepts',(await open(s2).deposit(at(tid,1),p2wpkh(members[1].ecc),70000)).decision,'accept');
+  check('exchange full standing threshold declines',(await open(s2).deposit(at(tid,1),p2wpkh(members[1].ecc),115000)).decision,'decline');
+  check('exchange spent deposit declines',(await open(s2).deposit(targets[0],p2wpkh(members[0].ecc),190000)).decision,'decline');
   check('historical spent settlement remains verifiable',((await open(s2).current(targets[0])) as any).spent,true);
   const omitted=clone(data);delete omitted.zeros[zeroOp];
   check('omitted zero remains missing',kind(await open(s2,omitted).current(at(tid,1))),'missing');

@@ -254,9 +254,26 @@ export class Exchange{
     catch(e){return {kind:e instanceof Missing?'missing':e instanceof Invalid?'invalid':e instanceof Conflict?'conflicting':e instanceof Unauthorized?'unauthorized':'internal_error',reason:e instanceof Error?e.message:'unexpected failure'};}
   }
   async current(op:string):Promise<Verdict>{
-    if(!await this.live(this.digest))return {kind:'missing',reason:'stale local scan'};
-    const result=this.historical(op);
-    if(!await this.live(this.digest))return {kind:'missing',reason:'chain changed during replay'};
-    return result;
+    try{
+      if(!await this.live(this.digest))return {kind:'missing',reason:'stale local scan'};
+      const result=this.historical(op);
+      if(!await this.live(this.digest))return {kind:'missing',reason:'chain changed during replay'};
+      return result;
+    }catch{return {kind:'internal_error',reason:'local view check failed'};}
+  }
+  // A deposit decision, separate from historical standing. The caller supplies
+  // its own script and minimum amount of standing. No money movement, replay
+  // ledger or atomicity with exchange crediting is implemented.
+  async deposit(op:string,expectedScript:string,minStanding:number):Promise<{decision:'accept'|'decline'|'quarantine';reason:string;standing?:number;value?:number;tip?:string}>{
+    try{
+      bytes(expectedScript);money(minStanding);need(minStanding>0,'positive deposit minimum');
+      const result=await this.current(op);
+      if(result.kind!=='authorized')return {decision:result.kind==='unauthorized'||result.kind==='invalid'?'decline':'quarantine',reason:result.kind};
+      const f=result.fact;
+      if(result.spent)return {decision:'decline',reason:'already spent'};
+      if(this.output(op).script!==expectedScript)return {decision:'decline',reason:'recipient script'};
+      if(f.standing<minStanding)return {decision:'decline',reason:'insufficient standing',standing:f.standing,value:f.value};
+      return {decision:'accept',reason:'verified local standing',standing:f.standing,value:f.value,tip:result.tip};
+    }catch{return {decision:'quarantine',reason:'invalid request or internal failure'};}
   }
 }
