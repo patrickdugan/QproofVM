@@ -1,0 +1,267 @@
+{
+  "status": "QPB03_LINEAGE_LEAN_PASS_NATIVE_NOT_QUALIFIED",
+  "tested_source": "be8dd99a0800421e0d2a61ab64b760c24dfe8c78",
+  "prior_qualified_qpb02": "e8390671a4fffb41d71f994987b45a3d17066ad4",
+  "runs": [
+    {
+      "run": 49293234432,
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49293234432",
+      "event": "push",
+      "status": "in_progress",
+      "conclusion": null,
+      "jobs": [
+        {
+          "id": 151665822499,
+          "name": "model",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Exhaustive sink accounting",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Lean 4.19.0",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 151665823041,
+          "name": "native",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Typecheck receiver and pinned upstream modules",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build actual pinned upstream bridge example",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "name": "Isolated real Core terminal-edge qualification",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        }
+      ],
+      "archive": {
+        "artifact_id": 16752759510,
+        "bytes": 722,
+        "sha256": "42358dd2c8dd3f46f62638b10e00d0ce6ffa76687ea77f5d7c655092ea19c6d8",
+        "download_sha256_and_crc": "PASS"
+      }
+    },
+    {
+      "run": 49293283858,
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49293283858",
+      "event": "pull_request",
+      "status": "in_progress",
+      "conclusion": null,
+      "jobs": [
+        {
+          "id": 151665989476,
+          "name": "native",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Typecheck receiver and pinned upstream modules",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build actual pinned upstream bridge example",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "name": "Isolated real Core terminal-edge qualification",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 151665990042,
+          "name": "model",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Exhaustive sink accounting",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Lean 4.19.0",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "archive": {
+        "artifact_id": 16754545260,
+        "bytes": 722,
+        "sha256": "266fe03efe19f30e1ed41e8e1c4f511bdb506231197055f087d7ff719cf4f3b1",
+        "download_sha256_and_crc": "PASS"
+      }
+    }
+  ],
+  "model": {
+    "status": "QPB02_SINK_MODEL_PASS",
+    "cases": 113344,
+    "checks": 680081,
+    "full": {
+      "shares": [
+        {
+          "raw": 189827,
+          "standing": 0,
+          "sink": true
+        },
+        {
+          "raw": 9991,
+          "standing": 9991,
+          "sink": false
+        }
+      ],
+      "fee": 182,
+      "feeBurn": 182,
+      "sinkBurn": 189827,
+      "totalStanding": 9991
+    },
+    "partial": {
+      "shares": [
+        {
+          "raw": 100000,
+          "standing": 0,
+          "sink": true
+        },
+        {
+          "raw": 0,
+          "standing": 0,
+          "sink": false
+        }
+      ],
+      "fee": 182,
+      "feeBurn": 0,
+      "sinkBurn": 100000,
+      "totalStanding": 0
+    },
+    "mixed": {
+      "shares": [
+        {
+          "raw": 100000,
+          "standing": 0,
+          "sink": true
+        },
+        {
+          "raw": 20000,
+          "standing": 20000,
+          "sink": false
+        }
+      ],
+      "fee": 10000,
+      "feeBurn": 0,
+      "sinkBurn": 100000,
+      "totalStanding": 20000
+    },
+    "policy": "ordered allocation then explicit standing destruction; no native sink spendability claim"
+  },
+  "lean": {
+    "theorems": 7,
+    "log": "'QPB03.descendant_not_root' does not depend on any axioms\n'QPB03.append_descendant_invalid' depends on axioms: [propext]\n'QPB03.no_creation' depends on axioms: [propext, Quot.sound]\n'QPB03.zero_no_creation' depends on axioms: [propext, Classical.choice, Quot.sound]\n'QPB03.history_nonincrease' depends on axioms: [propext, Quot.sound]\n'QPB03.zero_history' depends on axioms: [propext, Quot.sound]\n'QPB03.missing_entitlement' depends on axioms: [propext]\n"
+  },
+  "initial_scaffold_failure": {
+    "run": 49292647704,
+    "commit": "4c3c4312384a7465e170db552d63668ac4d6e902",
+    "reason": "Workflow triggered on an intermediate scaffold before campaign.ts and Lineage.lean were committed; subsequent complete source qualified the model and typechecks."
+  },
+  "source_blobs": [
+    {
+      "path": ".github/workflows/qpb03.yml",
+      "blob": "e67fd4feffd1d2495a429c1b2fdb537f66614e4c"
+    },
+    {
+      "path": "research/qpb-01/driver.py",
+      "blob": "8fa39ac4ba5a4edb8d0da806749dd9454ea48fd1"
+    },
+    {
+      "path": "research/qpb-01/dynamic/dynamic.ts",
+      "blob": "abc3def856a9e946757aa508038285c53a4c4ff3"
+    },
+    {
+      "path": "research/qpb-01/standing.ts",
+      "blob": "ee4f0f1fdbe67394e8ed685606f4b8fca773aa40"
+    },
+    {
+      "path": "research/qpb-02/model.mjs",
+      "blob": "ecc7e00791f3e01dcc03398a1f744819477f3af9"
+    },
+    {
+      "path": "research/qpb-02/sink.d.mts",
+      "blob": "051a5ad031db6fcfec2097c61509de9f24a03f40"
+    },
+    {
+      "path": "research/qpb-02/sink.mjs",
+      "blob": "36551db72b3f48f5a65f301aa45920589dd8a8f9"
+    },
+    {
+      "path": "research/qpb-03/Lineage.lean",
+      "blob": "11c58bcea1d8595a0d61e37f10355540d4883013"
+    },
+    {
+      "path": "research/qpb-03/bridge_example.rs",
+      "blob": "ae1250f32a874482e76ef1f47090fcbd95e6f378"
+    },
+    {
+      "path": "research/qpb-03/campaign.ts",
+      "blob": "668066c7494c2bea352981b01cf11ebc5792aa40"
+    },
+    {
+      "path": "research/qpb-03/edge.ts",
+      "blob": "4d3009e0f7a305f1bb91d4c217054325651dfe55"
+    },
+    {
+      "path": "research/qpb-03/lineage.ts",
+      "blob": "e68daebd755d574739d86a31125af689eb604393"
+    },
+    {
+      "path": "research/qpb-03/timestamp.ts",
+      "blob": "05096a3f5b4ef15da2eda4b563b44ad72d55ae0e"
+    },
+    {
+      "path": "research/qproof-07/chain.py",
+      "blob": "223f7a41fbad7e88c8a8fa552521d0b8d88d176d"
+    },
+    {
+      "path": "research/qproof-07/gym.py",
+      "blob": "4e9efe9f6cef58913fc608495397e0b80c6308a0"
+    }
+  ],
+  "artifact_blobs": {
+    "research/qpb-03/evidence/lean.log": "4519eb941dde29bc83f847af16b1bb7c4db76b46",
+    "research/qpb-03/evidence/model.json": "4433cee90040e691be3139316dc179a164104ce1"
+  },
+  "verified_file_hashes": [
+    {
+      "path": "lean.log",
+      "bytes": 454,
+      "sha256": "a5404edc886dcb8fe6cfa345069edbd005e63067c0c8a0ddbed8d90436e13b1e"
+    },
+    {
+      "path": "model.json",
+      "bytes": 1064,
+      "sha256": "1793dd38b9503d89956b2da630c73f66d8951a2aae8247e38a71c8a040dd39c5"
+    }
+  ],
+  "limitations": "Actual native Take2, ConnectorC build and custody campaign pending at this observation; no full bridge or Disprove/DisproveChain."
+}
