@@ -33,4 +33,4 @@ Develop a composable cryptographic verifier trace that binds SHA2 compression, S
 
 ## First CI outcome
 
-Run 49228794852, STARK job 151447571500, compiled successfully; the Q07-A proof and preceding public-input mutations reached the ordered-capacity negative control, which mistakenly swapped two identical 100000-satoshi capacities. The test asserted that the mutation must differ and stopped. Repaired the mutation to choose an actually unequal pair; retained the lockfile and failure receipt. Final proof benchmark pending the rerun.
+Run 49228794852, STARK job 151447571500, compiled successfully; the Q07-A proof and preceding public-input mutations reached the ordered-capacity negative control, which mistakenly swapped two identical 100000-satoshi capacities. The test asserted that the mutation must differ and stopped. Repaired the mutation to choose an actually unequal pair; retained the lockfile and failure receipt. Both repaired CI runs passed. See REPORT.md and ci-final.json for the independently reproduced proof and primitive-profile receipts.

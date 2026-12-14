@@ -1,0 +1,815 @@
+{
+  "status": "QPROOF09_RESTRICTED_STARK_AND_PRIMITIVE_PROFILE_PASS",
+  "tested_source": "c5c9ec1134dfc4401f4916cebc63001cb6aefe80",
+  "baseline": "26983379f0b857e5b69e40824ff38ef2c1b89185",
+  "upstream": "415fe22f85de662fc7afa2a175ae870996ee83dc",
+  "runs": [
+    {
+      "run_id": 49228997793,
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49228997793",
+      "head_sha": "c5c9ec1134dfc4401f4916cebc63001cb6aefe80",
+      "conclusion": "success",
+      "stark_job": 151448210636,
+      "gym_job": 151448210382,
+      "stark": {
+        "backend": "winterfell-0.13.1",
+        "full_custody_proof": false,
+        "options": {
+          "blowup": 8,
+          "extension": "none",
+          "field": "f128",
+          "fri_fold": 8,
+          "fri_remainder": 31,
+          "grinding": 0,
+          "hash": "Blake3-256",
+          "queries": 32
+        },
+        "pq_soundness_certified": false,
+        "profiles": [
+          {
+            "burn": 10000,
+            "conjectured_classical_bits": 95,
+            "cryptographic_custody_proved": false,
+            "depth": 3,
+            "final_allocations": [
+              190000
+            ],
+            "hypothetical_explicit_signature_count": 14,
+            "hypothetical_raw_signature_bytes": 239232,
+            "label": "q07-A",
+            "median_verify_ms": 0.488383,
+            "negative_controls": [
+              "context",
+              "final allocation",
+              "burn",
+              "initial standing",
+              "capacity",
+              "ordered capacity",
+              "inflated value",
+              "truncated proof",
+              "corrupted proof",
+              "trailing proof bytes"
+            ],
+            "output_rows": 6,
+            "proof_bytes": 71981,
+            "proof_plus_public_bytes": 72188,
+            "proof_sha384": "eeb140d09368d01da12ab2b9f53b330b2c0ea212bec3cd783fb99440ece553b16d9df98832f3df07d04050769daccd66",
+            "prove_ms": 1.0186259999999998,
+            "public_json_bytes": 207,
+            "trace_rows": 8,
+            "trace_us": 10,
+            "trace_width": 161
+          },
+          {
+            "burn": 20000,
+            "conjectured_classical_bits": 95,
+            "cryptographic_custody_proved": false,
+            "depth": 3,
+            "final_allocations": [
+              180000
+            ],
+            "hypothetical_explicit_signature_count": 14,
+            "hypothetical_raw_signature_bytes": 239232,
+            "label": "q07-B",
+            "median_verify_ms": 0.524431,
+            "negative_controls": [
+              "context",
+              "final allocation",
+              "burn",
+              "initial standing",
+              "capacity",
+              "ordered capacity",
+              "inflated value",
+              "truncated proof",
+              "corrupted proof",
+              "trailing proof bytes"
+            ],
+            "output_rows": 6,
+            "proof_bytes": 74641,
+            "proof_plus_public_bytes": 74848,
+            "proof_sha384": "af8f59093b0a5b69dbf2ac0fe04b4db28dd8564bbbe8b427a87133fe2ba078a9347a24b0ff9840b8edfcc99df1252e45",
+            "prove_ms": 0.86626,
+            "public_json_bytes": 207,
+            "trace_rows": 8,
+            "trace_us": 6,
+            "trace_width": 161
+          },
+          {
+            "burn": 1140,
+            "conjectured_classical_bits": 95,
+            "cryptographic_custody_proved": false,
+            "depth": 16,
+            "final_allocations": [
+              198860
+            ],
+            "hypothetical_explicit_signature_count": 36,
+            "hypothetical_raw_signature_bytes": 615168,
+            "label": "synthetic-linear",
+            "median_verify_ms": 0.655526,
+            "negative_controls": [
+              "context",
+              "final allocation",
+              "burn",
+              "initial standing",
+              "capacity",
+              "inflated value",
+              "truncated proof",
+              "corrupted proof",
+              "trailing proof bytes"
+            ],
+            "output_rows": 16,
+            "proof_bytes": 85051,
+            "proof_plus_public_bytes": 85356,
+            "proof_sha384": "2ff34df80a9f5c7bd3bd185099d475d3f57bb0d26d2b68ce4dd22698ae87c9b237cf12c2bd865e33dff79c28508cc343",
+            "prove_ms": 3.742301,
+            "public_json_bytes": 305,
+            "trace_rows": 32,
+            "trace_us": 9,
+            "trace_width": 161
+          },
+          {
+            "burn": 1140,
+            "conjectured_classical_bits": 95,
+            "cryptographic_custody_proved": false,
+            "depth": 16,
+            "final_allocations": [
+              198860
+            ],
+            "hypothetical_explicit_signature_count": 52,
+            "hypothetical_raw_signature_bytes": 888576,
+            "label": "synthetic-split-merge",
+            "median_verify_ms": 0.676686,
+            "negative_controls": [
+              "context",
+              "final allocation",
+              "burn",
+              "initial standing",
+              "capacity",
+              "ordered capacity",
+              "inflated value",
+              "truncated proof",
+              "corrupted proof",
+              "trailing proof bytes"
+            ],
+            "output_rows": 24,
+            "proof_bytes": 88347,
+            "proof_plus_public_bytes": 88700,
+            "proof_sha384": "f7b6f818acf61866e66e62f606b305ab2c8fcda5d3167673b965a9ace26ad932015612a6a6b998fab042746332d3f60e",
+            "prove_ms": 3.68261,
+            "public_json_bytes": 353,
+            "trace_rows": 32,
+            "trace_us": 9,
+            "trace_width": 161
+          },
+          {
+            "burn": 1620,
+            "conjectured_classical_bits": 95,
+            "cryptographic_custody_proved": false,
+            "depth": 64,
+            "final_allocations": [
+              198380
+            ],
+            "hypothetical_explicit_signature_count": 132,
+            "hypothetical_raw_signature_bytes": 2255616,
+            "label": "synthetic-linear",
+            "median_verify_ms": 1.247424,
+            "negative_controls": [
+              "context",
+              "final allocation",
+              "burn",
+              "initial standing",
+              "capacity",
+              "inflated value",
+              "truncated proof",
+              "corrupted proof",
+              "trailing proof bytes"
+            ],
+            "output_rows": 64,
+            "proof_bytes": 103498,
+            "proof_plus_public_bytes": 104235,
+            "proof_sha384": "eb488dbca0977cdf995c53b995e0b46fc53872077c1aa07dee237847e7b180119f3427ea7c6bb13c122bd5645d87a910",
+            "prove_ms": 18.301347999999997,
+            "public_json_bytes": 737,
+            "trace_rows": 128,
+            "trace_us": 25,
+            "trace_width": 161
+          },
+          {
+            "burn": 1620,
+            "conjectured_classical_bits": 95,
+            "cryptographic_custody_proved": false,
+            "depth": 64,
+            "final_allocations": [
+              198380
+            ],
+            "hypothetical_explicit_signature_count": 196,
+            "hypothetical_raw_signature_bytes": 3349248,
+            "label": "synthetic-split-merge",
+            "median_verify_ms": 1.2389670000000002,
+            "negative_controls": [
+              "context",
+              "final allocation",
+              "burn",
+              "initial standing",
+              "capacity",
+              "ordered capacity",
+              "inflated value",
+              "truncated proof",
+              "corrupted proof",
+              "trailing proof bytes"
+            ],
+            "output_rows": 96,
+            "proof_bytes": 102922,
+            "proof_plus_public_bytes": 103851,
+            "proof_sha384": "bfae88e31242b40290cee2894db0392d2f0a0975492c7b444634ee328e915024292384a2060179ddae25e5f7969faba9",
+            "prove_ms": 19.466197,
+            "public_json_bytes": 929,
+            "trace_rows": 128,
+            "trace_us": 30,
+            "trace_width": 161
+          },
+          {
+            "burn": 3540,
+            "conjectured_classical_bits": 95,
+            "cryptographic_custody_proved": false,
+            "depth": 256,
+            "final_allocations": [
+              196460
+            ],
+            "hypothetical_explicit_signature_count": 516,
+            "hypothetical_raw_signature_bytes": 8817408,
+            "label": "synthetic-linear",
+            "median_verify_ms": 3.641352,
+            "negative_controls": [
+              "context",
+              "final allocation",
+              "burn",
+              "initial standing",
+              "capacity",
+              "inflated value",
+              "truncated proof",
+              "corrupted proof",
+              "trailing proof bytes"
+            ],
+            "output_rows": 256,
+            "proof_bytes": 112687,
+            "proof_plus_public_bytes": 115153,
+            "proof_sha384": "9b2f5cc0fb3b435ee44ad2fb978c901aeb9fffa48a3067a57f003640587f5aa60b6f57917c637fb260d3bea195aa7717",
+            "prove_ms": 118.36810100000001,
+            "public_json_bytes": 2466,
+            "trace_rows": 512,
+            "trace_us": 278,
+            "trace_width": 161
+          },
+          {
+            "burn": 3540,
+            "conjectured_classical_bits": 95,
+            "cryptographic_custody_proved": false,
+            "depth": 256,
+            "final_allocations": [
+              196460
+            ],
+            "hypothetical_explicit_signature_count": 772,
+            "hypothetical_raw_signature_bytes": 13191936,
+            "label": "synthetic-split-merge",
+            "median_verify_ms": 3.6292999999999997,
+            "negative_controls": [
+              "context",
+              "final allocation",
+              "burn",
+              "initial standing",
+              "capacity",
+              "ordered capacity",
+              "inflated value",
+              "truncated proof",
+              "corrupted proof",
+              "trailing proof bytes"
+            ],
+            "output_rows": 384,
+            "proof_bytes": 112524,
+            "proof_plus_public_bytes": 115758,
+            "proof_sha384": "aa01c67b4400da9387332c33d5c398f8feec6dffdd8693390de9aef22f7b539a02a1f98a1c926be6ce9ad3dde18a1707",
+            "prove_ms": 123.32451499999999,
+            "public_json_bytes": 3234,
+            "trace_rows": 512,
+            "trace_us": 157,
+            "trace_width": 161
+          }
+        ],
+        "recursion": false,
+        "relation": "ordered allocation of a rolling full-consumption frontier",
+        "status": "QPROOF09_ACCOUNTING_STARK_PASS"
+      },
+      "gym": {
+        "profiles": [
+          {
+            "label": "baseline",
+            "profile": {
+              "native_ripemd160_blocks": 7,
+              "native_ripemd160_calls": 7,
+              "native_sha256_blocks": 382,
+              "native_sha256_calls": 250,
+              "native_sha384_blocks": 5038,
+              "native_sha384_calls": 51,
+              "owner_ecdsa_calls": 7,
+              "owner_ecdsa_ns": 2272638,
+              "slh_calls": 14,
+              "slh_ns": 71405161,
+              "slh_sha256_blocks": 90257,
+              "slh_sha512_family_blocks": 0
+            },
+            "standing": 190000,
+            "work": 37
+          },
+          {
+            "label": "adversarial",
+            "profile": {
+              "native_ripemd160_blocks": 11,
+              "native_ripemd160_calls": 11,
+              "native_sha256_blocks": 398,
+              "native_sha256_calls": 258,
+              "native_sha384_blocks": 7892,
+              "native_sha384_calls": 70,
+              "owner_ecdsa_calls": 11,
+              "owner_ecdsa_ns": 3870021,
+              "slh_calls": 20,
+              "slh_ns": 86732281,
+              "slh_sha256_blocks": 128823,
+              "slh_sha512_family_blocks": 0
+            },
+            "standing": 190000,
+            "work": 54
+          }
+        ],
+        "scope": "direct regtest.ts hashes plus noble SLH compression calls; not all library-internal operations",
+        "status": "QPROOF09_PRIMITIVE_PROFILE_PASS"
+      },
+      "toolchain_and_resources": [
+        "2026-12-14T06:41:23.0329834Z rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "2026-12-14T06:41:23.6962577Z cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "2026-12-14T06:41:49.6081324Z \tElapsed (wall clock) time (h:mm:ss or m:ss): 0:00.39",
+        "2026-12-14T06:41:49.6083661Z \tMaximum resident set size (kbytes): 27604"
+      ],
+      "regression_log_lines": [
+        "2026-12-14T06:41:47.1787780Z Ran 10 tests in 0.017s",
+        "2026-12-14T06:42:02.4828239Z # pass 52",
+        "2026-12-14T06:42:02.4828444Z # fail 0",
+        "2026-12-14T06:42:10.0260356Z # pass 3",
+        "2026-12-14T06:42:10.0260553Z # fail 0",
+        "2026-12-14T06:42:19.9249902Z REGTEST_REPLAY_CHECKS_PASSED 14 faults checked"
+      ],
+      "artifact_metadata": [
+        {
+          "id": 16724546904,
+          "name": "qproof09-stark-receipt",
+          "size_in_bytes": 4732,
+          "digest": "sha256:367281a44f828e9c5b6d49fcc0424f79c655ae5d576a5afd05d23dc69e3c462e",
+          "expired": false
+        },
+        {
+          "id": 16724276862,
+          "name": "qproof09-profile-receipt",
+          "size_in_bytes": 556,
+          "digest": "sha256:6491d1ee14cdcf16d3814f15cf43c95b8435a88dd645cdfe2e3944f69d098ca3",
+          "expired": false
+        }
+      ]
+    },
+    {
+      "run_id": 49229002630,
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49229002630",
+      "head_sha": "c5c9ec1134dfc4401f4916cebc63001cb6aefe80",
+      "conclusion": "success",
+      "stark_job": 151448225701,
+      "gym_job": 151448226023,
+      "stark": {
+        "backend": "winterfell-0.13.1",
+        "full_custody_proof": false,
+        "options": {
+          "blowup": 8,
+          "extension": "none",
+          "field": "f128",
+          "fri_fold": 8,
+          "fri_remainder": 31,
+          "grinding": 0,
+          "hash": "Blake3-256",
+          "queries": 32
+        },
+        "pq_soundness_certified": false,
+        "profiles": [
+          {
+            "burn": 10000,
+            "conjectured_classical_bits": 95,
+            "cryptographic_custody_proved": false,
+            "depth": 3,
+            "final_allocations": [
+              190000
+            ],
+            "hypothetical_explicit_signature_count": 14,
+            "hypothetical_raw_signature_bytes": 239232,
+            "label": "q07-A",
+            "median_verify_ms": 0.410612,
+            "negative_controls": [
+              "context",
+              "final allocation",
+              "burn",
+              "initial standing",
+              "capacity",
+              "ordered capacity",
+              "inflated value",
+              "truncated proof",
+              "corrupted proof",
+              "trailing proof bytes"
+            ],
+            "output_rows": 6,
+            "proof_bytes": 71981,
+            "proof_plus_public_bytes": 72188,
+            "proof_sha384": "eeb140d09368d01da12ab2b9f53b330b2c0ea212bec3cd783fb99440ece553b16d9df98832f3df07d04050769daccd66",
+            "prove_ms": 0.959619,
+            "public_json_bytes": 207,
+            "trace_rows": 8,
+            "trace_us": 7,
+            "trace_width": 161
+          },
+          {
+            "burn": 20000,
+            "conjectured_classical_bits": 95,
+            "cryptographic_custody_proved": false,
+            "depth": 3,
+            "final_allocations": [
+              180000
+            ],
+            "hypothetical_explicit_signature_count": 14,
+            "hypothetical_raw_signature_bytes": 239232,
+            "label": "q07-B",
+            "median_verify_ms": 0.449847,
+            "negative_controls": [
+              "context",
+              "final allocation",
+              "burn",
+              "initial standing",
+              "capacity",
+              "ordered capacity",
+              "inflated value",
+              "truncated proof",
+              "corrupted proof",
+              "trailing proof bytes"
+            ],
+            "output_rows": 6,
+            "proof_bytes": 74641,
+            "proof_plus_public_bytes": 74848,
+            "proof_sha384": "af8f59093b0a5b69dbf2ac0fe04b4db28dd8564bbbe8b427a87133fe2ba078a9347a24b0ff9840b8edfcc99df1252e45",
+            "prove_ms": 0.881589,
+            "public_json_bytes": 207,
+            "trace_rows": 8,
+            "trace_us": 6,
+            "trace_width": 161
+          },
+          {
+            "burn": 1140,
+            "conjectured_classical_bits": 95,
+            "cryptographic_custody_proved": false,
+            "depth": 16,
+            "final_allocations": [
+              198860
+            ],
+            "hypothetical_explicit_signature_count": 36,
+            "hypothetical_raw_signature_bytes": 615168,
+            "label": "synthetic-linear",
+            "median_verify_ms": 0.560403,
+            "negative_controls": [
+              "context",
+              "final allocation",
+              "burn",
+              "initial standing",
+              "capacity",
+              "inflated value",
+              "truncated proof",
+              "corrupted proof",
+              "trailing proof bytes"
+            ],
+            "output_rows": 16,
+            "proof_bytes": 85051,
+            "proof_plus_public_bytes": 85356,
+            "proof_sha384": "2ff34df80a9f5c7bd3bd185099d475d3f57bb0d26d2b68ce4dd22698ae87c9b237cf12c2bd865e33dff79c28508cc343",
+            "prove_ms": 3.41353,
+            "public_json_bytes": 305,
+            "trace_rows": 32,
+            "trace_us": 9,
+            "trace_width": 161
+          },
+          {
+            "burn": 1140,
+            "conjectured_classical_bits": 95,
+            "cryptographic_custody_proved": false,
+            "depth": 16,
+            "final_allocations": [
+              198860
+            ],
+            "hypothetical_explicit_signature_count": 52,
+            "hypothetical_raw_signature_bytes": 888576,
+            "label": "synthetic-split-merge",
+            "median_verify_ms": 0.592949,
+            "negative_controls": [
+              "context",
+              "final allocation",
+              "burn",
+              "initial standing",
+              "capacity",
+              "ordered capacity",
+              "inflated value",
+              "truncated proof",
+              "corrupted proof",
+              "trailing proof bytes"
+            ],
+            "output_rows": 24,
+            "proof_bytes": 88347,
+            "proof_plus_public_bytes": 88700,
+            "proof_sha384": "f7b6f818acf61866e66e62f606b305ab2c8fcda5d3167673b965a9ace26ad932015612a6a6b998fab042746332d3f60e",
+            "prove_ms": 3.4655419999999997,
+            "public_json_bytes": 353,
+            "trace_rows": 32,
+            "trace_us": 11,
+            "trace_width": 161
+          },
+          {
+            "burn": 1620,
+            "conjectured_classical_bits": 95,
+            "cryptographic_custody_proved": false,
+            "depth": 64,
+            "final_allocations": [
+              198380
+            ],
+            "hypothetical_explicit_signature_count": 132,
+            "hypothetical_raw_signature_bytes": 2255616,
+            "label": "synthetic-linear",
+            "median_verify_ms": 1.184153,
+            "negative_controls": [
+              "context",
+              "final allocation",
+              "burn",
+              "initial standing",
+              "capacity",
+              "inflated value",
+              "truncated proof",
+              "corrupted proof",
+              "trailing proof bytes"
+            ],
+            "output_rows": 64,
+            "proof_bytes": 103498,
+            "proof_plus_public_bytes": 104235,
+            "proof_sha384": "eb488dbca0977cdf995c53b995e0b46fc53872077c1aa07dee237847e7b180119f3427ea7c6bb13c122bd5645d87a910",
+            "prove_ms": 17.295153,
+            "public_json_bytes": 737,
+            "trace_rows": 128,
+            "trace_us": 26,
+            "trace_width": 161
+          },
+          {
+            "burn": 1620,
+            "conjectured_classical_bits": 95,
+            "cryptographic_custody_proved": false,
+            "depth": 64,
+            "final_allocations": [
+              198380
+            ],
+            "hypothetical_explicit_signature_count": 196,
+            "hypothetical_raw_signature_bytes": 3349248,
+            "label": "synthetic-split-merge",
+            "median_verify_ms": 1.1869669999999999,
+            "negative_controls": [
+              "context",
+              "final allocation",
+              "burn",
+              "initial standing",
+              "capacity",
+              "ordered capacity",
+              "inflated value",
+              "truncated proof",
+              "corrupted proof",
+              "trailing proof bytes"
+            ],
+            "output_rows": 96,
+            "proof_bytes": 102922,
+            "proof_plus_public_bytes": 103851,
+            "proof_sha384": "bfae88e31242b40290cee2894db0392d2f0a0975492c7b444634ee328e915024292384a2060179ddae25e5f7969faba9",
+            "prove_ms": 19.241694,
+            "public_json_bytes": 929,
+            "trace_rows": 128,
+            "trace_us": 39,
+            "trace_width": 161
+          },
+          {
+            "burn": 3540,
+            "conjectured_classical_bits": 95,
+            "cryptographic_custody_proved": false,
+            "depth": 256,
+            "final_allocations": [
+              196460
+            ],
+            "hypothetical_explicit_signature_count": 516,
+            "hypothetical_raw_signature_bytes": 8817408,
+            "label": "synthetic-linear",
+            "median_verify_ms": 3.774581,
+            "negative_controls": [
+              "context",
+              "final allocation",
+              "burn",
+              "initial standing",
+              "capacity",
+              "inflated value",
+              "truncated proof",
+              "corrupted proof",
+              "trailing proof bytes"
+            ],
+            "output_rows": 256,
+            "proof_bytes": 112687,
+            "proof_plus_public_bytes": 115153,
+            "proof_sha384": "9b2f5cc0fb3b435ee44ad2fb978c901aeb9fffa48a3067a57f003640587f5aa60b6f57917c637fb260d3bea195aa7717",
+            "prove_ms": 113.94384600000001,
+            "public_json_bytes": 2466,
+            "trace_rows": 512,
+            "trace_us": 267,
+            "trace_width": 161
+          },
+          {
+            "burn": 3540,
+            "conjectured_classical_bits": 95,
+            "cryptographic_custody_proved": false,
+            "depth": 256,
+            "final_allocations": [
+              196460
+            ],
+            "hypothetical_explicit_signature_count": 772,
+            "hypothetical_raw_signature_bytes": 13191936,
+            "label": "synthetic-split-merge",
+            "median_verify_ms": 3.881553,
+            "negative_controls": [
+              "context",
+              "final allocation",
+              "burn",
+              "initial standing",
+              "capacity",
+              "ordered capacity",
+              "inflated value",
+              "truncated proof",
+              "corrupted proof",
+              "trailing proof bytes"
+            ],
+            "output_rows": 384,
+            "proof_bytes": 112524,
+            "proof_plus_public_bytes": 115758,
+            "proof_sha384": "aa01c67b4400da9387332c33d5c398f8feec6dffdd8693390de9aef22f7b539a02a1f98a1c926be6ce9ad3dde18a1707",
+            "prove_ms": 125.539741,
+            "public_json_bytes": 3234,
+            "trace_rows": 512,
+            "trace_us": 151,
+            "trace_width": 161
+          }
+        ],
+        "recursion": false,
+        "relation": "ordered allocation of a rolling full-consumption frontier",
+        "status": "QPROOF09_ACCOUNTING_STARK_PASS"
+      },
+      "gym": {
+        "profiles": [
+          {
+            "label": "baseline",
+            "profile": {
+              "native_ripemd160_blocks": 7,
+              "native_ripemd160_calls": 7,
+              "native_sha256_blocks": 382,
+              "native_sha256_calls": 250,
+              "native_sha384_blocks": 5038,
+              "native_sha384_calls": 51,
+              "owner_ecdsa_calls": 7,
+              "owner_ecdsa_ns": 2239891,
+              "slh_calls": 14,
+              "slh_ns": 73326255,
+              "slh_sha256_blocks": 90212,
+              "slh_sha512_family_blocks": 0
+            },
+            "standing": 190000,
+            "work": 37
+          },
+          {
+            "label": "adversarial",
+            "profile": {
+              "native_ripemd160_blocks": 11,
+              "native_ripemd160_calls": 11,
+              "native_sha256_blocks": 398,
+              "native_sha256_calls": 258,
+              "native_sha384_blocks": 7892,
+              "native_sha384_calls": 70,
+              "owner_ecdsa_calls": 11,
+              "owner_ecdsa_ns": 3565940,
+              "slh_calls": 20,
+              "slh_ns": 92452802,
+              "slh_sha256_blocks": 128628,
+              "slh_sha512_family_blocks": 0
+            },
+            "standing": 190000,
+            "work": 54
+          }
+        ],
+        "scope": "direct regtest.ts hashes plus noble SLH compression calls; not all library-internal operations",
+        "status": "QPROOF09_PRIMITIVE_PROFILE_PASS"
+      },
+      "toolchain_and_resources": [
+        "2026-12-14T06:41:24.7770895Z rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "2026-12-14T06:41:25.3668317Z cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "2026-12-14T06:41:48.4345473Z \tElapsed (wall clock) time (h:mm:ss or m:ss): 0:00.38",
+        "2026-12-14T06:41:48.4348235Z \tMaximum resident set size (kbytes): 27884"
+      ],
+      "regression_log_lines": [
+        "2026-12-14T06:41:47.7974049Z Ran 10 tests in 0.018s",
+        "2026-12-14T06:42:06.6140525Z # pass 52",
+        "2026-12-14T06:42:06.6140734Z # fail 0",
+        "2026-12-14T06:42:14.7250238Z # pass 3",
+        "2026-12-14T06:42:14.7250526Z # fail 0",
+        "2026-12-14T06:42:24.5720253Z REGTEST_REPLAY_CHECKS_PASSED 14 faults checked"
+      ],
+      "artifact_metadata": [
+        {
+          "id": 16724860046,
+          "name": "qproof09-profile-receipt",
+          "size_in_bytes": 559,
+          "digest": "sha256:8d1c5dce646bfc0c706f15795faf8283501ce977763eba0dede6dcbfc7f7e453",
+          "expired": false
+        },
+        {
+          "id": 16724472144,
+          "name": "qproof09-stark-receipt",
+          "size_in_bytes": 4716,
+          "digest": "sha256:992a7b12d78b410579d170fce9e2af2f72468802a1624f950421070a9b88845c",
+          "expired": false
+        }
+      ]
+    }
+  ],
+  "tested_blobs": [
+    {
+      "path": ".github/workflows/qproof09-stark.yml",
+      "blob": "fff889fbaa25d4a76e6f9ddba572ff43ef931263"
+    },
+    {
+      "path": "research/qproof-07/campaign.ts",
+      "blob": "97e32bce2f401a0b08fadc923e156d73a25e1c42"
+    },
+    {
+      "path": "research/qproof-07/custody.ts",
+      "blob": "e517cf8ab386a74fa0e2c25e895d5e5ce47c6905"
+    },
+    {
+      "path": "research/qproof-07/evidence/replay.json",
+      "blob": "0612ffe47835c4be63cf9570ddc6e1810d8ea636"
+    },
+    {
+      "path": "research/qproof-07/regtest.ts",
+      "blob": "92885803cd19dc644b388c9e8bddd2cdcdf204e3"
+    },
+    {
+      "path": "research/qproof-07/run.sh",
+      "blob": "2f6f6a684fab376d05363c8e8d9c4ad7546ac544"
+    },
+    {
+      "path": "research/qproof-07/transport.ts",
+      "blob": "9eb3a5d75d14789e7e3db3be11d65637b7d0cb9c"
+    },
+    {
+      "path": "research/qproof-09/.gitignore",
+      "blob": "9a2ab64f78af65ff418e26aee558db7401c381b6"
+    },
+    {
+      "path": "research/qproof-09/primitive-profile.ts",
+      "blob": "d3a41a1c31f046f35dfd26c3f1d70b78a5834d0d"
+    },
+    {
+      "path": "research/qproof-09/run.sh",
+      "blob": "0b7217595f91f2f775b4b18bacb6d91c7aa930fe"
+    },
+    {
+      "path": "research/qproof-09/stage.py",
+      "blob": "1e7535b93836b82416aeb9387fe70369d75f0675"
+    },
+    {
+      "path": "research/qproof-09/stark/Cargo.lock",
+      "blob": "26653c6ecdcec8e395d633cf273d804d5d91e98d"
+    },
+    {
+      "path": "research/qproof-09/stark/Cargo.toml",
+      "blob": "9c348ae38f928d499fe98c215bd78fdbece73f2d"
+    },
+    {
+      "path": "research/qproof-09/stark/src/main.rs",
+      "blob": "493c9e90360f073795a14439444f524b4a567522"
+    }
+  ],
+  "limitations": {
+    "full_custody_proof": false,
+    "slh_signature_proof": false,
+    "recursive_composition": false,
+    "pq_soundness_certified": false
+  },
+  "artifact_note": "Results and proof digests extracted from successful job logs; artifact ZIP metadata retained, ZIP contents not independently downloaded."
+}
