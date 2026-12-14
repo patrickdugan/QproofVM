@@ -1,0 +1,152 @@
+{
+  "status": "QPB03_TAKE2_LINEAGE_PASS",
+  "checks": 72,
+  "check_names": [
+    "actual source builder",
+    "actual participant keys",
+    "upstream payout derivation",
+    "upstream reward derivation",
+    "source sink commitment",
+    "distinct funded outpoints",
+    "constructed transactions",
+    "upstream exact Take2 prevouts",
+    "upstream exact timeout prevout",
+    "actual Take2 witness shapes",
+    "actual timeout witness shape",
+    "Take2 txid",
+    "timeout txid",
+    "immature Take2",
+    "immature timeout",
+    "mature [fixture]",
+    "broadcast [fixture]",
+    "mature [fixture]",
+    "broadcast [fixture]",
+    "Take2 no online PQ grant",
+    "Take2 standing",
+    "native timeout and role grant",
+    "actual upstream burn script",
+    "policy sink destroyed",
+    "policy sink burn",
+    "partial input reward standing",
+    "actual reward value",
+    "fee burn",
+    "missing dynamic authorization",
+    "altered grant output",
+    "missing existing role signer",
+    "wrong enrolled edge",
+    "withheld setup",
+    "wrong historical cutoff",
+    "changed standing pin",
+    "stale old view",
+    "confirmation depth loss",
+    "restored exact grant",
+    "replayed terminal sink flag",
+    "zero reward is spendable native output",
+    "derived fixed owner",
+    "withheld terminal remains unknown",
+    "sink cannot re-enroll in retained catalog",
+    "peer cannot replace local issuance pin",
+    "zero-only continuation Core admission",
+    "zero-only continuation exact broadcast",
+    "zero-only allocation",
+    "zero proof imported",
+    "zero descendant cannot re-enroll",
+    "zero-only cannot mint",
+    "mixed lineage Core admission",
+    "mixed lineage exact broadcast",
+    "mixed input standings",
+    "mixed sink destruction",
+    "mixed fee destruction",
+    "mixed output standings",
+    "new actual sink zero",
+    "omitted zero ancestry quarantines mixed output",
+    "missing positive signer",
+    "mixed descendant re-enrollment refused",
+    "local valid custody rival veto",
+    "hidden rival control",
+    "joint merge Core admission",
+    "joint merge exact broadcast",
+    "cumulative standing conservation",
+    "both positive owners necessary",
+    "historical zero is spent",
+    "lineage stale view",
+    "lineage depth loss",
+    "isolated peers",
+    "Core Take2 vsize",
+    "Core timeout vsize"
+  ],
+  "upstream": "c620dbfaacebdf778e765a6681985350389973b1",
+  "core_version": 310300,
+  "native_edges": [
+    "Take2",
+    "KickOffTimeout"
+  ],
+  "constructed_by_upstream_rust": true,
+  "full_graph": false,
+  "real_disprove": false,
+  "real_take2": true,
+  "connector_c_assertion_leaves": 364,
+  "connector_c_commitment_keys": 378,
+  "continuation": {
+    "zero": {
+      "value": 9491,
+      "standing": 0
+    },
+    "mixed": [
+      {
+        "value": 10000,
+        "standing": 0,
+        "sink": true
+      },
+      {
+        "value": 180000,
+        "standing": 180000,
+        "sink": false
+      },
+      {
+        "value": 218144,
+        "standing": 209653,
+        "sink": false
+      }
+    ],
+    "merge": {
+      "value": 388144,
+      "standing": 388144,
+      "feeBurn": 1509
+    },
+    "sinkBurn": 10000,
+    "vbytes": [
+      122,
+      276,
+      191
+    ],
+    "lineage_scope": "closed issuance catalog",
+    "native_original_sink_spent": false
+  },
+  "graph_added_vbytes": 0,
+  "funding_vb": 781,
+  "shared_anchor_vb": 154,
+  "anchor_records": 2,
+  "vbytes": {
+    "take2": 347,
+    "timeout": 181
+  },
+  "setup_json_bytes": [
+    71306,
+    70289
+  ],
+  "grant_json_bytes": 47373,
+  "ots_bytes": [
+    265,
+    263
+  ],
+  "standing": {
+    "take2": 399653,
+    "timeout": 0,
+    "sink": 100000,
+    "feeBurn": 0
+  },
+  "native_pq_settlement": false,
+  "permissionless_reward_entitlement": false,
+  "keys_retained": false
+}

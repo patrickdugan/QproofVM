@@ -1,0 +1,7 @@
+'QPB03.descendant_not_root' does not depend on any axioms
+'QPB03.append_descendant_invalid' depends on axioms: [propext]
+'QPB03.no_creation' depends on axioms: [propext, Quot.sound]
+'QPB03.zero_no_creation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QPB03.history_nonincrease' depends on axioms: [propext, Quot.sound]
+'QPB03.zero_history' depends on axioms: [propext, Quot.sound]
+'QPB03.missing_entitlement' depends on axioms: [propext]
