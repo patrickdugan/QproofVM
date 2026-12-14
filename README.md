@@ -48,4 +48,4 @@ Upstream inspiration: [David Chaum's Q-Proof](https://github.com/timechainimmort
 
 ## QPVM-05
 
-[Compact checked XOR and authenticated interactive localization](docs/QPVM-05.md): full-byte checked XOR reference compiler fits 193 opcodes; bisection localizes a terminal-disagreeing trace using logarithmically many authenticated openings. Combined native plan/anchor/dispute campaign pending CI. Output authorization remains unresolved.
+[Compact checked XOR and authenticated interactive localization](docs/QPVM-05.md): full-byte checked XOR fits 193 opcodes and passed native Core 31.3. A signed 15-step funded plan localized a fault using six authenticated openings; the identical full-publication fraud witness was mined. All 126,199 new checks passed. Output authorization remains unresolved.
