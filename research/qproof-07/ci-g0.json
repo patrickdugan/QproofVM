@@ -1,0 +1,108 @@
+{
+  "commit": "7df0715760b102360907b6d9965e77c466dd57e7",
+  "run_id": 49211987059,
+  "job_id": 151393596709,
+  "conclusion": "success",
+  "run_url": "https://github.com/patrickdugan/QproofVM/actions/runs/49211987059",
+  "python": "3.12.3",
+  "core_archive_sha256": "864a06a5106e437a1b87b3c048cd7f14ee6140555262aae9d0e9e3b7bea87568",
+  "unit_tests": {
+    "passed": 10,
+    "failed": 0
+  },
+  "native_smoke": {
+    "checks": [
+      "exact funded outpoint",
+      "initial canonical unspent",
+      "Core UTXO cross-check",
+      "disposable child signed",
+      "exact child input",
+      "disposable child signed",
+      "exact child input",
+      "competing synthetic transactions",
+      "A allowed",
+      "A broadcast",
+      "A exact confirmed bytes and depth",
+      "A canonical spender",
+      "Core confirms parent spent",
+      "competing B rejected while A confirmed",
+      "A independent merkle inclusion",
+      "wrong txid proof rejected",
+      "insufficient depth",
+      "local export scope",
+      "rollback to common ancestor",
+      "stale snapshot rejected",
+      "orphaned A unavailable",
+      "rollback restores confirmed parent",
+      "Core confirms rollback unspent",
+      "old immutable snapshot retains historical facts",
+      "B allowed on replacement branch",
+      "B broadcast",
+      "same-height distinct canonical views",
+      "B exact confirmed bytes",
+      "B canonical spender",
+      "old conflicting spend absent in new view",
+      "equal-height stale snapshot rejected",
+      "Core confirms B consumed parent",
+      "tip extension preserves relevant facts",
+      "previous tip refused for current claim",
+      "no external peers"
+    ],
+    "core_version": 310300,
+    "dag_v2_integrated": false,
+    "full_node_trust": true,
+    "genesis": "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206",
+    "heights": {
+      "A": 105,
+      "B": 105,
+      "extended": 106,
+      "initial": 102,
+      "rollback": 102
+    },
+    "keys_retained": false,
+    "native_pq_settlement": false,
+    "old_new_distinct": true,
+    "passed": 35,
+    "real_core_regtest": true,
+    "same_height_reorg": true,
+    "status": "REGTEST_CHAIN_GYM_SMOKE_PASS",
+    "upstream_regtest_receipts": false
+  },
+  "tested_blobs": [
+    {
+      "path": ".github/workflows/qproof07-gym.yml",
+      "blob": "8a298d184a9913ef808008dea3a8806f1ae199b8"
+    },
+    {
+      "path": "research/qproof-07/GATES.json",
+      "blob": "94ac868e8d78d5381e8c3b7f3b4bb7f69d73326e"
+    },
+    {
+      "path": "research/qproof-07/chain.py",
+      "blob": "223f7a41fbad7e88c8a8fa552521d0b8d88d176d"
+    },
+    {
+      "path": "research/qproof-07/gym.py",
+      "blob": "4e9efe9f6cef58913fc608495397e0b80c6308a0"
+    },
+    {
+      "path": "research/qproof-07/test_chain.py",
+      "blob": "e769a152fd3c76a77d7ca9f5e57516d0cd1b9ee7"
+    }
+  ],
+  "selected_log_lines": [
+    "2026-12-14T04:23:51.7616222Z Python 3.12.3",
+    "2026-12-14T04:23:51.8297675Z test_bad_block (test_chain.ChainTests.test_bad_block) ... ok",
+    "2026-12-14T04:23:51.8299663Z test_bad_witness (test_chain.ChainTests.test_bad_witness) ... ok",
+    "2026-12-14T04:23:51.8301847Z test_compact_and_truncation (test_chain.ChainTests.test_compact_and_truncation) ... ok",
+    "2026-12-14T04:23:51.8304072Z test_genesis (test_chain.ChainTests.test_genesis) ... ok",
+    "2026-12-14T04:23:51.8441219Z test_merkle_grid (test_chain.ChainTests.test_merkle_grid) ... ok",
+    "2026-12-14T04:23:51.8443143Z test_mutated_merkle (test_chain.ChainTests.test_mutated_merkle) ... ok",
+    "2026-12-14T04:23:51.8445771Z test_scan (test_chain.ChainTests.test_scan) ... ok",
+    "2026-12-14T04:23:51.8448147Z test_witness_stripped_identity (test_chain.ChainTests.test_witness_stripped_identity) ... ok",
+    "2026-12-14T04:23:51.8450315Z test_wrong_network (test_chain.ChainTests.test_wrong_network) ... ok",
+    "2026-12-14T04:23:51.8451971Z test_wrong_view (test_chain.ChainTests.test_wrong_view) ... ok",
+    "2026-12-14T04:23:51.8454864Z Ran 10 tests in 0.016s",
+    "2026-12-14T04:23:54.6014991Z /home/runner/work/_temp/bitcoin-31.3-x86_64-linux-gnu.tar.gz: OK"
+  ]
+}
