@@ -1,7 +1,7 @@
 name: QPROOF-07 isolated chain gym
 on:
   push:
-    branches: ['research/qproof-07-regtest-gym', main, 'research/qproofvm-01']
+    branches: ['research/qproof-07-regtest-gym']
     paths: ['research/qproof-07/**', '.github/workflows/qproof07-gym.yml']
   pull_request:
     paths: ['research/qproof-07/**', '.github/workflows/qproof07-gym.yml']
