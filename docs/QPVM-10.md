@@ -2,7 +2,7 @@
 
 ## Status
 
-REFERENCE_POLICY_PASS. The storage and combined native campaigns are submitted to CI. QproofVM remains contract-local and independent of EspressoVM. Every key, spend and proof in the test harness is deliberately synthetic, on isolated regtest only.
+REFERENCE_POLICY_PASS / STORAGE_PASS / NATIVE_RETIREMENT_RECOVERY_PASS. Full CI passed on hash-pinned Bitcoin Core 31.3. QproofVM remains contract-local and independent of EspressoVM. Every key, spend and proof in the test harness is deliberately synthetic, on isolated regtest only.
 
 QPVM-09 demonstrated the distinction between a canonical registration outcome and irreversible exposure of one-time signing material. Once two distinct valid signatures under one LMS slot have been observed, removing the block containing them cannot undo that exposure. The new observer records public cryptographic evidence independently of chain membership. It also supports explicitly agreed, root-signed recovery to a fresh delegated key while the same parent is still unspent.
 
@@ -46,4 +46,38 @@ node settlement/lms-retirement-test.cjs storage
 node settlement/lms-retirement-regtest.cjs upstream-q-proof/explorer/dist/receipt-verifier.js
 ```
 
-Use the previously pinned upstream fixture and Core 31.3 binary. Native and storage verification are pending CI.
+Use the previously pinned upstream fixture and Core 31.3 binary. Native and storage verification passed; receipts and artifact provenance are committed.
+
+## 5. Verified results
+
+[Actions run 49221615124](https://github.com/patrickdugan/QproofVM/actions/runs/49221615124) passed on tested source commit c722b6038272a0b5e13efe64c6b30f642eedde04. All earlier deterministic tests and seven preceding native Core campaigns passed again.
+
+| New gate | Checks |
+|---|---:|
+| Public reuse proof and rotation policy | 2,981 |
+| Durable observer/history storage | 22 |
+| Native retirement, fresh-key recovery and dispute | 174 |
+| Total | 3,177 |
+
+The real LMS fixture published two valid distinct registrations under slot 0 in an alternate mined branch. The guarded observer derived a valid public proof, archived it, and continued returning LMS_KEY_RETIRED after that branch was orphaned and the clean replacement canonical window selected a different registration under the same key. Both the original observer and an independent proof-importing observer retained retirement across reopening their durable archives. A late observer also retired the key when the full proof was published on the replacement chain outside the original window.
+
+The proof uses 2,772 payload bytes and the actual mined carrier occupied 2,898 vB. The proof is independent of a block's canonical status; it binds two verifiable LMS observations to one exact public key and slot. The old registration window ended at height 130. The recovered generation-one delegation began at height 132, with a fresh LMS tree and a root-signed rotation bound to the complete evidence. The original parent was still unspent and no successor had been accepted. The fresh registration occupied 1,486 vB and the subsequent anchor confirmed at height 137. The seven-round audit then produced a mined 994-vB native fraud witness. Old keys and repeated LMS tree identifiers were rejected in the signed lineage.
+
+| Scenario | Result |
+|---|---|
+| Original canonical-only selector after reuse branch is orphaned | LMS_SELECTED |
+| Persistent observer after reorg and restart | LMS_KEY_RETIRED |
+| Independent observer after proof import and restart | LMS_KEY_RETIRED |
+| Late observer after on-chain proof publication | LMS_KEY_RETIRED |
+| Explicit signed recovery with fresh key and unspent parent | Generation 1 accepted |
+| Old key presented under new descriptor | Rejected |
+
+The archive and journal are local state, not consensus objects. The tests cover serialized operations on POSIX storage, malformed committed files, explicit scope and recovery guards, and actual cryptographic proof verification in regtest. They do not establish resistance to disk rollback, hidden reuse, cloned keys, incomplete observation, conflicting locally agreed recovery histories, or physical power loss. An observer that misses the evidence can still select the old key. The recovery protocol requires explicit agreement and cannot replace an already accepted successor. Native payout authorization and response-dependent penalties remain unresolved.
+
+### Artifact verification
+
+The downloaded 26-file archive (96,742 bytes) independently matched SHA-256 `c9b04085397c9cd679aaf6cab7d40b93178bb17040366488e5cc3fe48d95e053`. Local ZIP integrity validation passed; every JSON receipt reports PASS. Each file's SHA-256 and Git blob hash are recorded in receipts/qpvm10-ci.json. The complete synthetic public evidence, original delegation and signed rotation are retained in receipts/qpvm10-core.json.
+
+## Next gate
+
+QPVM-11 should investigate the availability and synchronization boundary for public retirement evidence, including verified evidence exchange, monotone local merge, late observation and signed lifecycle fork conflicts. Compare explicit recovery with full SLH-DSA registration and finite tickets. Keep evidence propagation and agreement assumptions separate from signature security and native enforcement. Do not claim a consensus-enforced payout or response penalty from the local observer.

@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "checks": 22,
+  "limitations": [
+    "mock signature oracle; real signatures in native suite",
+    "POSIX trusted storage, sequential calls; no disk rollback or power-loss certification"
+  ]
+}
