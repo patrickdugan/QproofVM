@@ -10,7 +10,8 @@ const {createCompactForkKit,createFragmentKit,createChoiceKit}=require("./lifecy
 const {createLifecycleGrantKit}=require("./lifecycle-grant.cjs"),{initializeGrantArchive,openGrantArchive}=require("./lifecycle-grant-store.cjs"),{createSuccessorKit}=require("./delegated-successor.cjs");
 
 async function main(){
-  const accept18=process.env.QPVM18_ACCEPT==="1";
+  const template19=process.env.QPVM19_TEMPLATE==="1";
+  const accept18=process.env.QPVM18_ACCEPT==="1"||template19;
   const accept17=process.env.QPVM17_ACCEPT==="1"||accept18;
   const continue17=process.env.QPVM17_CONTINUE==="1"||accept17;
   const replay16=process.env.QPVM16_REPLAY==="1",accept16=process.env.QPVM16_ACCEPT==="1"||continue17;
@@ -263,7 +264,28 @@ async function main(){
         const kit17=createContinuationKit(p,wire,pins,tickets,retirement,b.xo,q.C.plan),L=main.store.continuationLineage();
         ok(L.record_id===a.record_id&&L.registration_key===keyA&&L.historical_keys.length===3,"exact accepted mixed-mode ancestor lineage");
         const start=rpc("getblockcount"),opts17={publication_from:start,publication_end:start+2,activation_height:start+4,window:3,min_depth:2};
-        const permit17=kit17.prepare(L,opts17),sig17=sign(permit17,kit17.C),s17=kit17.open(L,permit17,sig17);
+        let permit17,sig17,s17,templateSession=null,templateStatement=null;
+        if(template19){
+          const {createTemplatePermitKit}=require("./epoch-template-permit.cjs"),policy=createTemplatePermitKit(p,wire,b.xo);
+          const settings={count:7,delay:0,publication_blocks:2,activation_delay:2,window:3,min_depth:2,anchor_grace:3,expiry_height:start+100};
+          templateStatement=policy.prepare(L,settings);
+          const rootSignature=sign(templateStatement,policy.C);
+          templateSession=policy.open(L,templateStatement,rootSignature);
+          for(const x of continuationObservers){
+            const r=replaySnapshot(),childOut=rpc("gettxout",anchor.txid,0,false);
+            const child_binding={...local,prior:a.successor,funding:fundingView()};
+            const ctx={env:env(x),local:context(r.v),view:r.v,binding:local,snapshot:r.snapshot,q,
+              approved_template:templateSession.pin,child:{tip_height:r.v.tip_height,tip_hash:r.v.tip_hash,parent:a.successor.seal,
+                parent_unspent:!!childOut,no_accepted_successor:true},child_binding};
+            ok(x.store.template.pin(ctx,templateStatement,rootSignature).status==="TEMPLATE_PINNED","one actual root template pinned "+x.name);
+          }
+          const derived=main.store.template.session(L);
+          permit17=derived.permit;sig17=derived.reference;s17=derived.session;
+          ok(permit17.version===2&&permit17.template===templateSession.pin&&Object.keys(opts17).every(k=>permit17[k]===opts17[k]),"deterministic first derived window");
+          ok(sig17===templateSession.pin&&sig17.length===64,"derived reference is not root signature");
+        }else{
+          permit17=kit17.prepare(L,opts17);sig17=sign(permit17,kit17.C);s17=kit17.open(L,permit17,sig17);
+        }
         const childSigner=fixtureLMS(229),childKey=k.hex(childSigner.publicKey),childDesc=s17.descriptor(childKey),choiceBody=s17.choice(childDesc),childId=s17.childId(childDesc);
         for(const badKey of L.historical_keys)rejects(()=>s17.descriptor(badKey),"historical key excluded");
         const sameTree=L.historical_keys[0].slice(0,48)+"ff".repeat(32);
@@ -303,10 +325,12 @@ async function main(){
           const child_snapshot=accept17?secondSnapshot(r.v):null;
           if(rpc("getbestblockhash")!==r.v.tip_hash)throw Error("unstable child snapshot");
           return {env:env(x),local:context(r.v),view:r.v,binding:local,snapshot:r.snapshot,q,child_snapshot,
+            ...(template19?{approved_template:templateSession.pin}:{}),
             child:{tip_height:r.v.tip_height,tip_hash:r.v.tip_hash,parent:a.successor.seal,parent_unspent:!!childOut,no_accepted_successor:true,approved_permit:s17.pin,approved_choice:choiceBody},
             child_binding:childBinding};
         }
-        const st=x=>x.store.continuation;
+        const st=x=>template19?x.store.template.continuation:x.store.continuation;
+        if(template19)ok(main.store.continuation.pin(childContext(main),kit17.prepare(L,opts17),sig17).status==="CONTINUATION_MODE_CONFLICT","exact mode cannot replace pinned template");
         for(const x of continuationObservers)ok(st(x).pin(childContext(x),permit17,sig17).status==="CONTINUATION_PERMIT_PINNED","root opt-in continuation permit "+x.name);
         const linkSig=k.hex(signAfterReserve(successorLedger,successorId,3,()=>successor.sign(3,tickets.message(s17.link_id,choiceBody),hash(Uint8Array.of(17,3)))));
         const link={delegation:s17.link_id,body:choiceBody,signature:linkSig},linkTx=publishReg("epoch2_link",link);
@@ -381,10 +405,17 @@ async function main(){
           acceptedSecond={acceptance:accepted2,record_bytes:Buffer.byteLength(p.canonical(envelope)),trace:trace2,
             anchor:{txid:secondAnchor.txid,block:block2,height:secondHeight,vsize:Math.ceil(secondAnchor.weight/4)}};
           if(accept18){
-            const P=main.store.bounded.predecessor(3);
+            const bounded=x=>template19?x.store.template.bounded:x.store.bounded;
+            const P=bounded(main).predecessor(3);
             ok(P.record_id===accepted2.record_id&&P.authority_id===childId&&P.registration_key===childKey&&P.historical_keys.length===4,"exact cumulative three-epoch ancestry");
             const start3=rpc("getblockcount"),opts3={publication_from:start3,publication_end:start3+2,activation_height:start3+4,window:3,min_depth:2};
-            const permit3=kit17.prepare(P,opts3),permitSig3=sign(permit3,kit17.C),s3=kit17.open(P,permit3,permitSig3);
+            let permit3,permitSig3,s3;
+            if(template19){
+              const derived=main.store.template.session(P);
+              permit3=derived.permit;permitSig3=derived.reference;s3=derived.session;
+              ok(permit3.version===2&&permit3.template===templateSession.pin&&Object.keys(opts3).every(k=>permit3[k]===opts3[k]),"deterministic second derived window");
+              ok(permitSig3===sig17&&permitSig3===templateSession.pin,"same root reference for both continuations");
+            }else{permit3=kit17.prepare(P,opts3);permitSig3=sign(permit3,kit17.C);s3=kit17.open(P,permit3,permitSig3)}
             const signer3=fixtureLMS(33),key3=k.hex(signer3.publicKey),desc3=s3.descriptor(key3),choice3=s3.choice(desc3),id3=s3.childId(desc3);
             for(const oldKey of P.historical_keys)rejects(()=>s3.descriptor(oldKey),"all historical keys excluded at third epoch");
             rejects(()=>s3.descriptor(P.historical_keys[0].slice(0,48)+"ff".repeat(32)),"old tree identifier excluded at third epoch");
@@ -425,7 +456,7 @@ async function main(){
                 {epoch:3,child:{tip_height:v.tip_height,tip_hash:v.tip_hash,parent:accepted2.successor.seal,parent_unspent:!!u,no_accepted_successor:true,
                   approved_permit:s3.pin,approved_choice:choice3},child_binding,child_snapshot}]};
             }
-            const st3=x=>x.store.bounded.at(3),current3=x=>st3(x).replayAccepted(ctx3(x));
+            const st3=x=>bounded(x).at(3),current3=x=>st3(x).replayAccepted(ctx3(x));
             for(const x of [main,revoked,other])ok(st3(x).pin(ctx3(x),permit3,permitSig3).status==="CONTINUATION_PERMIT_PINNED","third permit "+x.name);
             const ls=k.hex(signAfterReserve(childLedger,childKeyId,1,()=>childSigner.sign(1,tickets.message(s3.link_id,choice3),hash(Uint8Array.of(18,1)))));
             const link3=publishReg("epoch3_link",{delegation:s3.link_id,body:choice3,signature:ls});
@@ -464,23 +495,37 @@ async function main(){
             rpc("reconsiderblock",block3);
             ok(current3(main).status==="CONTINUATION_SUCCESSOR_CURRENT"&&current2(main).status==="CONTINUATION_SUCCESSOR_CURRENT"&&current(main).status==="ACCEPTED_SUCCESSOR_CURRENT","exact three-anchor branch restored");
             // Publish root-signed middle-permit revocation on an isolated branch.
-            const rev2=sign(s17.revoke.statement(),kit17.R);
-            ok(s17.revoke.decode(s17.revoke.script(rev2))===rev2&&s3.revoke.decode(s17.revoke.script(rev2))===null,"real SLH permit-specific carrier");
-            const revTx=publish("epoch2_permit_revocation",s17.revoke.payload(rev2),s17.revoke.script(rev2)),frozen3=current3(other);
-            ok(frozen3.status==="CONTINUATION_SUCCESSOR_FROZEN"&&frozen3.cause==="CONTINUATION_PERMIT_REVOKED"&&current2(other).cause==="CONTINUATION_PERMIT_REVOKED","actual middle permit revokes descendants");
+            let revTx,revCause;
+            if(template19){
+              const {R}=require("./epoch-template-permit.cjs");
+              const rev=sign(templateSession.revocation(2),R),script=templateSession.script(2,rev);
+              ok(templateSession.decode(script).epoch===2&&templateSession.decode(script).signature===rev&&!templateSession.verifyRevocation(3,rev),"actual epoch-specific template revocation");
+              revTx=publish("epoch2_template_revocation",templateSession.payload(2,rev),script);revCause="TEMPLATE_EPOCH_REVOKED";
+            }else{
+              const rev2=sign(s17.revoke.statement(),kit17.R);
+              ok(s17.revoke.decode(s17.revoke.script(rev2))===rev2&&s3.revoke.decode(s17.revoke.script(rev2))===null,"real SLH permit-specific carrier");
+              revTx=publish("epoch2_permit_revocation",s17.revoke.payload(rev2),s17.revoke.script(rev2));revCause="CONTINUATION_PERMIT_REVOKED";
+            }
+            const frozen3=current3(other);
+            ok(frozen3.status==="CONTINUATION_SUCCESSOR_FROZEN"&&frozen3.cause===revCause&&current2(other).cause===revCause,"actual middle revocation freezes descendants");
             ok(current(other).status==="ACCEPTED_SUCCESSOR_CURRENT","prior first acceptance unaffected");
             rpc("invalidateblock",revTx.block);reopen(other);
-            ok(current3(other).cause==="CONTINUATION_PERMIT_REVOKED"&&st3(other).accepted().record_id===a3.record_id,"permit revocation sticky across orphan/reopen");
+            ok(current3(other).cause===revCause&&st3(other).accepted().record_id===a3.record_id,"revocation sticky across orphan/reopen");
             ok(current3(main).status==="CONTINUATION_SUCCESSOR_CURRENT","observer lacking delivered revocation remains current");
             acceptedThird={acceptance:a3,record_bytes:Buffer.byteLength(p.canonical(st3(main).accepted())),anchor:{txid:anchor3.txid,block:block3,height:height3,vsize:Math.ceil(anchor3.weight/4)},
               permit_id:s3.pin,link_vsize:link3.vsize,registration_vsize:reg3.vsize,revocation_vsize:revTx.vsize,revocation_payload_bytes:revTx.payload_bytes,revocation_cause:frozen3.cause};
+            if(template19){
+              const e2=st(main).accepted().record.authorization,e3=st3(main).accepted().record.authorization;
+              ok(e2.version===2&&e3.version===2&&e2.template===templateSession.pin&&e3.template===templateSession.pin,"both native accepted records bind one template");
+            }
             testThird=(x,cause)=>{const r=current3(x);ok(r.status==="CONTINUATION_SUCCESSOR_FROZEN"&&r.cause===cause&&st3(x).accepted().record_id===a3.record_id,"third inherits "+cause)};
             signer3.close();
           }
         }
         // Preserve this closure for inherited conflict tests below.
         continuationReceipt={permit_id:s17.pin,link_id:s17.link_id,child_id:childId,predecessor:a.record_id,plan_pin:bound17.pin,
-          permit_signature_bytes:17088,link_signature_bytes:1292,link_vsize:linkTx.vsize,registration_vsize:reg17.vsize,scope:cert17,cross_purpose_retirement:crossFrozen.cause,
+          permit_signature_bytes:template19?0:17088,link_signature_bytes:1292,link_vsize:linkTx.vsize,registration_vsize:reg17.vsize,scope:cert17,cross_purpose_retirement:crossFrozen.cause,
+          ...(template19?{template:{id:templateSession.pin,signature_bytes:17088,signature_count:1,statement_bytes:Buffer.byteLength(p.canonical(templateStatement)),derived_continuations:2,authority_signature_bytes:17088+2*1292,exact_permit_control_bytes:2*(17088+1292)}}:{}),
           ...(accept17?{second:acceptedSecond}:{}),...(accept18?{third:acceptedThird}:{})};
         continuationReceipt.testInherited=(x,cause)=>{
           const r=st(x).bind(childContext(x),bundle17);

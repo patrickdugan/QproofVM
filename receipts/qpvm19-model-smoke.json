@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "checks": 69,
+  "full_continuations": 2,
+  "deterministic_schedule_slots": 7,
+  "positive_template_signatures": 1,
+  "authority_signature_bytes": 19672,
+  "revocation_payload_bytes": 17128,
+  "limitations": [
+    "symbolic root/LMS signatures, base replay and local chain reader",
+    "two actual continuation executions with RAM exclusive storage; seven-slot schedule bound, not seven native anchors"
+  ],
+  "execution": "isolated V8 deterministic fixture hash and symbolic cryptographic oracles; actual protocol codec and full trace computation",
+  "node_sha256": "PENDING",
+  "native": "PENDING"
+}

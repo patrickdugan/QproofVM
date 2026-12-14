@@ -4,7 +4,7 @@ const AUTH_TAG="QPVM/EPOCH-CONTINUATION-ANCHOR-AUTHORIZATION/v1";
 // The caller is the pinned local continuation store. The chain adapter
 // supplies the exact child spend and preceding block/UTXO facts from the
 // same verified tip as the independently replayed accepted ancestor.
-function replayEpochAnchor(p,wire,ctx,header,retained,selectEvidence,config,loadAdoption,bindSelected){
+function replayEpochAnchor(p,wire,ctx,header,retained,selectEvidence,config,loadAdoption,bindSelected,authTag=AUTH_TAG){
  const need=(v,m)=>{if(!v)throw Error(m)},same=wire.same;
  const uint=n=>Number.isSafeInteger(n)&&n>=0&&n<=0xffffffff&&!Object.is(n,-0);
  const hex=x=>typeof x==="string"&&/^[0-9a-f]{64}$/.test(x);
@@ -20,6 +20,7 @@ function replayEpochAnchor(p,wire,ctx,header,retained,selectEvidence,config,load
    const {anchor,before,funding_now}=snap;
    need(anchor&&hex(anchor.txid)&&hex(anchor.block_hash)&&uint(anchor.height)&&anchor.height>z.L.anchor_height&&
      anchor.height<=v.tip_height&&v.tip_height-anchor.height+1>=g.min_depth,"settled second canonical anchor");
+   if(g.anchor_deadline!==undefined)need(uint(g.anchor_deadline)&&anchor.height<=g.anchor_deadline,"template anchor deadline");
    need(before&&uint(before.height)&&before.height===anchor.height-1&&hex(before.block_hash)&&
      before.parent_unspent===true&&before.no_accepted_successor===true&&a.adoption_height<=before.height,
      "historical unspent parent and adoption");
@@ -48,14 +49,14 @@ function replayEpochAnchor(p,wire,ctx,header,retained,selectEvidence,config,load
        x[0].script===y[0].script&&x[0].value===y[0].value,"mapped funding history");
      if(!y[0].unspent)spent++;
    }
-   const evidence={version:1,predecessor:z.L.record_id,predecessor_authorization:z.L.authorization_id,
+   const evidence={version:g.template===undefined?1:2,...(g.template===undefined?{}:{template:g.template}),predecessor:z.L.record_id,predecessor_authorization:z.L.authorization_id,
      predecessor_authority:z.L.authority_id,lineage_hash:g.lineage_hash,permit:z.s.pin,link:z.s.link_id,
      choice:a.record.body,child_id:a.child_id,link_publication:a.publication,
      registration:{height:r.height,txid:r.txid,vout:r.vout},signed_body:bound.digest,plan_pin:bound.pin,
      anchor_txid:tx.txid,anchor_block:anchor.block_hash,anchor_height:anchor.height,pre_anchor_block:before.block_hash,
      raw_hash:p.H("QPVM/DELEGATED-ANCHOR-RAW/v1",p.bytes(header.raw)),
      transition_hash:p.objectHash("QPVM/DYNAMIC/TRANSITION/v1",header.transition)};
-   return {status:"CONTINUATION_ANCHOR_AUTHORIZATION_REPLAYED",evidence_id:p.objectHash(AUTH_TAG,evidence),evidence,
+   return {status:"CONTINUATION_ANCHOR_AUTHORIZATION_REPLAYED",evidence_id:p.objectHash(authTag,evidence),evidence,
      funding_state:spent?"SOME_SPENT":"ALL_UNSPENT",spent_outputs:spent,computation:"NOT_VERIFIED"};
  }catch(e){return {status:"UNKNOWN_CONTINUATION_ANCHOR_REPLAY",reason:e.message}}
 }

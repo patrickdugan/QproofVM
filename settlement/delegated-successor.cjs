@@ -5,6 +5,7 @@ const {replayDelegatedAnchor}=require("./delegated-anchor-replay.cjs");
 const {makeAcceptedJournal}=require("./accepted-successor-journal.cjs");
 const {createContinuationKit}=require("./epoch-continuation.cjs");
 const {createBoundedLineage}=require("./bounded-lineage.cjs");
+const {createTemplatePermitKit}=require("./epoch-template-permit.cjs");
 const {createSyncKit}=require("./lms-sync.cjs");
 const {initializeSyncArchive,openSyncArchive}=require("./lms-sync-store.cjs");
 const need=(v,m)=>{if(!v)throw Error(m)};
@@ -200,26 +201,41 @@ function createSuccessorKit(p,wire,pins,reg,ret,rot,lms,grantKit,shadowVerify,pl
        historical_keys:[c.genesis.descriptor,...c.steps.map(s=>s.next.descriptor)].map(d=>d.lms_public_key).concat(session.grant.authority_key,a.descriptor.lms_public_key),
        anchor_height:r.authorization.anchor_height,anchor_depth:a.descriptor.policy.min_depth});
    }
-   const continuationKit=createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext);
    const childSync=createSyncKit(p,wire,reg,ret);
    const firstEpoch=c.trust.scope.epoch+1;
-   function continuationIO(epoch){
+   const rootReplay=ctx=>replayAccepted(ctx.env,ctx.local,ctx.view,ctx.binding,ctx.snapshot,ctx.q);
+   const templatePolicy=createTemplatePermitKit(p,wire,shadowVerify);
+   const templateStore=templatePolicy.attach(continuationLineage,rootReplay,{
+     get:name=>{const f=path.join(dir,"template-root-"+name+".json");return exists(f)?read(f):null},
+     put:(name,value)=>put(dir,"template-root-"+name+".json",value)
+   },()=>!exists(path.join(dir,"continuation-permit.json")));
+   need(!templateStore.has()||!exists(path.join(dir,"continuation-permit.json")),"conflicting local continuation modes");
+   const continuationKit=createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext,{
+     status:()=>templateStore.has()?{status:"CONTINUATION_MODE_CONFLICT"}:null
+   });
+   const templateKit=createContinuationKit(p,wire,pins,reg,ret,shadowVerify,planContext,templateStore.mode);
+   function continuationIO(epoch,isTemplate=false){
      // Preserve the previously qualified epoch-two filenames; later
      // epochs have disjoint local records and independent LMS archives.
-     const prefix=epoch===firstEpoch?"continuation":"continuation-epoch-"+epoch;
+     const prefix=isTemplate?"template-epoch-"+epoch:epoch===firstEpoch?"continuation":"continuation-epoch-"+epoch;
      const childDir=path.join(dir,prefix+"-key");
      return {get:name=>{const f=path.join(dir,prefix+"-"+name+".json");return exists(f)?read(f):null},
        put:(name,value)=>put(dir,prefix+"-"+name+".json",value),
        archive:(key,initialize)=>initialize&&!exists(childDir)?initializeSyncArchive(childDir,key,childSync,ret):openSyncArchive(childDir,key,childSync,ret)};
    }
-   const continuation=continuationKit.attach(continuationLineage,ctx=>
-     replayAccepted(ctx.env,ctx.local,ctx.view,ctx.binding,ctx.snapshot,ctx.q),continuationIO(firstEpoch));
+   const continuation=continuationKit.attach(continuationLineage,rootReplay,continuationIO(firstEpoch));
    const bounded=createBoundedLineage(continuationKit,c.trust.scope.epoch,continuationLineage,continuation,continuationIO);
+   const templateIO=e=>continuationIO(e,true);
+   const templateFirst=templateKit.attach(continuationLineage,rootReplay,templateIO(firstEpoch));
+   const templateBounded=createBoundedLineage(templateKit,c.trust.scope.epoch,continuationLineage,templateFirst,templateIO);
+   const template=Object.freeze({pin:templateStore.pin,observeTemplate:templateStore.observeTemplate,
+     observeRevocation:templateStore.observeRevocation,scan:templateStore.scan,session:L=>templateStore.session(L,templateKit),
+     continuation:templateFirst,bounded:templateBounded});
    loadAdoption();grantConflict();
    // All legacy paths in this mode must be routed through this interlock.
    // The old low-level APIs are deliberately unchanged and remain separate.
    function legacyGate(){return {status:"DELEGATED_MODE_PINNED"}}
-   return Object.freeze({session,adoption:loadAdoption,observeGrant,adopt,select,bind,replayAnchor,acceptAnchor,replayAccepted,accepted:acceptedJournal.load,continuationLineage,continuation,bounded,legacyGate});
+   return Object.freeze({session,adoption:loadAdoption,observeGrant,adopt,select,bind,replayAnchor,acceptAnchor,replayAccepted,accepted:acceptedJournal.load,continuationLineage,continuation,bounded,template,legacyGate});
  }
  return {id,initialize:(dir,c)=>open(dir,c,true),open};
 }
