@@ -1,0 +1,60 @@
+{
+  "status": "QPB02_SINK_MODEL_PASS",
+  "cases": 113344,
+  "checks": 680081,
+  "full": {
+    "shares": [
+      {
+        "raw": 189827,
+        "standing": 0,
+        "sink": true
+      },
+      {
+        "raw": 9991,
+        "standing": 9991,
+        "sink": false
+      }
+    ],
+    "fee": 182,
+    "feeBurn": 182,
+    "sinkBurn": 189827,
+    "totalStanding": 9991
+  },
+  "partial": {
+    "shares": [
+      {
+        "raw": 100000,
+        "standing": 0,
+        "sink": true
+      },
+      {
+        "raw": 0,
+        "standing": 0,
+        "sink": false
+      }
+    ],
+    "fee": 182,
+    "feeBurn": 0,
+    "sinkBurn": 100000,
+    "totalStanding": 0
+  },
+  "mixed": {
+    "shares": [
+      {
+        "raw": 100000,
+        "standing": 0,
+        "sink": true
+      },
+      {
+        "raw": 20000,
+        "standing": 20000,
+        "sink": false
+      }
+    ],
+    "fee": 10000,
+    "feeBurn": 0,
+    "sinkBurn": 100000,
+    "totalStanding": 20000
+  },
+  "policy": "ordered allocation then explicit standing destruction; no native sink spendability claim"
+}
