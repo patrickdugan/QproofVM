@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "checks": 136,
+  "groups": {
+    "proof": 45,
+    "fragments": 39,
+    "choice": 52
+  },
+  "proof_cases": [
+    {
+      "generation": 1,
+      "pool": 1,
+      "binary_bytes": 71288,
+      "json_bytes": 104367
+    },
+    {
+      "generation": 1,
+      "pool": 2,
+      "binary_bytes": 74060,
+      "json_bytes": 104367
+    },
+    {
+      "generation": 1,
+      "pool": 1,
+      "binary_bytes": 71288,
+      "json_bytes": 98707
+    },
+    {
+      "generation": 1,
+      "pool": 0,
+      "binary_bytes": 68516,
+      "json_bytes": 93047
+    },
+    {
+      "generation": 2,
+      "pool": 1,
+      "binary_bytes": 105527,
+      "json_bytes": 145168
+    }
+  ],
+  "timing_grid": 42,
+  "fragment_count": 3,
+  "fragment_payload_bytes": 71606,
+  "marker_bytes": 36,
+  "limitations": [
+    "symbolic signature oracles in reference policy; native fixture uses real signatures",
+    "fragment roots are transport addresses, not trust anchors",
+    "publication marker requires preagreed exact signed choice"
+  ]
+}

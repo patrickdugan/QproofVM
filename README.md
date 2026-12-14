@@ -73,3 +73,7 @@ Upstream inspiration: [David Chaum's Q-Proof](https://github.com/timechainimmort
 ## QPVM-11
 
 [Bounded verified evidence exchange and signed lineage conflicts](docs/QPVM-11.md): a two-record-per-slot join, authenticated delta packets, durable observed lineage and portable fork evidence. All 36,480 new checks passed, including actual LMS delta exchange across an orphaned branch, durable three-observer convergence, fresh-key recovery and a root-signed lineage conflict latch. Local agreement and evidence delivery are prerequisites; native payout remains unresolved.
+
+## QPVM-12
+
+[Compact signed lineage evidence and approved recovery publication](docs/QPVM-12.md): exact binary fork proof, deduplicated retirement evidence, authenticated fragments and a 36-byte pre-agreed recovery marker. Reference passed; native campaign pending CI. Existing local trust and native payout boundaries remain.
