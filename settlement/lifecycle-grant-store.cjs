@@ -53,14 +53,14 @@ function openGrantArchive(dir,session){
     const s=session.decodeRevocation(script);if(s)return revoke(s);
     return {status:"INVALID_CARRIER"};
   }
-  return {pin:session.pin,status,observe,importProof,revoke,ingest};
+  return {directory:path.resolve(dir),pin:session.pin,status,observe,importProof,revoke,ingest};
 }
 function initializeGrantArchive(dir,session){
   fs.mkdirSync(dir,{mode:0o700});syncDir(path.dirname(dir));syncDir(dir);
   put(dir,{version:1,grant:session.pin,records:[],revocation:null},true);
   return openGrantArchive(dir,session);
 }
-function authorizeCandidate(session,archive,history,journal,oldArchive,local,view){
+function evaluateCandidate(session,archive,history,journal,oldArchive,local,view,adopted){
   try{
     const root=journal.status();
     if(root.status!=="NO_OBSERVED_FORK")return {status:root.status==="LIFECYCLE_FORK"?root.status:"UNKNOWN_ROOT_LIFECYCLE"};
@@ -96,6 +96,17 @@ function authorizeCandidate(session,archive,history,journal,oldArchive,local,vie
       if(!v?.choice)continue;
       const c=v.choice;
       if(local.approved_choice!==c.choice_id)return {status:"DELEGATED_CHOICE_NOT_APPROVED"};
+      if(adopted){
+        // Revalidate a previously authorized local adoption at the current
+        // canonical tip. Never treat a peer's claimed adoption height as
+        // authorization; only the durable successor store calls this path.
+        const publication={height:e.height,txid:e.txid,vout:e.vout};
+        const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+        if(!uint(adopted.adoption_height)||adopted.adoption_height<g.publication_end+g.min_depth-1||adopted.adoption_height>c.next.policy.activation_height||view.tip_height<adopted.adoption_height||
+           adopted.choice_id!==c.choice_id||!same(adopted.publication,publication)||session.recordId(adopted.record)!==session.recordId(r))
+          return {status:"ADOPTION_PUBLICATION_CHANGED"};
+        return {status:"DELEGATED_CANDIDATE_CURRENT",grant:session.pin,choice:c,publication};
+      }
       if(view.tip_height>c.next.policy.activation_height)return {status:"DELEGATED_ACTIVATION_PASSED"};
       // Explicitly typed candidate: no legacy root-signed delegation or
       // rotation entry is minted, no append or adoption takes place.
@@ -104,4 +115,11 @@ function authorizeCandidate(session,archive,history,journal,oldArchive,local,vie
     return {status:"NO_CANONICAL_DELEGATED_CHOICE"};
   }catch(e){return {status:"UNKNOWN_LIFECYCLE_GRANT",reason:e.message}}
 }
-module.exports={initializeGrantArchive,openGrantArchive,authorizeCandidate};
+function authorizeCandidate(session,archive,history,journal,oldArchive,local,view){
+  return evaluateCandidate(session,archive,history,journal,oldArchive,local,view,null);
+}
+function revalidateCandidate(session,archive,history,journal,oldArchive,local,view,adopted){
+  if(!adopted||typeof adopted!=="object")return {status:"ADOPTION_REQUIRED"};
+  return evaluateCandidate(session,archive,history,journal,oldArchive,local,view,adopted);
+}
+module.exports={initializeGrantArchive,openGrantArchive,authorizeCandidate,revalidateCandidate};
