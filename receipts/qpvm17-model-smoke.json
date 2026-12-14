@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "checks": 43,
+  "limitations": [
+    "symbolic signatures/parent replay and RAM archive; real protocol codec, selection and policy",
+    "one cross-epoch child only; no second transition acceptance"
+  ],
+  "execution": "isolated V8; actual protocol and wire codec; deterministic noncryptographic fixture hash; symbolic signatures/parent replay/RAM archive",
+  "node_sha256": "PENDING",
+  "native": "PENDING",
+  "syntax_checked": [
+    "settlement/delegated-successor.cjs",
+    "settlement/delegated-successor-regtest.cjs",
+    "settlement/epoch-continuation.cjs",
+    "settlement/epoch-continuation-test.cjs"
+  ]
+}

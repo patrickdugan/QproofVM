@@ -1,14 +1,14 @@
 name: QPVM reference and isolated Core regtest
 on:
   push:
-    branches: [main, research/qproofvm-01, research/qpvm-13, research/qpvm-14, research/qpvm-15, research/qpvm-16]
+    branches: [main, research/qproofvm-01, research/qpvm-13, research/qpvm-14, research/qpvm-15, research/qpvm-16, research/qpvm-17]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   qpvm:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -25,6 +25,7 @@ jobs:
           node settlement/delegated-anchor-kernel-test.cjs | tee run-receipts/qpvm16-kernel.json
           node settlement/delegated-successor-test.cjs | tee run-receipts/qpvm16-model.json
           node settlement/accepted-successor-test.cjs | tee run-receipts/qpvm16b-model.json
+          node settlement/epoch-continuation-test.cjs | tee run-receipts/qpvm17-model.json
       - name: Reproduce deterministic receipts
         run: |
           set -euo pipefail
@@ -184,10 +185,17 @@ jobs:
         run: |
           set -euo pipefail
           QPVM16_ACCEPT=1 node settlement/delegated-successor-regtest.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm16b-core.json
+      - name: Verify cross-epoch delegated continuation with actual funded second plan
+        env:
+          BITCOIND: /tmp/bitcoin-31.3/bin/bitcoind
+          BITCOIN_CLI: /tmp/bitcoin-31.3/bin/bitcoin-cli
+        run: |
+          set -euo pipefail
+          QPVM17_CONTINUE=1 node settlement/delegated-successor-regtest.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm17-core.json
       - name: Retain public synthetic receipts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: qpvm16b-receipts
+          name: qpvm17-receipts
           path: run-receipts/
           if-no-files-found: ignore
