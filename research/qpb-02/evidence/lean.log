@@ -1,0 +1,7 @@
+'QPB02.allocation_sum' depends on axioms: [propext, Quot.sound]
+'QPB02.partition' depends on axioms: [propext, Quot.sound]
+'QPB02.conservation' depends on axioms: [propext, Quot.sound]
+'QPB02.fee_bound' depends on axioms: [propext, Quot.sound]
+'QPB02.sink_zero' does not depend on any axioms
+'QPB02.zero_cannot_issue' depends on axioms: [propext, Quot.sound]
+'QPB02.no_reward_entitlement' depends on axioms: [propext]

@@ -1,0 +1,79 @@
+{
+  "tested_source": "dc88eea4a35aba73aecdf28e7b2454473b514aee",
+  "run_id": 49289289386,
+  "model": {
+    "status": "QPB02_SINK_MODEL_PASS",
+    "cases": 113344,
+    "checks": 680081,
+    "full": {
+      "shares": [
+        {
+          "raw": 189827,
+          "standing": 0,
+          "sink": true
+        },
+        {
+          "raw": 9991,
+          "standing": 9991,
+          "sink": false
+        }
+      ],
+      "fee": 182,
+      "feeBurn": 182,
+      "sinkBurn": 189827,
+      "totalStanding": 9991
+    },
+    "partial": {
+      "shares": [
+        {
+          "raw": 100000,
+          "standing": 0,
+          "sink": true
+        },
+        {
+          "raw": 0,
+          "standing": 0,
+          "sink": false
+        }
+      ],
+      "fee": 182,
+      "feeBurn": 0,
+      "sinkBurn": 100000,
+      "totalStanding": 0
+    },
+    "mixed": {
+      "shares": [
+        {
+          "raw": 100000,
+          "standing": 0,
+          "sink": true
+        },
+        {
+          "raw": 20000,
+          "standing": 20000,
+          "sink": false
+        }
+      ],
+      "fee": 10000,
+      "feeBurn": 0,
+      "sinkBurn": 100000,
+      "totalStanding": 20000
+    },
+    "policy": "ordered allocation then explicit standing destruction; no native sink spendability claim"
+  },
+  "lean_log": [
+    "2026-12-14T12:45:35.6466716Z 'QPB02.allocation_sum' depends on axioms: [propext, Quot.sound]",
+    "2026-12-14T12:45:35.6467777Z 'QPB02.partition' depends on axioms: [propext, Quot.sound]",
+    "2026-12-14T12:45:35.6468816Z 'QPB02.conservation' depends on axioms: [propext, Quot.sound]",
+    "2026-12-14T12:45:35.6469740Z 'QPB02.fee_bound' depends on axioms: [propext, Quot.sound]",
+    "2026-12-14T12:45:35.6470703Z 'QPB02.sink_zero' does not depend on any axioms",
+    "2026-12-14T12:45:35.6471508Z 'QPB02.zero_cannot_issue' depends on axioms: [propext, Quot.sound]",
+    "2026-12-14T12:45:35.6472445Z 'QPB02.no_reward_entitlement' depends on axioms: [propext]"
+  ],
+  "native": "BLOCKED_TYPECHECK",
+  "errors": [
+    "2026-12-14T12:45:42.7637877Z ##[error]qpb02-campaign.ts(85,38): error TS18048: 'result.output' is possibly 'undefined'.",
+    "2026-12-14T12:45:42.7646369Z ##[error]qpb02-campaign.ts(86,32): error TS18048: 'result.output' is possibly 'undefined'.",
+    "2026-12-14T12:45:42.7672455Z ##[error]Process completed with exit code 1."
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "status": "QPB02_UPSTREAM_TERMINAL_EDGES_PASS",
+  "checks": 38,
+  "check_names": [
+    "actual source builder",
+    "actual participant keys",
+    "upstream payout derivation",
+    "upstream reward derivation",
+    "constructed transactions",
+    "upstream exact Take1 prevouts",
+    "upstream exact timeout prevout",
+    "actual Take1 witness shapes",
+    "actual timeout witness shape",
+    "Take1 txid",
+    "timeout txid",
+    "immature Take1",
+    "immature timeout",
+    "mature [fixture]",
+    "broadcast [fixture]",
+    "mature [fixture]",
+    "broadcast [fixture]",
+    "Take1 no online PQ grant",
+    "Take1 standing",
+    "native timeout and role grant",
+    "actual upstream burn script",
+    "policy sink destroyed",
+    "policy sink burn",
+    "reward standing",
+    "fee burn",
+    "missing dynamic authorization",
+    "altered grant output",
+    "missing existing role signer",
+    "wrong enrolled edge",
+    "withheld setup",
+    "wrong historical cutoff",
+    "changed standing pin",
+    "stale old view",
+    "confirmation depth loss",
+    "restored exact grant",
+    "isolated peers",
+    "Core Take1 vsize",
+    "Core timeout vsize"
+  ],
+  "upstream": "c620dbfaacebdf778e765a6681985350389973b1",
+  "core_version": 310300,
+  "native_edges": [
+    "Take1",
+    "KickOffTimeout"
+  ],
+  "constructed_by_upstream_rust": true,
+  "full_graph": false,
+  "real_disprove": false,
+  "real_take2": false,
+  "graph_added_vbytes": 0,
+  "funding_vb": 337,
+  "shared_anchor_vb": 154,
+  "anchor_records": 2,
+  "vbytes": {
+    "take1": 380,
+    "timeout": 181
+  },
+  "setup_json_bytes": [
+    71375,
+    70289
+  ],
+  "grant_json_bytes": 47471,
+  "ots_bytes": [
+    265,
+    263
+  ],
+  "standing": {
+    "take1": 399620,
+    "timeout": 9991,
+    "sink": 189827,
+    "feeBurn": 182
+  },
+  "native_pq_settlement": false,
+  "permissionless_reward_entitlement": false,
+  "keys_retained": false
+}
