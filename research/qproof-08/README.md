@@ -16,7 +16,7 @@ Both compact and reconstructed data have a 4 MiB cap. Count and length checks pr
 
 ## Test
 
-A staging script instruments a disposable copy of the Q07 campaign, leaving historical files and hashes intact. It runs actual fresh Core 31.3 regtest and real SLH-DSA, compares canonical bytes, current verdict and work for both profiles, measures seven encode/decode samples, and compares size against gzip level 9 as a reference (not a protocol decoder). Negative controls include malformed frame, UTF-8, duplicate keys/table entries, unused entries, malformed references, expansion cap, and corruption of a raw authorization signature. Crypto corruption can decode but must fail unchanged replay. Exact results pending CI.
+A staging script instruments a disposable copy of the Q07 campaign, leaving historical files and hashes intact. It runs actual fresh Core 31.3 regtest and real SLH-DSA, compares canonical bytes, current verdict and work for both profiles, measures seven encode/decode samples, and compares size against gzip level 9 as a reference (not a protocol decoder). Negative controls include malformed frame, UTF-8, duplicate keys/table entries, unused entries, malformed references, expansion cap, and corruption of a raw authorization signature. Crypto corruption can decode but must fail unchanged replay. Both push and PR CI passed. See REPORT.md and ci-final.json for exact measured results and tested source hashes.
 
 Reproduce using the Q07 pinned upstream/Core/Lean setup, then run `UPSTREAM=/absolute/path/to/disposable/upstream bash research/qproof-08/run.sh`. The workflow pins the same dependencies and runs all Q07 regressions before the new instrumented campaign. Retain only sanitized metrics. No private keys, raw wallets or datadirs.
 
