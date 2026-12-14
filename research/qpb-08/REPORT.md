@@ -52,6 +52,29 @@ An installed Lean crashed, the installed npm lacked a module, and the first Core
 
 [Binius64](https://github.com/binius-zk/binius64/tree/487127b4af96f5d0c0bf2c960fcd0c706ef13b11) proved and verified fixed SHA-256 at 503 and 1,271 bytes (8 and 20 padded blocks). Respectively, proof sizes were 61,504 and 101,136 bytes, proving 23.0 and 32.3 ms, verification 2.59 and 4.47 ms, RSS 15,692 and 22,644 KiB. These are one-shot CLI samples. Its SHA-256 Merkle suite, binary field, inverse-rate log 1, verifier SECURITY_BITS constant of 96 and native CPU tuning differ from WHIR. No matched soundness or quantum estimate. These are single hashes without Q11 address routing, MGF1 or custody logic. The results justify testing an exact binary-field relation next. They do not establish a signature proof or a protocol speedup.
 
-## Device gate blocked
+## First device request (blocked)
 
-After CPU qualification, vramorama refused admission throughout a 900-second 1 GiB request. It reported 2,744 MiB already spilled into system memory at first and last observation. No other process was interrupted. See evidence/scheduler.json. Both CUDA sources compiled for sm_120. Host-only emulation passed the exact DAG frame, eight substitutions and three modular sparse rows. No kernel ran on the card. Device correctness, peak VRAM, transfer, latency, device OOM and crossover are unmeasured. This scheduling result gives no evidence for or against GPU acceleration. The next run must pass CPU/device equality before collecting standalone CUDA timings.
+After CPU qualification, vramorama refused admission throughout a 900-second 1 GiB request. It reported 2,744 MiB already spilled into system memory at first and last observation. No other process was interrupted. See evidence/scheduler.json. Both CUDA sources compiled for sm_120. Host-only emulation passed the exact DAG frame, eight substitutions and three modular sparse rows. No kernel ran on the card. Device correctness, peak VRAM, transfer, latency, device OOM and crossover are unmeasured. This scheduling result gives no evidence for or against GPU acceleration. The retry below passed the equality gate.
+
+## RTX 5080 Laptop GPU retry
+
+VRAMorama admitted the second 1,024 MiB request after 17 seconds. The scheduled job exited 0. No OOM occurred. The compare runs matched all three sparse products elementwise in each circuit and verified the resulting proofs. The CUDA runs used the device products directly in WHIR. All proofs passed CPU verification and the mutation harness. Sizes and public and relation hashes matched CPU. Only the sparse matrix stage was offloaded.
+
+| Circuit | First prove ms | Warm median ms | CPU warm ms | Verify ms | RSS KiB | Largest device buffer B |
+|---|---:|---:|---:|---:|---:|---:|
+| Ledger | 586.37 | 172.17 | 138.39 | 1.07 | 122428 | 57544 |
+| FORS | 2729.73 | 2094.27 | 2248.85 | 33.00 | 280312 | 7226072 |
+| H_msg | 824.71 | 293.43 | 275.92 | 89.07 | 592756 | 22997628 |
+
+Warm median synchronized H2D/kernel/D2H milliseconds summed over three products per proof were 1.009/0.224/0.221 for the ledger, 1.992/0.773/0.614 for FORS and 6.059/0.817/1.426 for H_msg. The enclosing matrix stage including packing and allocation took 4.825, 14.249 and 31.216 ms respectively. Each was slower than CPU. The smaller warm FORS total does not establish acceleration given opening-time variance, three samples and separate shared-host runs. First proofs include CUDA initialization. Device allocations were sequential. Context overhead and true per-process peak VRAM were not isolated. Global samples in the logs include other activity.
+
+| Repeated DAG verifications | CPU serial ms | CUDA assisted ms |
+|---:|---:|---:|
+| 1 | 0.395 | 4.703 |
+| 2 | 0.795 | 15.763 |
+| 4 | 1.630 | 17.505 |
+| 8 | 3.230 | 12.813 |
+| 16 | 6.472 | 9.683 |
+| 32 | 13.166 | 14.232 |
+
+No median verification crossover through 32. Each size rejected a changed final signature byte before three timed positive batches. GPU times include CPU framing and H_msg, transfers and root reconstruction, excluding initial allocation. The harness used 549,056 explicit device bytes and 128,516 KiB host RSS. Variance was substantial (4 signatures ranged from 2.19 to 17.88 ms). Retain CPU verification for this fixture. These are full signature checks on the Q10 frame, separate from the QPB hybrid proof.

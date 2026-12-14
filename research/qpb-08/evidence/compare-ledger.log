@@ -1,0 +1,12 @@
+witness_us=2960
+pk_bytes=158154
+phase=commit_base_plain us=7575
+phase=witness_pcs_commit us=10865
+device_bytes=57544 global_used_bytes=1292632064 alloc_ms=325.477117 h2d_ms=2.193737 kernel_ms=99.350452 d2h_ms=0.108325
+device_bytes=55944 global_used_bytes=1292632064 alloc_ms=0.523551 h2d_ms=5.959248 kernel_ms=0.981540 d2h_ms=0.116130
+device_bytes=25272 global_used_bytes=1292632064 alloc_ms=0.638374 h2d_ms=0.188978 kernel_ms=0.179671 d2h_ms=0.076254
+phase=r1cs_multiply_vec us=437619
+phase=outer_sumcheck us=2490
+phase=inner_sumcheck us=258
+phase=pcs_open_plain us=148981
+rss_kib=122692

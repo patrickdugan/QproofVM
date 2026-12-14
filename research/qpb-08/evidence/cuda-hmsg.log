@@ -1,0 +1,42 @@
+witness_us=77670
+pk_bytes=65611474
+phase=commit_base_plain us=110365
+phase=witness_pcs_commit us=117069
+device_bytes=22997628 global_used_bytes=1313603584 alloc_ms=369.207025 h2d_ms=3.008218 kernel_ms=68.698094 d2h_ms=0.470101
+device_bytes=19621700 global_used_bytes=1311506432 alloc_ms=1.125120 h2d_ms=2.272094 kernel_ms=0.293446 d2h_ms=0.496801
+device_bytes=21386292 global_used_bytes=1313603584 alloc_ms=0.736230 h2d_ms=1.903766 kernel_ms=0.233272 d2h_ms=0.450153
+phase=r1cs_multiply_vec us=487489
+phase=outer_sumcheck us=54206
+phase=inner_sumcheck us=55163
+phase=pcs_open_plain us=20834
+phase=commit_base_plain us=116198
+phase=witness_pcs_commit us=119495
+device_bytes=22997628 global_used_bytes=1313603584 alloc_ms=0.791964 h2d_ms=2.286781 kernel_ms=0.313785 d2h_ms=0.439753
+device_bytes=19621700 global_used_bytes=1311506432 alloc_ms=0.668897 h2d_ms=1.724587 kernel_ms=0.244773 d2h_ms=0.500829
+device_bytes=21386292 global_used_bytes=1313603584 alloc_ms=0.631596 h2d_ms=2.047689 kernel_ms=0.221349 d2h_ms=0.485670
+phase=r1cs_multiply_vec us=35241
+phase=outer_sumcheck us=46384
+phase=inner_sumcheck us=51407
+phase=pcs_open_plain us=17951
+warm_prove_us=318913
+phase=commit_base_plain us=104138
+phase=witness_pcs_commit us=107129
+device_bytes=22997628 global_used_bytes=1313603584 alloc_ms=0.765634 h2d_ms=1.982983 kernel_ms=0.348009 d2h_ms=0.446526
+device_bytes=19621700 global_used_bytes=1311506432 alloc_ms=0.637040 h2d_ms=1.736897 kernel_ms=0.254693 d2h_ms=0.472485
+device_bytes=21386292 global_used_bytes=1313603584 alloc_ms=0.711461 h2d_ms=2.021616 kernel_ms=0.247659 d2h_ms=0.482894
+phase=r1cs_multiply_vec us=29795
+phase=outer_sumcheck us=45406
+phase=inner_sumcheck us=47907
+phase=pcs_open_plain us=16154
+warm_prove_us=293431
+phase=commit_base_plain us=90647
+phase=witness_pcs_commit us=93914
+device_bytes=22997628 global_used_bytes=1313603584 alloc_ms=0.744974 h2d_ms=2.187294 kernel_ms=0.340174 d2h_ms=0.500558
+device_bytes=19621700 global_used_bytes=1311506432 alloc_ms=0.647100 h2d_ms=1.678339 kernel_ms=0.239133 d2h_ms=0.568858
+device_bytes=21386292 global_used_bytes=1313603584 alloc_ms=0.649894 h2d_ms=2.344051 kernel_ms=0.238131 d2h_ms=0.470111
+phase=r1cs_multiply_vec us=31216
+phase=outer_sumcheck us=44525
+phase=inner_sumcheck us=48524
+phase=pcs_open_plain us=15283
+warm_prove_us=275745
+rss_kib=592756
