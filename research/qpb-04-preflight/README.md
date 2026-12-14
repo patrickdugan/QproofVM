@@ -1,0 +1,9 @@
+# QPB-04 enrollment preflight
+
+Base 2976b7d008b090676818c3cac3d464b72f7d5362. The previous two actual Disprove attempts built the pinned upstream crate successfully and stopped during native witness generation. Their failure records remain intact in research/qpb-04/evidence/ci-blocked.json.
+
+This narrower independent experiment executes only the actual constructor and presigning stage on a fresh isolated Core regtest. It terminates the Rust process after producing the setup template. No new fraud witness, settlement transaction, or native payout is attempted. The anchored setup is independently verified through the existing receiver, including actual funding, ECC and SLH approvals, timestamp, cutoff, source-pinned template and depth. A complete valid signature certificate over synthetic statement bytes remains insufficient for settlement admission when the independently validated chain has no corresponding spend. Explicitly test missing enrollment, changed approvals, missing timestamp, cutoff and reorg. The source-derived setup pin and pre-compromise cutoff are independently selected premises. No global absence or mainnet claims.
+
+The existing full native workflow is unchanged; this stacked branch uses a separate workflow whose paths only include the preflight directory. The previous native failure is never replaced by a preflight success. A successful run establishes setup and fail-closed behavior only. It does not qualify the native fraud predicate, full assertion ancestry, permissionless entitlement, or native PQ settlement.
+
+Reproduce using .github/workflows/qpb04-preflight.yml. The same pinned Core, upstream Q-Proof, BitVM and Lean dependencies are used. The builder writes only public setup data to the local orchestration process, and uses temporary cache state. Only sanitized receipts and hashes may be committed. Native results pending CI.
