@@ -1,0 +1,17 @@
+{
+  "milestone": "QPROOF-07",
+  "overall": "GYM_PREPARED_G0_PASS",
+  "tested_source": "7df0715760b102360907b6d9965e77c466dd57e7",
+  "ci": "https://github.com/patrickdugan/QproofVM/actions/runs/49211987059",
+  "gates": {
+    "G0": "PASS",
+    "G1": "NOT_RUN",
+    "G2": "NOT_RUN",
+    "G3": "NOT_RUN",
+    "G4": "NOT_RUN",
+    "G5": "NOT_RUN",
+    "G6": "NOT_RUN"
+  },
+  "qualification": "G0 checks local-chain acquisition only. G4 full custody reorg matrix is still not run.",
+  "native_pq_settlement": false
+}

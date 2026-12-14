@@ -4,6 +4,8 @@ Repository: https://github.com/patrickdugan/QproofVM
 Branch: research/qproof-07-regtest-gym
 Baseline: https://github.com/patrickdugan/QproofVM/tree/7c3a44b6f2891104eef6c090dd787ed2e781fb3d
 Prior verified CI: https://github.com/patrickdugan/QproofVM/actions/runs/49208271283
+Prepared gym tested source: https://github.com/patrickdugan/QproofVM/tree/7df0715760b102360907b6d9965e77c466dd57e7/research/qproof-07
+G0 verified CI: https://github.com/patrickdugan/QproofVM/actions/runs/49211987059 (10/10 Python unit tests, 35/35 actual Core regtest checks; G1-G5 NOT_RUN). Re-run before extending.
 
 Read AGENTS.md, docs/ARCHITECTURE.md, research/qproof-06/REPORT.md and all research/qproof-07 files. Preserve all previous branches, especially research/qproofvm-01 (parallel independent contract-track agent). Do not introduce EspressoVM, a shared BFT/registry, bridge, token or additional consensus service. No mainnet or real funds. CPU only, max four hours; stop on resource or safety gate, publish partials.
 

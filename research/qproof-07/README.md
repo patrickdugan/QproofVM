@@ -18,7 +18,7 @@ python3 -m unittest -v test_chain
 BITCOIND=/path/to/verified/bitcoind python3 gym.py
 ```
 
-CI workflow: `.github/workflows/qproof07-gym.yml`. Initial gym implementation is a preparation milestone; actual integration results must be recorded from CI, separately from the later QPROOF-07 DAG campaign.
+CI workflow: `.github/workflows/qproof07-gym.yml`. G0 smoke passed at tested source 7df0715760b102360907b6d9965e77c466dd57e7 on [Actions run 49211987059](https://github.com/patrickdugan/QproofVM/actions/runs/49211987059): 10/10 stdlib tests, verified Core 31.3 archive and 35/35 actual regtest checks. Both competing branches reached height 105; rollback returned to height 102, extension reached 106. See ci-g0.json for exact log-derived receipt and source blob hashes. G1-G5 are NOT_RUN.
 
 ## Critical compatibility boundary
 
@@ -31,3 +31,7 @@ Local chain facts and off-chain enrollment/conflict facts are independent trust 
 G0 is the scaffold smoke. G1-G5 are the actual campaign gates; G6 is optional. Keep each as PASS/FAIL/BLOCKED/NOT_RUN with exact evidence. Return QPROOF07_REGTEST_DAG_PASS only if G0-G5 pass. Never label the smoke alone as complete QPROOF-07. Bound work to 4 CPU-only hours, isolated chains of at most 256 blocks per scenario, 256 adversarial cases and 4 MiB wire admission. Record skipped gates and useful negative results. No changes to the parallel research/qproofvm-01 branch.
 
 Commit and push results to the named branch and verify remote hashes. Keep only scrubbed receipts, exact commands, dependency versions and test status. No wallet files, temporary datadir, RPC cookie, private keys or production records.
+
+### Additional trust notes
+
+`Snapshot.status` reports whether a confirmed spend was observed for a known historical output. It does not classify script-level spendability, OP_RETURN outputs, coinbase maturity or mempool spends. The native smoke cross-checks a normal wallet-funded output with `gettxout(..., false)`. A stable-tip check is a point-in-time check; use a fresh view or recheck immediately before consuming a current-state verdict. All cryptographic/chain conclusions remain scoped to the locally validated chain; the peer cannot provide its own trust pin. Direct local object interfaces require separate admission checks.
