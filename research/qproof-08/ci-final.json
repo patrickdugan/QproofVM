@@ -1,0 +1,212 @@
+{
+  "tested_source": "c93c8bf63a7b3001fdabd3696329792a100796e4",
+  "baseline": "4a2c43aa2e931d50621c841799794c926365a874",
+  "upstream": "415fe22f85de662fc7afa2a175ae870996ee83dc",
+  "runs": [
+    {
+      "run_id": 49227315417,
+      "job_id": 151442709130,
+      "event": "push",
+      "run_url": "https://github.com/patrickdugan/QproofVM/actions/runs/49227315417",
+      "conclusion": "success",
+      "receipt": {
+        "corrupted_signature_rejected": true,
+        "original_admission_cap": 4194304,
+        "profiles": [
+          {
+            "compact_bytes": 257081,
+            "gzip_compact_bytes": 246451,
+            "gzip_json_bytes": 249649,
+            "json_bytes": 336819,
+            "label": "baseline",
+            "median_decode_ms": 13.677539,
+            "median_encode_ms": 7.788004,
+            "saving_bytes": 79738,
+            "signature_occurrences": 14,
+            "skeleton_bytes": 17833,
+            "standing": 190000,
+            "unique_signatures": 14,
+            "work": 37
+          },
+          {
+            "compact_bytes": 319720,
+            "gzip_compact_bytes": 298093,
+            "gzip_json_bytes": 444155,
+            "json_bytes": 598826,
+            "label": "adversarial",
+            "median_decode_ms": 24.452376,
+            "median_encode_ms": 14.641816,
+            "saving_bytes": 279106,
+            "signature_occurrences": 25,
+            "skeleton_bytes": 29208,
+            "standing": 190000,
+            "unique_signatures": 17,
+            "work": 54
+          }
+        ],
+        "proof_backend": false,
+        "short_signature_preserved": true,
+        "signed_bytes_unchanged": true,
+        "status": "QPROOF08_COMPACT_TRANSPORT_PASS",
+        "transport_rejections": [
+          "empty",
+          "oversize",
+          "magic",
+          "truncation",
+          "trailing",
+          "table count",
+          "skeleton length",
+          "UTF-8",
+          "whitespace",
+          "duplicate object key",
+          "unused record",
+          "duplicate record",
+          "literal full signatures",
+          "invalid reference",
+          "negative reference",
+          "reference amplification"
+        ]
+      },
+      "artifact_metadata": [
+        {
+          "id": 16722958010,
+          "size_in_bytes": 718,
+          "digest": "sha256:f7375fc67dbcd4e6699382d4ef1928b6344ff94dc42774aaf201f3200c7d3144",
+          "expired": false
+        }
+      ],
+      "selected_log_lines": [
+        "2026-12-14T06:29:11.5961657Z Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+        "2026-12-14T06:29:11.7070083Z Ran 10 tests in 0.027s",
+        "2026-12-14T06:29:34.4323238Z # tests 52",
+        "2026-12-14T06:29:34.4323729Z # pass 52",
+        "2026-12-14T06:29:34.4324176Z # fail 0",
+        "2026-12-14T06:29:47.0370116Z # fail 0",
+        "2026-12-14T06:29:57.4954895Z Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+        "2026-12-14T06:30:01.4980250Z   \"lean\": \"Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)\",",
+        "2026-12-14T06:30:01.5001374Z REGTEST_REPLAY_CHECKS_PASSED 14 faults checked",
+        "2026-12-14T06:30:13.6442683Z SHA256 digest of uploaded artifact zip is f7375fc67dbcd4e6699382d4ef1928b6344ff94dc42774aaf201f3200c7d3144"
+      ]
+    },
+    {
+      "run_id": 49227345300,
+      "job_id": 151442806214,
+      "event": "pull_request",
+      "run_url": "https://github.com/patrickdugan/QproofVM/actions/runs/49227345300",
+      "conclusion": "success",
+      "receipt": {
+        "corrupted_signature_rejected": true,
+        "original_admission_cap": 4194304,
+        "profiles": [
+          {
+            "compact_bytes": 257081,
+            "gzip_compact_bytes": 246443,
+            "gzip_json_bytes": 249617,
+            "json_bytes": 336819,
+            "label": "baseline",
+            "median_decode_ms": 10.107333,
+            "median_encode_ms": 6.007875,
+            "saving_bytes": 79738,
+            "signature_occurrences": 14,
+            "skeleton_bytes": 17833,
+            "standing": 190000,
+            "unique_signatures": 14,
+            "work": 37
+          },
+          {
+            "compact_bytes": 319720,
+            "gzip_compact_bytes": 298096,
+            "gzip_json_bytes": 444146,
+            "json_bytes": 598826,
+            "label": "adversarial",
+            "median_decode_ms": 17.852893,
+            "median_encode_ms": 9.741747,
+            "saving_bytes": 279106,
+            "signature_occurrences": 25,
+            "skeleton_bytes": 29208,
+            "standing": 190000,
+            "unique_signatures": 17,
+            "work": 54
+          }
+        ],
+        "proof_backend": false,
+        "short_signature_preserved": true,
+        "signed_bytes_unchanged": true,
+        "status": "QPROOF08_COMPACT_TRANSPORT_PASS",
+        "transport_rejections": [
+          "empty",
+          "oversize",
+          "magic",
+          "truncation",
+          "trailing",
+          "table count",
+          "skeleton length",
+          "UTF-8",
+          "whitespace",
+          "duplicate object key",
+          "unused record",
+          "duplicate record",
+          "literal full signatures",
+          "invalid reference",
+          "negative reference",
+          "reference amplification"
+        ]
+      },
+      "artifact_metadata": [
+        {
+          "id": 16723458244,
+          "size_in_bytes": 715,
+          "digest": "sha256:1850ca023be6faea8e08f4519374fc60fa995b96ca482877a69f0e5e267b6a1c",
+          "expired": false
+        }
+      ],
+      "selected_log_lines": [
+        "2026-12-14T06:29:26.6235005Z Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+        "2026-12-14T06:29:26.6855380Z Ran 10 tests in 0.018s",
+        "2026-12-14T06:29:44.9021521Z # tests 52",
+        "2026-12-14T06:29:44.9022261Z # pass 52",
+        "2026-12-14T06:29:44.9022526Z # fail 0",
+        "2026-12-14T06:29:53.1501927Z # fail 0",
+        "2026-12-14T06:30:01.0767917Z Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+        "2026-12-14T06:30:04.2375481Z   \"lean\": \"Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)\",",
+        "2026-12-14T06:30:04.2400600Z REGTEST_REPLAY_CHECKS_PASSED 14 faults checked",
+        "2026-12-14T06:30:15.6569031Z SHA256 digest of uploaded artifact zip is 1850ca023be6faea8e08f4519374fc60fa995b96ca482877a69f0e5e267b6a1c"
+      ]
+    }
+  ],
+  "tested_blobs": [
+    {
+      "path": ".github/workflows/qproof08-compact.yml",
+      "blob": "ae9c3e131be4adba4b7eea48238ad891b431eb73"
+    },
+    {
+      "path": "research/qproof-07/campaign.ts",
+      "blob": "97e32bce2f401a0b08fadc923e156d73a25e1c42"
+    },
+    {
+      "path": "research/qproof-07/custody.ts",
+      "blob": "e517cf8ab386a74fa0e2c25e895d5e5ce47c6905"
+    },
+    {
+      "path": "research/qproof-07/transport.ts",
+      "blob": "9eb3a5d75d14789e7e3db3be11d65637b7d0cb9c"
+    },
+    {
+      "path": "research/qproof-08/compact-study.ts",
+      "blob": "76e6ec94c58b456baa859b685959d317085ba031"
+    },
+    {
+      "path": "research/qproof-08/compact.ts",
+      "blob": "f734e86be661395315e32ccef32bd6fe34ea4682"
+    },
+    {
+      "path": "research/qproof-08/run.sh",
+      "blob": "2609fb554604652458760c39dd1f0f5278fd591c"
+    },
+    {
+      "path": "research/qproof-08/stage.py",
+      "blob": "b2d3ddfff8df1895bc2061c60d551a962376b592"
+    }
+  ],
+  "artifact_note": "JSON receipts extracted from successful job logs; artifact ZIP digests reported by Actions, ZIP contents not downloaded."
+}
