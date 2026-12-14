@@ -1,0 +1,43 @@
+name: QPROOF-07 isolated chain gym
+on:
+  push:
+    branches: ['research/qproof-07-regtest-gym']
+    paths: ['research/qproof-07/**', '.github/workflows/qproof07-gym.yml']
+  pull_request:
+    paths: ['research/qproof-07/**', '.github/workflows/qproof07-gym.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gym:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Stdlib chain fixture tests
+        working-directory: research/qproof-07
+        run: |
+          python3 --version
+          python3 -m unittest -v test_chain
+      - name: Download pinned Bitcoin Core 31.3
+        run: |
+          set -euo pipefail
+          archive=bitcoin-31.3-x86_64-linux-gnu.tar.gz
+          curl --fail --location --retry 3 "https://bitcoincore.org/bin/bitcoin-core-31.3/$archive" -o "$RUNNER_TEMP/$archive"
+          echo "864a06a5106e437a1b87b3c048cd7f14ee6140555262aae9d0e9e3b7bea87568  $RUNNER_TEMP/$archive" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+          echo "BITCOIND=$RUNNER_TEMP/bitcoin-31.3/bin/bitcoind" >> "$GITHUB_ENV"
+      - name: Run actual isolated Core chain smoke
+        run: |
+          set -euo pipefail
+          mkdir -p run-receipts
+          python3 research/qproof-07/gym.py | tee run-receipts/qproof07-gym.json
+      - name: Retain sanitized receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qproof07-gym-receipt
+          path: run-receipts/
+          if-no-files-found: ignore
