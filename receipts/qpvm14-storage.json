@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "checks": 23,
+  "limitations": [
+    "symbolic signatures, real POSIX writes",
+    "serialized nonrollback local storage; no global revocation"
+  ]
+}

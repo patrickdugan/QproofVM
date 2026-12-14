@@ -2,7 +2,7 @@
 
 ## Status
 
-REFERENCE_MODEL_PASS (186 checks). Storage and real-signature/native transport are submitted to CI. This is a separate candidate-authorization relation, starting from QPVM-13 at 649acea379b8867639ee5a0401dcda2e448a84cf. It does not change the existing SLH-root-signed rotation or registration verifier. QproofVM remains independent of EspressoVM and auxiliary consensus. All keys and funds used here are public synthetic fixtures on isolated regtest.
+REFERENCE_MODEL_PASS / STORAGE_PASS / NATIVE_GRANT_EVIDENCE_PASS. All 261 new checks and the complete earlier QPVM suite passed. This is a separate candidate-authorization relation, starting from QPVM-13 at 649acea379b8867639ee5a0401dcda2e448a84cf. It does not change the existing SLH-root-signed rotation or registration verifier. QproofVM remains independent of EspressoVM and auxiliary consensus. All keys and funds used here are public synthetic fixtures on isolated regtest.
 
 ## 1. Scope and trust contract
 
@@ -55,3 +55,33 @@ node settlement/lifecycle-grant-regtest.cjs upstream-q-proof/explorer/dist/recei
 ```
 
 Use the existing exact upstream bundle and Core 31.3 binary pins. Native payout authorization under complete ECC compromise, response-dependent penalties, production enrollment and protected state custody remain unresolved.
+
+## 5. Verified results
+
+[Full CI run 49234200365](https://github.com/patrickdugan/QproofVM/actions/runs/49234200365) passed at tested source 7316dc59eabd77846bd92fe7a1955d9a2cce7f6f. Every earlier native campaign QPVM-03 through QPVM-13 passed again.
+
+| New gate | Checks |
+|---|---:|
+| Scoped authorization model | 186 |
+| POSIX archive and candidate guard | 23 |
+| Real SLH/LMS and native Core 31.3 | 52 |
+| Total | 261 |
+
+A genuine SLH-DSA grant pinned one generation and exact old-key retirement proof. Its canonical descriptor occupied 931 bytes and the raw root signature 17,088 bytes; the separate old-key proof was 2,772 bytes. The hot verification of one eligible choice under the already authenticated grant used zero new root signature checks and five LMS verification calls (one delegated choice check plus the old-key proof rechecks). This is not the entire local guard cost or a new root-independent adoption protocol.
+
+| Native carrier | Payload | Mined size |
+|---|---:|---:|
+| Approved choice | 1,388 B | 1,524 vB |
+| Conflicting choice, outside window | 1,388 B | 1,525 vB |
+| Portable delegated conflict proof | 2,804 B | 2,941 vB |
+| Root revocation | 17,124 B | 17,261 vB |
+
+The native grant's publication window began after height 111 and ended at 113, depth two. The approved candidate appeared at height 112 and became ready at 114. The separate competing choice at 115 (outside the publication window) caused DELEGATED_CHOICE_CONFLICT. Orphaning that block and reopening the archive did not clear the conflict. An independent client missing the observation still accepted the available candidate, then froze upon receipt of the mined portable proof on a replacement branch. A separate root-revocation carrier likewise blocked an initially clean observer, and retained revocation survived orphaning. Actual counterfactual same-slot signatures, including ineligible and foreign-grant records, demonstrated retirement. The original root journal independently blocked this mode after observing a root-signed extension and then a full root-level fork. The original parent remained unspent and the adopted generation remained zero.
+
+The comparison against actual fully root-signed alternatives retained the 71,288-byte QPF2 and 34,308-byte QPK3 measurements. The 2,804-byte delegated proof is 96.07% smaller than the full QPF2 size, conditional on the pre-established grant, prior evidence and distinct candidate-authorization relation. It is not a lossless compression of a root-level fork proof. No legacy signature or native-spend requirement was removed. The proof of old-key reuse and root grant are available off-chain in the synthetic receipt.
+
+The downloaded 36-file artifact 16725349225 matched SHA-256 `2fd05bbdce4fa1033c64b7d6788b716fa79fd77cd1f2aa3fbd34bf64c9467239` (359,674 bytes). ZIP integrity and all PASS statuses were independently checked. Per-file SHA-256 and Git blob IDs are in [qpvm14-ci.json](../receipts/qpvm14-ci.json), with [model](../receipts/qpvm14-model.json), [storage](../receipts/qpvm14-storage.json) and [native](../receipts/qpvm14-core.json) receipts. Previous source and historical receipts are preserved.
+
+## Next gate
+
+QPVM-15 should specify and test a distinct successor-authorization mode under a pinned grant, so that a verified delegated choice can authorize the new registration key without fabricating a legacy root-signed delegation. Require explicit adoption approval, verified canonical parent state, the original root fork latch, monotone retained grant conflicts/revocations and historical key exclusions. Demonstrate that cross-mode and grant-scope conflicts halt safely. Preserve legacy root-signed registration and compare complete setup, adoption and dispute costs. Native payout authorization remains a separate unresolved gate.

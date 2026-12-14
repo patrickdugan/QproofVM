@@ -1,0 +1,97 @@
+{
+  "status": "PASS",
+  "chain": "regtest",
+  "core_version": 310300,
+  "checks": 37,
+  "check_labels": [
+    "pinned upstream browser bundle",
+    "pinned prior real-signature receipt",
+    "actual shared LMS retirement proof",
+    "legacy full verification root signature calls g=1",
+    "verified cache construction root signature calls g=1",
+    "two newly verified root signatures g=1",
+    "full authentic proof reconstructed g=1",
+    "exact proof ID and length g=1",
+    "historical QPVM-12 exact conflict",
+    "missing known arm is unavailable",
+    "actual altered SLH rotation signature rejected",
+    "legacy full verification root signature calls g=2",
+    "verified cache construction root signature calls g=2",
+    "two newly verified root signatures g=2",
+    "full authentic proof reconstructed g=2",
+    "exact proof ID and length g=2",
+    "new real generation-two proof includes full prior reuse prefix",
+    "later verified cache still accepts earlier fork",
+    "isolated regtest",
+    "known arm locally verified as observed history",
+    "observation does not adopt arm",
+    "prior retirement retained independently",
+    "carrier signed 1",
+    "native relay 1",
+    "mined exact fragment 1",
+    "partial transport does not freeze",
+    "carrier signed 0",
+    "native relay 0",
+    "mined exact fragment 0",
+    "mined bytes alone do not supply known arm",
+    "complete authenticated transport freezes",
+    "orphan removes active fragment availability",
+    "fork freeze survives orphan and restart",
+    "retirement survives and no adoption",
+    "existing guard remains frozen",
+    "mined bytes alone do not supply known arm",
+    "duplicate proof cannot clear freeze"
+  ],
+  "historical_receipt_blob": "37c6b6f242196bdba6744602d2700f45c7f302d9",
+  "historical_evidence_id": "dfc5c84bf923cef282f3d9a7e64c3148ba64439e2471318a26f732dda8803ef5",
+  "crypto": [
+    {
+      "generation": 1,
+      "qpf2_bytes": 71288,
+      "qpk3_bytes": 34308,
+      "full_validate_slh_calls": 7,
+      "cache_build_slh_calls": 3,
+      "encode_slh_calls": 2,
+      "decode_slh_calls": 2
+    },
+    {
+      "generation": 2,
+      "qpf2_bytes": 105527,
+      "qpk3_bytes": 34308,
+      "full_validate_slh_calls": 13,
+      "cache_build_slh_calls": 5,
+      "encode_slh_calls": 2,
+      "decode_slh_calls": 2
+    }
+  ],
+  "transport": {
+    "payload_bytes": 34456,
+    "fragments": 2,
+    "actual_vsize": 34719,
+    "root": "80c32440752274b56a4e5ac210fe18c9e194be57a9b07b6349d0ec9987f12fcc",
+    "carriers": [
+      {
+        "index": 1,
+        "txid": "e703f16fc3154536194bf1b3750e1a6d0096690a631a5378f80d536a4ff33e7f",
+        "height": 106,
+        "payload_bytes": 10382,
+        "vsize": 10519
+      },
+      {
+        "index": 0,
+        "txid": "2b4ea4d09740a8fa0c4997b160d6de632d8b3d0c35abe05daf26d9a16af76cbd",
+        "height": 107,
+        "payload_bytes": 24074,
+        "vsize": 24200
+      }
+    ],
+    "late_after_orphan": "LIFECYCLE_FORK",
+    "retirement_after_orphan": "LMS_KEY_RETIRED"
+  },
+  "limitations": [
+    "public synthetic identities and historical evidence transported on fresh isolated regtest",
+    "known-arm cache requires locally verified signed history; no proof of unavailable arms",
+    "two SLH calls are hot decoding only; durable journal still fully replays",
+    "no native payout guarantee or new delegated lifecycle authority"
+  ]
+}

@@ -81,3 +81,7 @@ Upstream inspiration: [David Chaum's Q-Proof](https://github.com/timechainimmort
 ## QPVM-13
 
 [QPVM-13: locally verified known-arm fork transport](QPVM-13.md). 112 new checks passed. Conditional QPK3 transmits 34,308 bytes given the verified local arm and 37,080 with separate reuse evidence. Full CI and actual isolated native transport passed; the full signed proof and durable journal remain the authority.
+
+## QPVM-14
+
+[Scoped lifecycle authorization grants](QPVM-14.md): 261 checks passed. Genuine root-authorized 1,388-byte lifecycle candidate carriers, 2,804-byte delegated conflict evidence and independent root revocation. The new authorization relation leaves legacy adoption and native payout constraints unchanged.
