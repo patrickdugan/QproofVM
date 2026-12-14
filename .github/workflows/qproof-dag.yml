@@ -1,0 +1,42 @@
+name: QproofVM upstream DAG integration
+on:
+  push:
+    branches: ['research/qproof-04-custody-dag', main, 'research/qproofvm-01']
+  pull_request:
+    paths: ['research/qproof-04/**', '.github/workflows/qproof-dag.yml']
+permissions:
+  contents: read
+jobs:
+  upstream-dag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: timechainimmortality/q-proof
+          ref: 415fe22f85de662fc7afa2a175ae870996ee83dc
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Pin upstream and install locked dependencies
+        run: |
+          test "$(git -C upstream rev-parse HEAD)" = 415fe22f85de662fc7afa2a175ae870996ee83dc
+          node --version
+          npm ci --prefix upstream/core --ignore-scripts --no-audit --no-fund
+          npm ci --prefix upstream/cloud --ignore-scripts --no-audit --no-fund
+      - name: Run upstream core tests
+        working-directory: upstream/core
+        run: npm test
+      - name: Stage independent adapter and run real-crypto synthetic DAG tests
+        run: |
+          cp research/qproof-04/dag.ts upstream/core/qproofvm-dag.ts
+          cp research/qproof-04/dag.test.ts upstream/core/qproofvm-dag.test.ts
+          cd upstream/core
+          printf '%s\n' '{"extends":"./tsconfig.json","include":["qproofvm-dag.ts","qproofvm-dag.test.ts"]}' > tsconfig.qproofvm.json
+          ./node_modules/.bin/tsc --project tsconfig.qproofvm.json --noEmit
+          QPROOF_TEST_ALG=SLH-DSA-SHA2-128f node --import tsx --test qproofvm-dag.test.ts

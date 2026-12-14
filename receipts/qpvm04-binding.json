@@ -1,0 +1,85 @@
+{
+  "status": "PASS",
+  "checks": 70,
+  "groups": {
+    "raw": 35,
+    "checked": 35
+  },
+  "modes": {
+    "raw": {
+      "plan_hash": "2d6aaa1f59262fba69f555b682b8816c055c7a208eea0c0a16070fd6e424edae",
+      "trace_root": "441ff7a11e6dd761941e0a7663ecb71641a436dfab0664189873fac87c5448e2",
+      "outputs": 7,
+      "fraud_outputs": 3,
+      "equivocation_outputs": 4,
+      "wrong_trace_proofs": [
+        {
+          "index": 0,
+          "lane": "byte",
+          "vout": 10,
+          "witness_items": 9
+        },
+        {
+          "index": 1,
+          "lane": "byte",
+          "vout": 9,
+          "witness_items": 9
+        }
+      ],
+      "high_trace_proofs": [
+        {
+          "index": 1,
+          "lane": "byte",
+          "vout": 9
+        },
+        {
+          "index": 2,
+          "lane": "byte",
+          "vout": 8
+        }
+      ],
+      "equivocation_vout": 6
+    },
+    "checked": {
+      "plan_hash": "14021d14763d0a75d361b31662ae9e69cb61cdcdc1ff657d0620cba5ea0cb212",
+      "trace_root": "441ff7a11e6dd761941e0a7663ecb71641a436dfab0664189873fac87c5448e2",
+      "outputs": 8,
+      "fraud_outputs": 4,
+      "equivocation_outputs": 4,
+      "wrong_trace_proofs": [
+        {
+          "index": 0,
+          "lane": "byte",
+          "vout": 11,
+          "witness_items": 13
+        },
+        {
+          "index": 1,
+          "lane": "low",
+          "vout": 10,
+          "witness_items": 13
+        }
+      ],
+      "high_trace_proofs": [
+        {
+          "index": 1,
+          "lane": "high",
+          "vout": 9
+        },
+        {
+          "index": 2,
+          "lane": "byte",
+          "vout": 8
+        }
+      ],
+      "equivocation_vout": 6
+    }
+  },
+  "limitations": [
+    "actual upstream SLH-DSA signatures with synthetic Q-Proof enrollment and synthetic local funding view",
+    "local manifest, prior state, standing and canonical funding view must be established independently",
+    "locally pinned plan certificate; initial pin selection and cross-epoch key lifecycle remain external",
+    "full publication required; no interactive bisection or native payout authorization",
+    "native Script authenticates slot openings, not the external SLH-DSA/Merkle transcript"
+  ]
+}

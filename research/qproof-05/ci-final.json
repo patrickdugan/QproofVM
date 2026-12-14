@@ -1,0 +1,108 @@
+{
+  "commit": "d086d8751c7cf6131e4f847a1181bbd01c5e0d17",
+  "upstream": "415fe22f85de662fc7afa2a175ae870996ee83dc",
+  "run_id": 49207504960,
+  "run_url": "https://github.com/patrickdugan/QproofVM/actions/runs/49207504960",
+  "conclusion": "success",
+  "lean": {
+    "job_id": 151379223013,
+    "version": "4.19.0",
+    "theorems": 6,
+    "axioms": [
+      "propext"
+    ],
+    "log": [
+      "2026-12-14T03:45:30.0603107Z Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+      "2026-12-14T03:45:30.5111093Z 'QproofVM.Projection.readAll_eq' depends on axioms: [propext]",
+      "2026-12-14T03:45:30.5111828Z 'QproofVM.Projection.replay_eq' depends on axioms: [propext]",
+      "2026-12-14T03:45:30.5112229Z 'QproofVM.Projection.irrelevant_update' depends on axioms: [propext]",
+      "2026-12-14T03:45:30.5112727Z 'QproofVM.Projection.readAll_missing' depends on axioms: [propext]",
+      "2026-12-14T03:45:30.5113275Z 'QproofVM.Projection.replay_missing_first' depends on axioms: [propext]",
+      "2026-12-14T03:45:30.5113728Z 'QproofVM.Projection.replay_missing' depends on axioms: [propext]"
+    ]
+  },
+  "dag": {
+    "job_id": 151379223234,
+    "upstream_core_pass": 52,
+    "upstream_core_fail": 0,
+    "strict_typescript": "pass",
+    "integration_pass": 1,
+    "integration_fail": 0,
+    "result": {
+      "status": "PASS_SYNTHETIC_PROJECTION",
+      "algorithm": "SLH-DSA-SHA2-128f",
+      "root_format": "qproof-output-v5",
+      "first_standing": [
+        100,
+        100,
+        0
+      ],
+      "second_standing": [
+        195,
+        5
+      ],
+      "third_standing": [
+        190
+      ],
+      "burn": 10,
+      "receipt_fingerprint_chars": 128,
+      "link_depth": 3,
+      "cache": {
+        "verifiedLinks": 3,
+        "memoizedOutpoints": 9
+      },
+      "projection": {
+        "full": {
+          "roots": 4,
+          "records": 8,
+          "links": 4,
+          "bytes": 404050
+        },
+        "sparse": {
+          "roots": 3,
+          "records": 6,
+          "links": 3,
+          "bytes": 332453
+        },
+        "reduction_bytes": 71597,
+        "proof_id_chars": 96
+      },
+      "real_bitcoin_consensus": false
+    },
+    "log": [
+      "2026-12-14T03:45:32.5736763Z node: v22.16.0",
+      "2026-12-14T03:45:32.6039771Z v22.16.0",
+      "2026-12-14T03:45:52.3897090Z # tests 52",
+      "2026-12-14T03:45:52.3897489Z # pass 52",
+      "2026-12-14T03:45:52.3897676Z # fail 0",
+      "2026-12-14T03:45:52.3898067Z # skipped 0",
+      "2026-12-14T03:45:52.3898472Z # duration_ms 12729.02793",
+      "2026-12-14T03:45:52.3999559Z ./node_modules/.bin/tsc --project tsconfig.qproofvm.json --noEmit",
+      "2026-12-14T03:45:59.3143855Z # {\"status\":\"PASS_SYNTHETIC_PROJECTION\",\"algorithm\":\"SLH-DSA-SHA2-128f\",\"root_format\":\"qproof-output-v5\",\"first_standing\":[100,100,0],\"second_standing\":[195,5],\"third_standing\":[190],\"burn\":10,\"receipt_fingerprint_chars\":128,\"link_depth\":3,\"cache\":{\"verifiedLinks\":3,\"memoizedOutpoints\":9},\"projection\":{\"full\":{\"roots\":4,\"records\":8,\"links\":4,\"bytes\":404050},\"sparse\":{\"roots\":3,\"records\":6,\"links\":3,\"bytes\":332453},\"reduction_bytes\":71597,\"proof_id_chars\":96},\"real_bitcoin_consensus\":false}",
+      "2026-12-14T03:45:59.3169994Z ok 1 - pinned Type B receipts, real recipient bindings and joint DAG authorization",
+      "2026-12-14T03:45:59.3352304Z # tests 1",
+      "2026-12-14T03:45:59.3353941Z # pass 1",
+      "2026-12-14T03:45:59.3354386Z # fail 0",
+      "2026-12-14T03:45:59.3356142Z # skipped 0",
+      "2026-12-14T03:45:59.3357296Z # duration_ms 6697.351826"
+    ]
+  },
+  "tested_blobs": [
+    {
+      "path": ".github/workflows/qproof-projection.yml",
+      "blob": "95f02780b8f0029cc62ba6a65a5e52fed9bb7d54"
+    },
+    {
+      "path": "Lean/Projection.lean",
+      "blob": "9324780194318c96d734e13a4d49f8c632ab6250"
+    },
+    {
+      "path": "research/qproof-05/dag.test.ts",
+      "blob": "a302aa612c9d0db2aad26c6456cad95470212883"
+    },
+    {
+      "path": "research/qproof-05/dag.ts",
+      "blob": "199fe521b1f79e3bcbd6d78d891ea7b1ec32c107"
+    }
+  ]
+}

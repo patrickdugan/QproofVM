@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "checks": 3671,
+  "proof_cases": 555,
+  "timing_grid_cases": 288,
+  "max_members": 256,
+  "single_member_payload_bytes": 69,
+  "two_member_payload_bytes": 101,
+  "max_payload_bytes": 325,
+  "full_signed_body_payload_bytes": 17293,
+  "limitations": [
+    "reference uses mock signature oracle",
+    "pre-agreed signed allowlist and policy required",
+    "finite preauthorized bodies, no open-ended delegation",
+    "ticket authentication is client-side; underlying body may be withheld",
+    "no native payout guarantee"
+  ]
+}

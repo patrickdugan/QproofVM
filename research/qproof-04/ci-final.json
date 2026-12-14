@@ -1,0 +1,73 @@
+{
+  "commit": "7fcbf0a46f9f3f9c094d579d9fdc84eb9b52dd46",
+  "upstream": "415fe22f85de662fc7afa2a175ae870996ee83dc",
+  "run_id": 49191512387,
+  "job_id": 151327572738,
+  "conclusion": "success",
+  "run_url": "https://github.com/patrickdugan/QproofVM/actions/runs/49191512387",
+  "strict_typescript": "pass",
+  "upstream_core": {
+    "pass": 52,
+    "fail": 0
+  },
+  "dag": {
+    "pass": 1,
+    "fail": 0,
+    "result": {
+      "status": "PASS_SYNTHETIC_UPSTREAM_DAG",
+      "algorithm": "SLH-DSA-SHA2-128f",
+      "root_format": "qproof-output-v5",
+      "first_standing": [
+        100,
+        100,
+        0
+      ],
+      "second_standing": [
+        195,
+        5
+      ],
+      "third_standing": [
+        190
+      ],
+      "burn": 10,
+      "receipt_fingerprint_chars": 128,
+      "link_depth": 3,
+      "cache": {
+        "verifiedLinks": 3,
+        "memoizedOutpoints": 9
+      },
+      "real_bitcoin_consensus": false
+    }
+  },
+  "tested_blobs": [
+    {
+      "path": ".github/workflows/qproof-dag.yml",
+      "blob": "d882610f8f9c8f95c315e75c737cac277f524dc5"
+    },
+    {
+      "path": "research/qproof-04/dag.test.ts",
+      "blob": "5893c44a6f8c14cacce25c3c2c27b6efadb68e5f"
+    },
+    {
+      "path": "research/qproof-04/dag.ts",
+      "blob": "e1979e93eced1ebac31f5f4c1bc790d52f6dbf2b"
+    }
+  ],
+  "selected_log_lines": [
+    "2026-12-14T01:24:49.2709904Z node: v22.16.0",
+    "2026-12-14T01:24:49.3136457Z v22.16.0",
+    "2026-12-14T01:25:10.1637043Z # tests 52",
+    "2026-12-14T01:25:10.1637404Z # pass 52",
+    "2026-12-14T01:25:10.1637582Z # fail 0",
+    "2026-12-14T01:25:10.1637960Z # skipped 0",
+    "2026-12-14T01:25:10.1638351Z # duration_ms 12872.117433",
+    "2026-12-14T01:25:10.1775066Z ./node_modules/.bin/tsc --project tsconfig.qproofvm.json --noEmit",
+    "2026-12-14T01:25:14.3866302Z # {\"status\":\"PASS_SYNTHETIC_UPSTREAM_DAG\",\"algorithm\":\"SLH-DSA-SHA2-128f\",\"root_format\":\"qproof-output-v5\",\"first_standing\":[100,100,0],\"second_standing\":[195,5],\"third_standing\":[190],\"burn\":10,\"receipt_fingerprint_chars\":128,\"link_depth\":3,\"cache\":{\"verifiedLinks\":3,\"memoizedOutpoints\":9},\"real_bitcoin_consensus\":false}",
+    "2026-12-14T01:25:14.3902258Z ok 1 - pinned Type B receipts, real recipient bindings and joint DAG authorization",
+    "2026-12-14T01:25:14.4116811Z # tests 1",
+    "2026-12-14T01:25:14.4119581Z # pass 1",
+    "2026-12-14T01:25:14.4120658Z # fail 0",
+    "2026-12-14T01:25:14.4122644Z # skipped 0",
+    "2026-12-14T01:25:14.4124796Z # duration_ms 3967.516164"
+  ]
+}

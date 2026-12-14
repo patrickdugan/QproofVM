@@ -1,0 +1,79 @@
+{
+  "status": "PASS",
+  "checks": 77060,
+  "arguments": 256,
+  "lookup_cases": 65536,
+  "full_predicate_cases": 11264,
+  "max_bytes": 3429,
+  "max_ops": 193,
+  "min_ops": 193,
+  "max_sampled_fixture_vsize": 1041,
+  "cases": [
+    {
+      "arg": 0,
+      "bytes": 3429,
+      "opcount": 193,
+      "fixture_vsize": 1041
+    },
+    {
+      "arg": 1,
+      "bytes": 3429,
+      "opcount": 193,
+      "fixture_vsize": 1041
+    },
+    {
+      "arg": 15,
+      "bytes": 3429,
+      "opcount": 193,
+      "fixture_vsize": 1040
+    },
+    {
+      "arg": 16,
+      "bytes": 3429,
+      "opcount": 193,
+      "fixture_vsize": 1041
+    },
+    {
+      "arg": 17,
+      "bytes": 3429,
+      "opcount": 193,
+      "fixture_vsize": 1041
+    },
+    {
+      "arg": 63,
+      "bytes": 3429,
+      "opcount": 193,
+      "fixture_vsize": 1041
+    },
+    {
+      "arg": 127,
+      "bytes": 3429,
+      "opcount": 193,
+      "fixture_vsize": 1041
+    },
+    {
+      "arg": 128,
+      "bytes": 3429,
+      "opcount": 193,
+      "fixture_vsize": 1041
+    },
+    {
+      "arg": 129,
+      "bytes": 3429,
+      "opcount": 193,
+      "fixture_vsize": 1041
+    },
+    {
+      "arg": 254,
+      "bytes": 3429,
+      "opcount": 193,
+      "fixture_vsize": 1040
+    },
+    {
+      "arg": 255,
+      "bytes": 3429,
+      "opcount": 193,
+      "fixture_vsize": 1040
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "checks": 27,
+  "limitations": [
+    "mock signatures; real cryptography in native suite",
+    "serialized trusted POSIX filesystem; no disk rollback or global consensus"
+  ]
+}

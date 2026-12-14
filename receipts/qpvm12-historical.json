@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "fixture_commit": "6ad9ee0e5a0014d8c0390b0982f9514a8e8ed85a",
+  "fixture_blob": "1a5403480e0a7b9240031524b9cf2438c8d4ea58",
+  "evidence_id": "3d8f2410927d4530f933144ea2b4b5fe855b24a343525a6f4a5d3e9ae166ecc5",
+  "json_bytes": 104371,
+  "binary_bytes": 71288,
+  "fragment_root": "8ba8590bbe6ab345cf76a5129dde148c0489cccb7fa834cdb6053c3c082ef4c9",
+  "fragment_count": 3,
+  "fragment_payload_bytes": [
+    24106,
+    24106,
+    23394
+  ],
+  "exact_roundtrip": true,
+  "actual_lms_and_slh_verification": true
+}

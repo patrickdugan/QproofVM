@@ -1,0 +1,154 @@
+name: QPVM reference and isolated Core regtest
+on:
+  push:
+    branches: [main, research/qproofvm-01, research/qpvm-13]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qpvm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact upstream fixture
+        run: |
+          set -euo pipefail
+          mkdir -p run-receipts
+          curl --fail --location --retry 3 'https://raw.githubusercontent.com/timechainimmortality/q-proof/415fe22f85de662fc7afa2a175ae870996ee83dc/explorer/dist/receipt-verifier.js' -o /tmp/qpvm-upstream.js
+          test "$(git hash-object /tmp/qpvm-upstream.js)" = e1f2b963f4f2497b9db97cd1c4bed5f394ed8434
+      - name: Reproduce deterministic receipts
+        run: |
+          set -euo pipefail
+          node --version
+          node model/test.cjs
+          node qpvm/test.cjs /tmp/qpvm-upstream.js > run-receipts/qpvm02.json
+          diff -u receipts/qpvm02.json run-receipts/qpvm02.json
+          node settlement/test.cjs > run-receipts/qpvm03-reference.json
+          diff -u receipts/qpvm03-reference.json run-receipts/qpvm03-reference.json
+          node settlement/bridge.cjs /tmp/qpvm-upstream.js > run-receipts/qpvm03-bridge.json
+          diff -u receipts/qpvm03-bridge.json run-receipts/qpvm03-bridge.json
+          node settlement/dynamic-test.cjs > run-receipts/qpvm04-reference.json
+          diff -u receipts/qpvm04-reference.json run-receipts/qpvm04-reference.json
+          node settlement/compact.cjs > run-receipts/qpvm05-compact.json
+          diff -u receipts/qpvm05-compact.json run-receipts/qpvm05-compact.json
+          node settlement/interactive.cjs > run-receipts/qpvm05-localization.json
+          diff -u receipts/qpvm05-localization.json run-receipts/qpvm05-localization.json
+          node settlement/root-audit.cjs > run-receipts/qpvm06-root-model.json
+          diff -u receipts/qpvm06-root-model.json run-receipts/qpvm06-root-model.json
+          node settlement/audit-clock.cjs > run-receipts/qpvm06-clock.json
+          diff -u receipts/qpvm06-clock.json run-receipts/qpvm06-clock.json
+          node settlement/compact-wire.cjs > run-receipts/qpvm07-wire.json
+          diff -u receipts/qpvm07-wire.json run-receipts/qpvm07-wire.json
+          node settlement/plan-pin.cjs > run-receipts/qpvm07-pin.json
+          diff -u receipts/qpvm07-pin.json run-receipts/qpvm07-pin.json
+          node settlement/ticket-pin.cjs > run-receipts/qpvm08-ticket.json
+          diff -u receipts/qpvm08-ticket.json run-receipts/qpvm08-ticket.json
+          node settlement/lms-test.cjs vectors > run-receipts/qpvm09-vectors.json
+          diff -u receipts/qpvm09-vectors.json run-receipts/qpvm09-vectors.json
+          node settlement/lms-registration.cjs > run-receipts/qpvm09-registration.json
+          diff -u receipts/qpvm09-registration.json run-receipts/qpvm09-registration.json
+          node settlement/lms-test.cjs | tee run-receipts/qpvm09-slots.json
+          node settlement/lms-ledger.cjs | tee run-receipts/qpvm09-ledger.json
+          node settlement/lms-retirement-test.cjs > run-receipts/qpvm10-policy.json
+          diff -u receipts/qpvm10-policy.json run-receipts/qpvm10-policy.json
+          node settlement/lms-retirement-test.cjs storage | tee run-receipts/qpvm10-storage.json
+          node settlement/lms-sync-test.cjs > run-receipts/qpvm11-model.json
+          diff -u receipts/qpvm11-model.json run-receipts/qpvm11-model.json
+          node settlement/lms-sync-test.cjs storage | tee run-receipts/qpvm11-storage.json
+          node settlement/lifecycle-wire-test.cjs > run-receipts/qpvm12-model.json
+          diff -u receipts/qpvm12-model.json run-receipts/qpvm12-model.json
+      - name: Verify signed dynamic slot plan and transcript
+        run: |
+          set -euo pipefail
+          node settlement/binding-test.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm04-binding.json
+          diff -u receipts/qpvm04-binding.json run-receipts/qpvm04-binding.json
+      - name: Fetch hash-pinned Core 31.3 binary
+        run: |
+          set -euo pipefail
+          # Matching Guix build manifests: fanquake, achow101 and Sjors,
+          # bitcoin-core/guix.sigs@60f2aedd4bc988f491aea0f0436bd59fa8661ebc.
+          archive=bitcoin-31.3-x86_64-linux-gnu.tar.gz
+          curl --fail --location --retry 3 "https://bitcoincore.org/bin/bitcoin-core-31.3/$archive" -o "/tmp/$archive"
+          echo "864a06a5106e437a1b87b3c048cd7f14ee6140555262aae9d0e9e3b7bea87568  /tmp/$archive" | sha256sum --check
+          tar -xzf "/tmp/$archive" -C /tmp
+          /tmp/bitcoin-31.3/bin/bitcoind --version
+      - name: Execute isolated Bitcoin Core regtest
+        env:
+          BITCOIND: /tmp/bitcoin-31.3/bin/bitcoind
+          BITCOIN_CLI: /tmp/bitcoin-31.3/bin/bitcoin-cli
+        run: |
+          set -euo pipefail
+          node settlement/regtest.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm03-core.json
+      - name: Execute dynamic commitment regtest
+        env:
+          BITCOIND: /tmp/bitcoin-31.3/bin/bitcoind
+          BITCOIN_CLI: /tmp/bitcoin-31.3/bin/bitcoin-cli
+        run: |
+          set -euo pipefail
+          node settlement/dynamic-regtest.cjs | tee run-receipts/qpvm04-core.json
+      - name: Execute signed-plan compact dispute on native regtest
+        env:
+          BITCOIND: /tmp/bitcoin-31.3/bin/bitcoind
+          BITCOIN_CLI: /tmp/bitcoin-31.3/bin/bitcoin-cli
+        run: |
+          set -euo pipefail
+          node settlement/interactive-regtest.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm05-core.json
+      - name: Execute reconvergent trace audit and publication deadlines on regtest
+        env:
+          BITCOIND: /tmp/bitcoin-31.3/bin/bitcoind
+          BITCOIN_CLI: /tmp/bitcoin-31.3/bin/bitcoin-cli
+        run: |
+          set -euo pipefail
+          node settlement/root-regtest.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm06-core.json
+      - name: Execute canonical registration and compact audit on isolated regtest
+        env:
+          BITCOIND: /tmp/bitcoin-31.3/bin/bitcoind
+          BITCOIN_CLI: /tmp/bitcoin-31.3/bin/bitcoin-cli
+        run: |
+          set -euo pipefail
+          node settlement/pin-regtest.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm07-core.json
+      - name: Execute signed allowlist ticket registration on isolated regtest
+        env:
+          BITCOIND: /tmp/bitcoin-31.3/bin/bitcoind
+          BITCOIN_CLI: /tmp/bitcoin-31.3/bin/bitcoin-cli
+        run: |
+          set -euo pipefail
+          node settlement/ticket-regtest.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm08-core.json
+      - name: Execute delegated LMS registration on isolated regtest
+        env:
+          BITCOIND: /tmp/bitcoin-31.3/bin/bitcoind
+          BITCOIN_CLI: /tmp/bitcoin-31.3/bin/bitcoin-cli
+        run: |
+          set -euo pipefail
+          node settlement/lms-regtest.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm09-core.json
+      - name: Execute persistent LMS retirement and recovery on isolated regtest
+        env:
+          BITCOIND: /tmp/bitcoin-31.3/bin/bitcoind
+          BITCOIN_CLI: /tmp/bitcoin-31.3/bin/bitcoin-cli
+        run: |
+          set -euo pipefail
+          node settlement/lms-retirement-regtest.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm10-core.json
+      - name: Execute verified LMS evidence exchange and signed lineage conflict on regtest
+        env:
+          BITCOIND: /tmp/bitcoin-31.3/bin/bitcoind
+          BITCOIN_CLI: /tmp/bitcoin-31.3/bin/bitcoin-cli
+        run: |
+          set -euo pipefail
+          node settlement/lms-sync-regtest.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm11-core.json
+      - name: Execute compact fork proof and approved recovery publication on regtest
+        env:
+          BITCOIND: /tmp/bitcoin-31.3/bin/bitcoind
+          BITCOIN_CLI: /tmp/bitcoin-31.3/bin/bitcoin-cli
+        run: |
+          set -euo pipefail
+          node settlement/lifecycle-wire-regtest.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm12-core.json
+      - name: Retain public synthetic receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qpvm12-receipts
+          path: run-receipts/
+          if-no-files-found: ignore

@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "checks": 65378,
+  "arbitrary_nonempty_patterns": 16369,
+  "single_mismatch_patterns": 32640,
+  "max_splits_through_13": 4,
+  "worst_splits_255": 8,
+  "worst_state_openings_255": 4,
+  "worst_total_responses_255": 12
+}

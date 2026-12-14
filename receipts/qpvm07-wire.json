@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "checks": 7924,
+  "groups": {
+    "codec": 7262,
+    "timing": 662
+  },
+  "opening_codec_cases": 2304,
+  "split_codec_cases": 2048,
+  "timing_grid_cases": 660,
+  "max_batch": 32,
+  "sample_single_request_bytes": 40,
+  "sample_single_response_depth0_bytes": 170,
+  "limitations": [
+    "checked v2 slot openings only",
+    "binary carrier preserves original request hash and clock semantics",
+    "batching does not accelerate same-session strict inter-block dependencies"
+  ]
+}

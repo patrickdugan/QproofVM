@@ -1,0 +1,99 @@
+{
+  "status": "PASS",
+  "checks": 118046,
+  "groups": {
+    "pair_closure": 65280,
+    "single_exposure": 512,
+    "triple_closure": 3,
+    "script_checks": 52251
+  },
+  "pairs": 32640,
+  "raw_pairs_with_novel": 28800,
+  "checksum_pairs_with_novel": 0,
+  "triples": 2763520,
+  "checksum_triples_with_novel": 754688,
+  "max_novel_per_triple": 4,
+  "first_triple_example": {
+    "released": [
+      0,
+      1,
+      17
+    ],
+    "novel": 16
+  },
+  "modes": {
+    "raw": {
+      "fraud": {
+        "add_byte": {
+          "max_bytes": 2252,
+          "max_ops": 111,
+          "oversized_constants": 0
+        },
+        "xor_byte": {
+          "max_bytes": 2348,
+          "max_ops": 179,
+          "oversized_constants": 0
+        },
+        "xor_low": {
+          "max_bytes": 2272,
+          "max_ops": 127,
+          "oversized_constants": 0
+        },
+        "xor_high": {
+          "max_bytes": 2274,
+          "max_ops": 129,
+          "oversized_constants": 0
+        }
+      },
+      "equivocation": {
+        "bytes": 2237,
+        "ops": 105
+      },
+      "opening": {
+        "bytes": 1119,
+        "ops": 52
+      },
+      "opening_witness_bytes": 70
+    },
+    "checksum": {
+      "fraud": {
+        "add_byte": {
+          "max_bytes": 3382,
+          "max_ops": 171,
+          "oversized_constants": 0
+        },
+        "xor_byte": {
+          "max_bytes": 3478,
+          "max_ops": 239,
+          "oversized_constants": 256
+        },
+        "xor_low": {
+          "max_bytes": 3402,
+          "max_ops": 187,
+          "oversized_constants": 0
+        },
+        "xor_high": {
+          "max_bytes": 3404,
+          "max_ops": 189,
+          "oversized_constants": 0
+        }
+      },
+      "equivocation": {
+        "bytes": 3367,
+        "ops": 165
+      },
+      "opening": {
+        "bytes": 1684,
+        "ops": 82
+      },
+      "opening_witness_bytes": 105
+    }
+  },
+  "limitations": [
+    "public synthetic fixture commitments",
+    "reference interpreter only",
+    "no native payout covenant",
+    "slot-local authentication does not bind external trace root",
+    "one-time authentication; checksum does not secure arbitrary reuse"
+  ]
+}

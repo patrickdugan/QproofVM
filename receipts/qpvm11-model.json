@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "checks": 36250,
+  "groups": {
+    "algebra": 36200,
+    "codec": 32,
+    "forks": 18
+  },
+  "concrete_subsets": 32,
+  "concrete_pair_cases": 1024,
+  "abstract_associativity_cases": 32768,
+  "concrete_triple_cases": 128,
+  "max_retained_records_per_key": 64,
+  "packet_payload_bytes": {
+    "one": 1417,
+    "two": 2773,
+    "eight": 10909
+  },
+  "limitations": [
+    "symbolic signature oracles for this model; real LMS/SLH tested in separate regtest",
+    "verified records only; inventories are hints",
+    "fork evidence identifies root-signed incompatible histories, not consensus or misconduct"
+  ]
+}
