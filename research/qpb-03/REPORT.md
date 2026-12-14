@@ -23,3 +23,26 @@ The planned native campaign uses a partially protected timeout (100,000 standing
 Full upstream PegOut and genuine Disprove/DisproveChain remain open. QPB-03 uses the existing verifiers for reward authority; permissionless unknown-challenger entitlement requires a separate output-binding rule and cannot be inferred from native fraud success. No full graph, production parser, global evidence completeness, consensus-enforced PQ payout, real exchange credit ledger or certified cryptographic security. Keep architecture independent, with no EspressoVM or external bridge-service dependency.
 
 See README.md, evidence/ci-status.json and the workflow for exact reproduction. Source and downloaded receipt blobs are verified before advancing the branch.
+
+## Final native qualification
+
+**QPB03_TAKE2_LINEAGE_PASS.** Independent push and PR at be8dd99a0800421e0d2a61ab64b760c24dfe8c78 completed with 72 native checks each, using actual pinned upstream Take2 and KickOffTimeout constructors on Core 31.3. All four CI ZIPs were downloaded and verified against their published SHA-256 digests and ZIP CRCs; native receipts, model results and Lean logs are byte-identical across runs. Both source builds passed. See evidence/ci-final.json.
+
+| Metric | Both runs |
+|---|---:|
+| ConnectorC assertion leaves | 364 |
+| Intermediate commitment keys | 378 |
+| Take2 native vsize | 347 vB |
+| KickOffTimeout native vsize | 181 vB |
+| Shared anchor (2 receipts) | 154 vB |
+| Additional graph vbytes | 0 |
+| Take2 standing | 399,653 sats |
+| Timeout input standing destroyed at sink | 100,000 sats |
+| Timeout reward value / standing | 9,991 / 0 sats |
+| Zero continuation value / standing | 9,491 / 0 sats |
+| Mixed continuation sink standing destroyed | 10,000 sats |
+| Mixed surviving standing | 389,653 sats |
+| Merge fee standing destroyed | 1,509 sats |
+| Final merged standing | 388,144 sats |
+
+The closed-catalog resolver replayed the actual native edges, spent the zero-standing reward, and merged protected outputs without issuance. It rejected descendant re-enrollment, missing zero ancestry, omitted positive-owner signatures and an independently retained valid rival. The hidden-rival control still accepts, as expected for incomplete off-chain evidence. Reorganization controls refused stale views and insufficient depth. All keys and funds were disposable regtest fixtures. The original ECC burn key was never recovered or spent. The ConnectorC tree is the upstream assertion tree using the default VK; direct funding and operator key-path spending do not demonstrate a complete assertion or fraud execution. Full PegOut, Disprove and DisproveChain, permissionless reward entitlement and native PQ settlement remain open.

@@ -1,0 +1,405 @@
+{
+  "status": "QPB03_TAKE2_LINEAGE_PASS",
+  "tested_source": "be8dd99a0800421e0d2a61ab64b760c24dfe8c78",
+  "prior_qualified_qpb02": "e8390671a4fffb41d71f994987b45a3d17066ad4",
+  "runs": [
+    {
+      "run": 49293234432,
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49293234432",
+      "event": "push",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 151665822499,
+          "name": "model",
+          "conclusion": "success"
+        },
+        {
+          "id": 151665823041,
+          "name": "native",
+          "conclusion": "success"
+        }
+      ],
+      "build_log": [
+        "2026-12-14T13:07:14.4912272Z rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "2026-12-14T13:07:14.9898805Z cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "2026-12-14T13:12:00.9822518Z     Finished `dev` profile [optimized] target(s) in 4m 45s"
+      ],
+      "archives": [
+        {
+          "artifact_id": 16752759510,
+          "bytes": 722,
+          "sha256": "42358dd2c8dd3f46f62638b10e00d0ce6ffa76687ea77f5d7c655092ea19c6d8",
+          "download_sha256_and_crc": "PASS",
+          "entries": [
+            {
+              "path": "lean.log",
+              "bytes": 454,
+              "sha256": "a5404edc886dcb8fe6cfa345069edbd005e63067c0c8a0ddbed8d90436e13b1e"
+            },
+            {
+              "path": "model.json",
+              "bytes": 1064,
+              "sha256": "1793dd38b9503d89956b2da630c73f66d8951a2aae8247e38a71c8a040dd39c5"
+            }
+          ]
+        },
+        {
+          "artifact_id": 16755895395,
+          "sha256": "5d5891621ac3ba9f9a7936693e956008e149ca08b1aac1593c477ab38e1aedd0",
+          "bytes": 1508,
+          "download_sha256_and_crc": "PASS",
+          "entries": [
+            {
+              "path": "native.json",
+              "bytes": 3805,
+              "sha256": "565eea6ebdba77f10ba053a644e4ca3a7bed2d69d0d700d84bac4da1a11ddd14",
+              "git_blob": "8a7a82e68ef59e2fc201b93dd37e83ca8a2fd6ca"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": 49293283858,
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49293283858",
+      "event": "pull_request",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 151665989476,
+          "name": "native",
+          "conclusion": "success"
+        },
+        {
+          "id": 151665990042,
+          "name": "model",
+          "conclusion": "success"
+        }
+      ],
+      "build_log": [
+        "2026-12-14T13:07:38.9390102Z rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "2026-12-14T13:07:40.3591796Z cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "2026-12-14T13:12:15.0858750Z     Finished `dev` profile [optimized] target(s) in 4m 34s"
+      ],
+      "archives": [
+        {
+          "artifact_id": 16754545260,
+          "bytes": 722,
+          "sha256": "266fe03efe19f30e1ed41e8e1c4f511bdb506231197055f087d7ff719cf4f3b1",
+          "download_sha256_and_crc": "PASS",
+          "entries": [
+            {
+              "path": "lean.log",
+              "bytes": 454,
+              "sha256": "a5404edc886dcb8fe6cfa345069edbd005e63067c0c8a0ddbed8d90436e13b1e"
+            },
+            {
+              "path": "model.json",
+              "bytes": 1064,
+              "sha256": "1793dd38b9503d89956b2da630c73f66d8951a2aae8247e38a71c8a040dd39c5"
+            }
+          ]
+        },
+        {
+          "artifact_id": 16754411011,
+          "sha256": "b0028ecf099f5ba17733e63e84724d460e0917cdd94974616258d1d09b95424b",
+          "bytes": 1508,
+          "download_sha256_and_crc": "PASS",
+          "entries": [
+            {
+              "path": "native.json",
+              "bytes": 3805,
+              "sha256": "565eea6ebdba77f10ba053a644e4ca3a7bed2d69d0d700d84bac4da1a11ddd14",
+              "git_blob": "8a7a82e68ef59e2fc201b93dd37e83ca8a2fd6ca"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "native": {
+    "status": "QPB03_TAKE2_LINEAGE_PASS",
+    "checks": 72,
+    "check_names": [
+      "actual source builder",
+      "actual participant keys",
+      "upstream payout derivation",
+      "upstream reward derivation",
+      "source sink commitment",
+      "distinct funded outpoints",
+      "constructed transactions",
+      "upstream exact Take2 prevouts",
+      "upstream exact timeout prevout",
+      "actual Take2 witness shapes",
+      "actual timeout witness shape",
+      "Take2 txid",
+      "timeout txid",
+      "immature Take2",
+      "immature timeout",
+      "mature [fixture]",
+      "broadcast [fixture]",
+      "mature [fixture]",
+      "broadcast [fixture]",
+      "Take2 no online PQ grant",
+      "Take2 standing",
+      "native timeout and role grant",
+      "actual upstream burn script",
+      "policy sink destroyed",
+      "policy sink burn",
+      "partial input reward standing",
+      "actual reward value",
+      "fee burn",
+      "missing dynamic authorization",
+      "altered grant output",
+      "missing existing role signer",
+      "wrong enrolled edge",
+      "withheld setup",
+      "wrong historical cutoff",
+      "changed standing pin",
+      "stale old view",
+      "confirmation depth loss",
+      "restored exact grant",
+      "replayed terminal sink flag",
+      "zero reward is spendable native output",
+      "derived fixed owner",
+      "withheld terminal remains unknown",
+      "sink cannot re-enroll in retained catalog",
+      "peer cannot replace local issuance pin",
+      "zero-only continuation Core admission",
+      "zero-only continuation exact broadcast",
+      "zero-only allocation",
+      "zero proof imported",
+      "zero descendant cannot re-enroll",
+      "zero-only cannot mint",
+      "mixed lineage Core admission",
+      "mixed lineage exact broadcast",
+      "mixed input standings",
+      "mixed sink destruction",
+      "mixed fee destruction",
+      "mixed output standings",
+      "new actual sink zero",
+      "omitted zero ancestry quarantines mixed output",
+      "missing positive signer",
+      "mixed descendant re-enrollment refused",
+      "local valid custody rival veto",
+      "hidden rival control",
+      "joint merge Core admission",
+      "joint merge exact broadcast",
+      "cumulative standing conservation",
+      "both positive owners necessary",
+      "historical zero is spent",
+      "lineage stale view",
+      "lineage depth loss",
+      "isolated peers",
+      "Core Take2 vsize",
+      "Core timeout vsize"
+    ],
+    "upstream": "c620dbfaacebdf778e765a6681985350389973b1",
+    "core_version": 310300,
+    "native_edges": [
+      "Take2",
+      "KickOffTimeout"
+    ],
+    "constructed_by_upstream_rust": true,
+    "full_graph": false,
+    "real_disprove": false,
+    "real_take2": true,
+    "connector_c_assertion_leaves": 364,
+    "connector_c_commitment_keys": 378,
+    "continuation": {
+      "zero": {
+        "value": 9491,
+        "standing": 0
+      },
+      "mixed": [
+        {
+          "value": 10000,
+          "standing": 0,
+          "sink": true
+        },
+        {
+          "value": 180000,
+          "standing": 180000,
+          "sink": false
+        },
+        {
+          "value": 218144,
+          "standing": 209653,
+          "sink": false
+        }
+      ],
+      "merge": {
+        "value": 388144,
+        "standing": 388144,
+        "feeBurn": 1509
+      },
+      "sinkBurn": 10000,
+      "vbytes": [
+        122,
+        276,
+        191
+      ],
+      "lineage_scope": "closed issuance catalog",
+      "native_original_sink_spent": false
+    },
+    "graph_added_vbytes": 0,
+    "funding_vb": 781,
+    "shared_anchor_vb": 154,
+    "anchor_records": 2,
+    "vbytes": {
+      "take2": 347,
+      "timeout": 181
+    },
+    "setup_json_bytes": [
+      71306,
+      70289
+    ],
+    "grant_json_bytes": 47373,
+    "ots_bytes": [
+      265,
+      263
+    ],
+    "standing": {
+      "take2": 399653,
+      "timeout": 0,
+      "sink": 100000,
+      "feeBurn": 0
+    },
+    "native_pq_settlement": false,
+    "permissionless_reward_entitlement": false,
+    "keys_retained": false
+  },
+  "model": {
+    "status": "QPB02_SINK_MODEL_PASS",
+    "cases": 113344,
+    "checks": 680081,
+    "full": {
+      "shares": [
+        {
+          "raw": 189827,
+          "standing": 0,
+          "sink": true
+        },
+        {
+          "raw": 9991,
+          "standing": 9991,
+          "sink": false
+        }
+      ],
+      "fee": 182,
+      "feeBurn": 182,
+      "sinkBurn": 189827,
+      "totalStanding": 9991
+    },
+    "partial": {
+      "shares": [
+        {
+          "raw": 100000,
+          "standing": 0,
+          "sink": true
+        },
+        {
+          "raw": 0,
+          "standing": 0,
+          "sink": false
+        }
+      ],
+      "fee": 182,
+      "feeBurn": 0,
+      "sinkBurn": 100000,
+      "totalStanding": 0
+    },
+    "mixed": {
+      "shares": [
+        {
+          "raw": 100000,
+          "standing": 0,
+          "sink": true
+        },
+        {
+          "raw": 20000,
+          "standing": 20000,
+          "sink": false
+        }
+      ],
+      "fee": 10000,
+      "feeBurn": 0,
+      "sinkBurn": 100000,
+      "totalStanding": 20000
+    },
+    "policy": "ordered allocation then explicit standing destruction; no native sink spendability claim"
+  },
+  "lean": {
+    "theorems": 7,
+    "log": "'QPB03.descendant_not_root' does not depend on any axioms\n'QPB03.append_descendant_invalid' depends on axioms: [propext]\n'QPB03.no_creation' depends on axioms: [propext, Quot.sound]\n'QPB03.zero_no_creation' depends on axioms: [propext, Classical.choice, Quot.sound]\n'QPB03.history_nonincrease' depends on axioms: [propext, Quot.sound]\n'QPB03.zero_history' depends on axioms: [propext, Quot.sound]\n'QPB03.missing_entitlement' depends on axioms: [propext]\n"
+  },
+  "source_blobs": [
+    {
+      "path": ".github/workflows/qpb03.yml",
+      "blob": "e67fd4feffd1d2495a429c1b2fdb537f66614e4c"
+    },
+    {
+      "path": "research/qpb-01/driver.py",
+      "blob": "8fa39ac4ba5a4edb8d0da806749dd9454ea48fd1"
+    },
+    {
+      "path": "research/qpb-01/dynamic/dynamic.ts",
+      "blob": "abc3def856a9e946757aa508038285c53a4c4ff3"
+    },
+    {
+      "path": "research/qpb-01/standing.ts",
+      "blob": "ee4f0f1fdbe67394e8ed685606f4b8fca773aa40"
+    },
+    {
+      "path": "research/qpb-02/model.mjs",
+      "blob": "ecc7e00791f3e01dcc03398a1f744819477f3af9"
+    },
+    {
+      "path": "research/qpb-02/sink.d.mts",
+      "blob": "051a5ad031db6fcfec2097c61509de9f24a03f40"
+    },
+    {
+      "path": "research/qpb-02/sink.mjs",
+      "blob": "36551db72b3f48f5a65f301aa45920589dd8a8f9"
+    },
+    {
+      "path": "research/qpb-03/Lineage.lean",
+      "blob": "11c58bcea1d8595a0d61e37f10355540d4883013"
+    },
+    {
+      "path": "research/qpb-03/bridge_example.rs",
+      "blob": "ae1250f32a874482e76ef1f47090fcbd95e6f378"
+    },
+    {
+      "path": "research/qpb-03/campaign.ts",
+      "blob": "668066c7494c2bea352981b01cf11ebc5792aa40"
+    },
+    {
+      "path": "research/qpb-03/edge.ts",
+      "blob": "4d3009e0f7a305f1bb91d4c217054325651dfe55"
+    },
+    {
+      "path": "research/qpb-03/lineage.ts",
+      "blob": "e68daebd755d574739d86a31125af689eb604393"
+    },
+    {
+      "path": "research/qpb-03/timestamp.ts",
+      "blob": "05096a3f5b4ef15da2eda4b563b44ad72d55ae0e"
+    },
+    {
+      "path": "research/qproof-07/chain.py",
+      "blob": "223f7a41fbad7e88c8a8fa552521d0b8d88d176d"
+    },
+    {
+      "path": "research/qproof-07/gym.py",
+      "blob": "4e9efe9f6cef58913fc608495397e0b80c6308a0"
+    }
+  ],
+  "artifact_blobs": {
+    "research/qpb-03/evidence/lean.log": "4519eb941dde29bc83f847af16b1bb7c4db76b46",
+    "research/qpb-03/evidence/model.json": "4433cee90040e691be3139316dc179a164104ce1",
+    "research/qpb-03/evidence/native.json": "8a7a82e68ef59e2fc201b93dd37e83ca8a2fd6ca"
+  },
+  "qualification": "Terminal subgraphs and closed local issuance catalog continuation only; no full bridge or native PQ settlement."
+}
