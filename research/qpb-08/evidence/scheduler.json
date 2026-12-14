@@ -1,0 +1,16 @@
+{
+  "scheduler": "vramorama run",
+  "adapter": "NVIDIA GeForce RTX 5080 Laptop GPU",
+  "request_MiB": 1024,
+  "wait_seconds": 900,
+  "first_wait_local": "2026-12-15T05:08:35+08:00",
+  "last_wait_local": "2026-12-15T05:23:09+08:00",
+  "first_and_last_spill_MiB": 2744,
+  "exit": 1,
+  "terminal_message": "vramorama: gave up after waiting 900s for 1,024 MiB",
+  "admitted": false,
+  "device_execution": false,
+  "device_oom": null,
+  "peak_vram": null,
+  "speedup": null
+}

@@ -1,0 +1,4 @@
+dft{height=8192 width=256}: close time.busy=19.4ms time.idle=3.76µs
+commit_matrix: close time.busy=98.7ms time.idle=2.35µs
+prove:round{round_number=0 log_size=12}:dft{height=64 width=128}: close time.busy=296µs time.idle=762ns
+prove:round{round_number=0 log_size=12}:commit_matrix: close time.busy=2.66ms time.idle=1.95µs

@@ -1,0 +1,30 @@
+witness_us=3435
+pk_bytes=158154
+phase=commit_base_plain us=6921
+phase=witness_pcs_commit us=10442
+phase=r1cs_multiply_vec us=16
+phase=outer_sumcheck us=2363
+phase=inner_sumcheck us=206
+phase=pcs_open_plain us=136890
+phase=commit_base_plain us=453
+phase=witness_pcs_commit us=641
+phase=r1cs_multiply_vec us=13
+phase=outer_sumcheck us=343
+phase=inner_sumcheck us=235
+phase=pcs_open_plain us=136730
+warm_prove_us=138389
+phase=commit_base_plain us=748
+phase=witness_pcs_commit us=988
+phase=r1cs_multiply_vec us=19
+phase=outer_sumcheck us=532
+phase=inner_sumcheck us=308
+phase=pcs_open_plain us=139164
+warm_prove_us=141565
+phase=commit_base_plain us=923
+phase=witness_pcs_commit us=1290
+phase=r1cs_multiply_vec us=22
+phase=outer_sumcheck us=523
+phase=inner_sumcheck us=275
+phase=pcs_open_plain us=134922
+warm_prove_us=137691
+rss_kib=7812

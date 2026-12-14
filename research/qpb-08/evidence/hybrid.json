@@ -1,0 +1,7 @@
+{
+  "wire_bytes": 70438,
+  "proof_bytes": 19134,
+  "prover_process_ms": 255.58280600000035,
+  "cold_process_and_audit_ms": 192.03937899999983,
+  "rejected": 4
+}

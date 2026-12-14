@@ -1,0 +1,23 @@
+name: QPB-08 receipt consistency
+on:
+  push:
+    branches: ['research/qpb-08-compact-standing']
+    paths: ['research/qpb-08/**', '.github/workflows/qpb08.yml']
+  pull_request:
+    paths: ['research/qpb-08/**', '.github/workflows/qpb08.yml']
+permissions:
+  contents: read
+jobs:
+  receipts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check retained measurements and hashes
+        run: |
+          cd research/qpb-08
+          for script in *.sh; do bash -n "$script"; done
+          python3 check.py
+          if test -f evidence/cuda-ledger.json; then python3 check.py --gpu; fi
