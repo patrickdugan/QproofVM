@@ -1,0 +1,267 @@
+{
+  "status": "QPB04_ENROLLMENT_PREFLIGHT_PASS",
+  "tested_source": "d3da3bef5247cb8d5c9de62e5b0763137f6e710f",
+  "previous_native_failure": "2976b7d008b090676818c3cac3d464b72f7d5362",
+  "runs": [
+    {
+      "run": 49313855062,
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49313855062",
+      "event": "push",
+      "status": "success",
+      "jobs": [
+        {
+          "id": 151738371891,
+          "name": "native",
+          "conclusion": "success"
+        },
+        {
+          "id": 151738372684,
+          "name": "model",
+          "conclusion": "success"
+        }
+      ],
+      "build": [
+        "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "    Finished `dev` profile [optimized] target(s) in 4m 18s"
+      ],
+      "archives": [
+        {
+          "id": 16764928601,
+          "sha256": "e686ac7b470af45384af81b8410195aa129d07a8f2ccd98faacec5ea70fef790",
+          "size": 877
+        },
+        {
+          "id": 16765172316,
+          "sha256": "bb787d19bcdafe356f8e50afb7caade74fe73c01e16652c2f52b0dda0fc5d424",
+          "size": 713
+        }
+      ]
+    },
+    {
+      "run": 49313920726,
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49313920726",
+      "event": "pull_request",
+      "status": "success",
+      "jobs": [
+        {
+          "id": 151738606525,
+          "name": "model",
+          "conclusion": "success"
+        },
+        {
+          "id": 151738607047,
+          "name": "native",
+          "conclusion": "success"
+        }
+      ],
+      "build": [
+        "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "    Finished `dev` profile [optimized] target(s) in 5m 42s"
+      ],
+      "archives": [
+        {
+          "id": 16766567078,
+          "sha256": "44d2d3ce732fd6f172b53276ba8cc17600f800f7f666d1d4dc80674202c379d5",
+          "size": 877
+        },
+        {
+          "id": 16767060189,
+          "sha256": "105ef6c9334a8947e275beb2bc939e26dec074b42852c4a6871afca4f5562681",
+          "size": 713
+        }
+      ]
+    }
+  ],
+  "native": {
+    "status": "QPB04_ENROLLMENT_PREFLIGHT_PASS",
+    "checks": 29,
+    "check_names": [
+      "actual upstream builder",
+      "participant roster",
+      "source sink",
+      "source reward",
+      "actual assertion tree",
+      "actual intermediate roster",
+      "presigned setup template",
+      "actual prevout scripts",
+      "reward script unassigned at setup",
+      "actual enrollment matches pin",
+      "actual anchor verified",
+      "actual funding count",
+      "template exactly reconstructed",
+      "no terminal output exists",
+      "unspent enrolled funding",
+      "settlement absent remains missing",
+      "withheld enrollment remains missing",
+      "cutoff excludes current anchor",
+      "modified signed enrollment rejected",
+      "invalid ECC even with matching digest pin",
+      "invalid SLH even with matching digest pin",
+      "missing timestamp remains unavailable",
+      "separate signature subrelation accepts synthetic grant",
+      "signed grant cannot replace settlement evidence",
+      "stale original view",
+      "anchor depth lost",
+      "restored independently verified anchor",
+      "restored anchor still lacks settlement",
+      "no external peers"
+    ],
+    "upstream": "c620dbfaacebdf778e765a6681985350389973b1",
+    "core_version": 310300,
+    "assertion_leaves": 364,
+    "commitment_keys": 378,
+    "funding_vb": 319,
+    "shared_anchor_vb": 154,
+    "setup_json_bytes": 70586,
+    "ots_bytes": 227,
+    "native_settlement_constructed": false,
+    "real_disprove": false,
+    "settlement_authorized": false,
+    "previous_witness_failure_preserved": true,
+    "valid_signature_subrelation_is_not_native_authority": true,
+    "keys_retained": false
+  },
+  "model": {
+    "status": "QPB02_SINK_MODEL_PASS",
+    "cases": 113344,
+    "checks": 680081,
+    "full": {
+      "shares": [
+        {
+          "raw": 189827,
+          "standing": 0,
+          "sink": true
+        },
+        {
+          "raw": 9991,
+          "standing": 9991,
+          "sink": false
+        }
+      ],
+      "fee": 182,
+      "feeBurn": 182,
+      "sinkBurn": 189827,
+      "totalStanding": 9991
+    },
+    "partial": {
+      "shares": [
+        {
+          "raw": 100000,
+          "standing": 0,
+          "sink": true
+        },
+        {
+          "raw": 0,
+          "standing": 0,
+          "sink": false
+        }
+      ],
+      "fee": 182,
+      "feeBurn": 0,
+      "sinkBurn": 100000,
+      "totalStanding": 0
+    },
+    "mixed": {
+      "shares": [
+        {
+          "raw": 100000,
+          "standing": 0,
+          "sink": true
+        },
+        {
+          "raw": 20000,
+          "standing": 20000,
+          "sink": false
+        }
+      ],
+      "fee": 10000,
+      "feeBurn": 0,
+      "sinkBurn": 100000,
+      "totalStanding": 20000
+    },
+    "policy": "ordered allocation then explicit standing destruction; no native sink spendability claim"
+  },
+  "lean_log": "'QPB04.same_tx_different_witness' does not depend on any axioms\n'QPB04.different_recipient' does not depend on any axioms\n'QPB04.no_authority' depends on axioms: [propext]\n'QPB04.admitted' does not depend on any axioms\n'QPB04.accounting' depends on axioms: [propext, Quot.sound]\n'QPB04.partial_all_destroyed' depends on axioms: [propext]\n'QPB04.fee_bound' depends on axioms: [propext, Quot.sound]\n",
+  "source_blobs": [
+    {
+      "path": ".github/workflows/qpb04-preflight.yml",
+      "blob": "987778461aa3269fcf805084ffda30d98f569eee"
+    },
+    {
+      "path": "research/qpb-01/dynamic/dynamic.ts",
+      "blob": "abc3def856a9e946757aa508038285c53a4c4ff3"
+    },
+    {
+      "path": "research/qpb-01/standing.ts",
+      "blob": "ee4f0f1fdbe67394e8ed685606f4b8fca773aa40"
+    },
+    {
+      "path": "research/qpb-02/model.mjs",
+      "blob": "ecc7e00791f3e01dcc03398a1f744819477f3af9"
+    },
+    {
+      "path": "research/qpb-02/sink.d.mts",
+      "blob": "051a5ad031db6fcfec2097c61509de9f24a03f40"
+    },
+    {
+      "path": "research/qpb-02/sink.mjs",
+      "blob": "36551db72b3f48f5a65f301aa45920589dd8a8f9"
+    },
+    {
+      "path": "research/qpb-04-preflight/campaign.ts",
+      "blob": "98c781e08e1b79b33e2d11587027d150fc229ef0"
+    },
+    {
+      "path": "research/qpb-04-preflight/setup.rs",
+      "blob": "32e146aed115cdf4b12a1aeda6ca22385c870ca2"
+    },
+    {
+      "path": "research/qpb-04/Disprove.lean",
+      "blob": "4a6e974f5d7b2001594aa83e7dac6fe1e7af7c79"
+    },
+    {
+      "path": "research/qpb-04/chain.py",
+      "blob": "583ad538c7b50deb67b50637a373f09bfb0a3e58"
+    },
+    {
+      "path": "research/qpb-04/driver.py",
+      "blob": "ab1dca97cc5143ffb4684e9eb04347c18743ee88"
+    },
+    {
+      "path": "research/qpb-04/edge.ts",
+      "blob": "c8cac3d87c53d576bc60e5e1202f9835348ca38d"
+    },
+    {
+      "path": "research/qpb-04/timestamp.ts",
+      "blob": "3513da42e0a295fa63b731336d4771e9d967d544"
+    },
+    {
+      "path": "research/qproof-07/gym.py",
+      "blob": "4e9efe9f6cef58913fc608495397e0b80c6308a0"
+    }
+  ],
+  "artifact_verification": "Downloaded all four archives and independently verified SHA256 against Actions metadata and ZIP CRC. Identical extracted files across the two runs.",
+  "artifact_files": [
+    {
+      "path": "native.json",
+      "size": 1615,
+      "sha256": "566db231b26f951917cbd41c4f404a22de3c68655056dc5c9126181d738e8bdd",
+      "blob": "cf03a8545bd66ed9ccda2f0f6a09bd00af68f7cb"
+    },
+    {
+      "path": "model.json",
+      "size": 1064,
+      "sha256": "1793dd38b9503d89956b2da630c73f66d8951a2aae8247e38a71c8a040dd39c5",
+      "blob": "4433cee90040e691be3139316dc179a164104ce1"
+    },
+    {
+      "path": "lean.log",
+      "size": 397,
+      "sha256": "a927720a164582f843aa23db169cef536a48efa0e23850afa4d8bf406ad22da8",
+      "blob": "1dc13bc89947635f86ec1d08d11534ef70de9269"
+    }
+  ],
+  "native_disprove_qualified": false
+}
