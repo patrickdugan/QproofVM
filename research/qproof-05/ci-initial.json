@@ -1,0 +1,76 @@
+{
+  "commit": "9f03b324604560f3ed9c0854bb7dc2e52e1f8a52",
+  "upstream": "415fe22f85de662fc7afa2a175ae870996ee83dc",
+  "run_id": 49207349922,
+  "job_id": 151378738307,
+  "dag_job": "success",
+  "lean_job": "failure",
+  "strict_typescript": "pass",
+  "upstream_core": {
+    "pass": 52,
+    "fail": 0
+  },
+  "dag": {
+    "pass": 1,
+    "fail": 0,
+    "result": {
+      "status": "PASS_SYNTHETIC_PROJECTION",
+      "algorithm": "SLH-DSA-SHA2-128f",
+      "root_format": "qproof-output-v5",
+      "first_standing": [
+        100,
+        100,
+        0
+      ],
+      "second_standing": [
+        195,
+        5
+      ],
+      "third_standing": [
+        190
+      ],
+      "burn": 10,
+      "receipt_fingerprint_chars": 128,
+      "link_depth": 3,
+      "cache": {
+        "verifiedLinks": 3,
+        "memoizedOutpoints": 9
+      },
+      "projection": {
+        "full": {
+          "roots": 4,
+          "records": 8,
+          "links": 4,
+          "bytes": 404050
+        },
+        "sparse": {
+          "roots": 3,
+          "records": 6,
+          "links": 3,
+          "bytes": 332453
+        },
+        "reduction_bytes": 71597,
+        "proof_id_chars": 96
+      },
+      "real_bitcoin_consensus": false
+    }
+  },
+  "lean_error": "Nested match in replay_eq needed explicit reduction before case split; readAll and first-omission lemmas compiled, replay_eq and its corollary did not.",
+  "selected_log_lines": [
+    "2026-12-14T03:44:12.3006095Z node: v22.16.0",
+    "2026-12-14T03:44:12.3291542Z v22.16.0",
+    "2026-12-14T03:44:28.3803552Z # tests 52",
+    "2026-12-14T03:44:28.3804332Z # pass 52",
+    "2026-12-14T03:44:28.3804648Z # fail 0",
+    "2026-12-14T03:44:28.3805119Z # skipped 0",
+    "2026-12-14T03:44:28.3805645Z # duration_ms 10040.794592",
+    "2026-12-14T03:44:28.3904478Z ./node_modules/.bin/tsc --project tsconfig.qproofvm.json --noEmit",
+    "2026-12-14T03:44:33.7732156Z # {\"status\":\"PASS_SYNTHETIC_PROJECTION\",\"algorithm\":\"SLH-DSA-SHA2-128f\",\"root_format\":\"qproof-output-v5\",\"first_standing\":[100,100,0],\"second_standing\":[195,5],\"third_standing\":[190],\"burn\":10,\"receipt_fingerprint_chars\":128,\"link_depth\":3,\"cache\":{\"verifiedLinks\":3,\"memoizedOutpoints\":9},\"projection\":{\"full\":{\"roots\":4,\"records\":8,\"links\":4,\"bytes\":404050},\"sparse\":{\"roots\":3,\"records\":6,\"links\":3,\"bytes\":332453},\"reduction_bytes\":71597,\"proof_id_chars\":96},\"real_bitcoin_consensus\":false}",
+    "2026-12-14T03:44:33.7752922Z ok 1 - pinned Type B receipts, real recipient bindings and joint DAG authorization",
+    "2026-12-14T03:44:33.7929156Z # tests 1",
+    "2026-12-14T03:44:33.7929830Z # pass 1",
+    "2026-12-14T03:44:33.7930218Z # fail 0",
+    "2026-12-14T03:44:33.7931340Z # skipped 0",
+    "2026-12-14T03:44:33.7932557Z # duration_ms 5200.260916"
+  ]
+}
