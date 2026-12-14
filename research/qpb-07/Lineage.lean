@@ -32,9 +32,8 @@ theorem retained_inputs {K V : Type} [DecidableEq K]
     have ht : ∀ x ∈ ks, ∃ v, lookup x old = some v := by
       intro x hx
       exact h x (List.mem_cons_of_mem _ hx)
-    simp [gather] at *
-    rw [hf,hv]
-    exact congrArg (List.cons (some v)) (ih ht)
+    change lookup k (old ++ fresh) :: gather ks (old ++ fresh) = lookup k old :: gather ks old
+    rw [hf, hv, ih ht]
 
 /-- The manifest relation uses a stable policy and resolved exact inputs.
     Collision resistance, catalog authorization and local event selection
