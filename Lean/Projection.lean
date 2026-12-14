@@ -72,6 +72,12 @@ theorem replay_eq {F V : Type} (a b : Nat → Option V)
     cases hr : readAll b prior s.parents with
     | none => rfl
     | some xs =>
+      change (match stepFn s.fact xs with
+        | none => none
+        | some v => replay a stepFn ss (prior ++ [v])) =
+        (match stepFn s.fact xs with
+        | none => none
+        | some v => replay b stepFn ss (prior ++ [v]))
       cases hv : stepFn s.fact xs with
       | none => rfl
       | some v => exact ih (prior ++ [v]) ht
@@ -111,6 +117,30 @@ theorem replay_missing_first {F V : Type} (roots : Nat → Option V)
     replay roots stepFn (s :: ss) prior = none := by
   simp [replay, readAll_missing roots prior s.parents k hm ha]
 
+/-- Missing any required boundary root prevents successful replay of the
+    entire transcript, even if the first few steps can be evaluated. -/
+theorem replay_missing {F V : Type} (roots : Nat → Option V)
+    (stepFn : F → List V → Option V) (steps : List (Step F))
+    (prior : List V) (k : Nat)
+    (hm : ∃ s ∈ steps, Ref.root k ∈ s.parents) (ha : roots k = none) :
+    replay roots stepFn steps prior = none := by
+  induction steps generalizing prior with
+  | nil =>
+    rcases hm with ⟨s, hs, _⟩
+    simp at hs
+  | cons s ss ih =>
+    rcases hm with ⟨t, ht, hk⟩
+    rcases List.mem_cons.mp ht with he | htail
+    · subst t
+      exact replay_missing_first roots stepFn s ss prior k hk ha
+    · have tail : ∃ t ∈ ss, Ref.root k ∈ t.parents := ⟨t, htail, hk⟩
+      cases hr : readAll roots prior s.parents with
+      | none => simp [replay, hr]
+      | some xs =>
+        cases hv : stepFn s.fact xs with
+        | none => simp [replay, hr, hv]
+        | some v => simp [replay, hr, hv, ih (prior ++ [v]) tail]
+
 end QproofVM.Projection
 
 #print axioms QproofVM.Projection.readAll_eq
@@ -118,3 +148,4 @@ end QproofVM.Projection
 #print axioms QproofVM.Projection.irrelevant_update
 #print axioms QproofVM.Projection.readAll_missing
 #print axioms QproofVM.Projection.replay_missing_first
+#print axioms QproofVM.Projection.replay_missing

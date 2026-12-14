@@ -55,4 +55,6 @@ jobs:
       - name: Compile projection relation
         run: |
           lean --version
-          lean Lean/Projection.lean
+          set -o pipefail
+          lean Lean/Projection.lean | tee projection-axioms.log
+          if grep -q sorryAx projection-axioms.log; then exit 1; fi
