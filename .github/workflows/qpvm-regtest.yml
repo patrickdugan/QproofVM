@@ -32,6 +32,10 @@ jobs:
           diff -u receipts/qpvm03-bridge.json run-receipts/qpvm03-bridge.json
           node settlement/dynamic-test.cjs > run-receipts/qpvm04-reference.json
           diff -u receipts/qpvm04-reference.json run-receipts/qpvm04-reference.json
+      - name: Verify signed dynamic slot plan and transcript
+        run: |
+          set -euo pipefail
+          node settlement/binding-test.cjs /tmp/qpvm-upstream.js | tee run-receipts/qpvm04-binding.json
       - name: Fetch hash-pinned Core 31.3 binary
         run: |
           set -euo pipefail

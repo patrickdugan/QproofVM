@@ -2,7 +2,7 @@
 
 ## Status
 
-REFERENCE_PASS; native Core run pending. QproofVM is independent of any auxiliary consensus or registry. All fixtures are public and deliberately unsuitable for actual funds.
+REFERENCE_PASS / NATIVE_DYNAMIC_PASS. Separate signed plan-binding candidate awaiting CI. QproofVM is independent of any auxiliary consensus or registry. All fixtures are public and deliberately unsuitable for actual funds.
 
 The native predicate now fixes *keys* rather than execution values at funding. An operator can select a byte later and disclose one preimage per nibble. A separate checksum construction limits recombination after two different disclosures. Both schemes are stateful one-time authorization mechanisms, not general-purpose reusable signatures.
 
@@ -75,3 +75,22 @@ node settlement/dynamic-regtest.cjs > /tmp/qpvm04-core.json
 Use the previously pinned Core 31.3 binary. The runner only starts a temporary isolated regtest daemon. Native receipts are recorded by CI.
 
 First CI attempt (49204220738) reproduced all deterministic receipts, then hit the existing regtest runner's RPC authentication-cookie startup race before any native cases. Both runners now explicitly wait for the cookie before invoking bitcoin-cli -rpcwait. No native result is inferred from that failed attempt.
+
+## Verified Core 31.3 result
+
+[Run 49204334531](https://github.com/patrickdugan/QproofVM/actions/runs/49204334531) passed on tested commit 5c40d0d39d3921cd6a26210401b00e2fe10a2137. The checksum-pinned Core binary and Node reference replays passed. Native: 217 checks, 35 mempool observations (21 accepted, 14 rejected), 9 selected spends mined. The downloaded six-file archive's SHA-256 matched 1dee65d024d03ae9ed0c15a4b7039928763fe3d45f9270a439fbdf18a6eddb4e; all six file hashes are in receipts/qpvm04-ci.json. The complete dynamic native receipt is receipts/qpvm04-core.json.
+
+| Valid native spend | vB |
+|---|---:|
+| Raw ADD | 728 |
+| Raw XOR | 753 |
+| Checked ADD | 1029 |
+| Checked XOR low/high | 1034 each |
+| Raw / checked equivocation | 725 / 1025 |
+| Raw / checked opening | 428 / 578 |
+
+Core rejected full checked XOR with "Operation limit exceeded". Both lane scripts passed independently, including rejection when the mismatch occurred only in the other lane. All five fraud predicates accepted two independently chosen post-funding values and both payout scripts for the same valid fraud witness. Raw two-release and checked three-release recombinations were also accepted and mined. Wrong preimages, correct steps, equal equivocation values and the inconsistent checksum were rejected. All nine consumed outputs were restored on block invalidation and consumed again on reconsideration. Rejections are policy-inclusive mempool observations, whereas the selected valid spends were actually mined.
+
+## Signed plan-binding candidate
+
+settlement/binding.cjs builds a contract-local plan from the manifest program and unique slot tables, deterministically compiles its fraud/equivocation outputs, checks a locally verified funding mapping, and verifies separate domain-separated SLH-DSA plan and transcript certificates. The caller locally pins the plan certificate hash. The transcript binds the existing signed transition and Merkle trace to every slot opening. An authenticated wrong step yields the exact outpoint and witness for the corresponding funded predicate. This is a full-publication client-side bridge, not an on-chain SLH-DSA verifier or a proof of canonical funding: independent local standing, prior state and chain view remain prerequisites. The current test uses the real upstream synthetic enrollment fixture and synthetic funding view; the independent native run above uses real regtest outputs. The Code Mode invocation timed out; CI must execute the candidate before it can be called verified.

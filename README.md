@@ -44,4 +44,4 @@ Upstream inspiration: [David Chaum's Q-Proof](https://github.com/timechainimmort
 
 ## QPVM-04
 
-[Dynamic post-funding slot authentication](docs/QPVM-04.md): raw and checksum radix-16 one-time commitments, variable-state fraud and equivocation scripts, exhaustive pair/triple recombination analysis, and an isolated regtest campaign. Payout authorization and trace-to-slot binding are separate unresolved gates.
+[Dynamic post-funding slot authentication](docs/QPVM-04.md): raw and checksum radix-16 one-time commitments, variable-state fraud and equivocation scripts, exhaustive pair/triple recombination analysis, and an isolated regtest campaign. Core 31.3 passed 217 checks with nine selected spends mined. A signed client-side plan-binding candidate is awaiting CI; native payout authorization remains unresolved.
