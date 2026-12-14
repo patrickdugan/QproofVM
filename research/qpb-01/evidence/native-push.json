@@ -1,0 +1,161 @@
+{
+  "status": "QPB01_NATIVE_OVERLAY_PASS",
+  "checks": 52,
+  "control_names": [
+    "premature normal spend refused",
+    "incorrect native dispute preimage refused",
+    "Core accepts isolated spend 4225d50e",
+    "broadcast exact tx 4225d50e",
+    "Core accepts isolated spend 4349274c",
+    "broadcast exact tx 4349274c",
+    "Core accepts isolated spend 50e9867e",
+    "broadcast exact tx 50e9867e",
+    "exchange normal deposit",
+    "exchange dispute deposit",
+    "exchange unauthorized deposit",
+    "exchange wrong recipient",
+    "complete ECC compromise: confirmed unauthorized settlement",
+    "withheld enrollment",
+    "exchange missing evidence quarantined",
+    "wrong timestamp leaf",
+    "cutoff before timestamp",
+    "peer omits independently retained eligible rival",
+    "peer presents eligible rival",
+    "exchange conflict quarantined",
+    "hidden rival negative control",
+    "altered graph",
+    "invalid PQ enrollment",
+    "invalid ECC enrollment",
+    "cross-outpoint substitution",
+    "cross-network substitution",
+    "duplicate participant",
+    "unavailable rival fails closed",
+    "mixed continuation accepted by Core",
+    "mixed allocation",
+    "fee",
+    "standing burn",
+    "predecessor proof ID",
+    "partial standing on second output",
+    "exchange partial threshold accepts",
+    "exchange full standing threshold declines",
+    "exchange spent deposit declines",
+    "historical spent settlement remains verifiable",
+    "omitted zero remains missing",
+    "missing custody signer",
+    "amount mutation",
+    "missing recipient binding",
+    "swapped recipient",
+    "merged continuation Core",
+    "unprotected pays fees first",
+    "merged fee",
+    "joint signer omission",
+    "locally retained authorized custody rival",
+    "old tip refused",
+    "depth loss",
+    "anchor reorg",
+    "network isolated"
+  ],
+  "core_version": 310300,
+  "upstream": "a87198d203ce30a7cd6c1361e1fa200554266688",
+  "setup_ms": 503.342283,
+  "normal_verification_ms": 21.60665300000005,
+  "custody_verification_ms": 41.74535300000025,
+  "normal_work": {
+    "resolve": 1,
+    "ecc": 2,
+    "slh": 2,
+    "ots": 1,
+    "alternative": 0
+  },
+  "funding_vb": 270,
+  "anchor_vb": 165,
+  "contracts": 3,
+  "stamped_records": 5,
+  "anchor_height": 103,
+  "dedicated_enrollment_txs_per_contract": 0,
+  "shared_anchor_transactions": 1,
+  "shared_anchor_vb_per_contract": 55,
+  "normal_vb": 148,
+  "dispute_vb": 156,
+  "unauthorized_vb": 148,
+  "mixed_vb": 209,
+  "merge_vb": 178,
+  "baseline_normal_graph_vb": 148,
+  "baseline_dispute_graph_vb": 156,
+  "overlay_added_graph_vb": 0,
+  "enrollment_json_bytes": [
+    47460,
+    47460,
+    47460
+  ],
+  "ots_proof_bytes": [
+    341,
+    339,
+    339,
+    337,
+    339
+  ],
+  "raw_setup_pq_bytes_per_contract": 34176,
+  "raw_setup_ecc_bytes_per_contract": 128,
+  "continuation_json_bytes": [
+    71025,
+    70309
+  ],
+  "standing": {
+    "normal": 190000,
+    "dispute": 185000,
+    "unauthorized": 0,
+    "mixed": [
+      120000,
+      70000
+    ],
+    "merge": 185000
+  },
+  "accounting": [
+    {
+      "inputs": [
+        190000,
+        50000
+      ],
+      "standing": [
+        190000,
+        0
+      ],
+      "outputs": [
+        120000,
+        115000
+      ],
+      "allocated": [
+        120000,
+        70000
+      ],
+      "fee": 5000,
+      "burn": 0
+    },
+    {
+      "inputs": [
+        120000,
+        115000
+      ],
+      "standing": [
+        120000,
+        70000
+      ],
+      "outputs": [
+        185000
+      ],
+      "allocated": [
+        185000
+      ],
+      "fee": 50000,
+      "burn": 5000
+    }
+  ],
+  "evidence_bytes": 309339,
+  "native_fraud_predicate": "synthetic hash preimage comparator",
+  "full_bitvm_bridge": false,
+  "real_ots_parser": true,
+  "upstream_type_b_c_compatible": false,
+  "consensus_pq_payout": false,
+  "private_material_retained": false
+}

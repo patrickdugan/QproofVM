@@ -1,0 +1,226 @@
+{
+  "status": "QPB01_NATIVE_AND_DYNAMIC_SUBRELATION_PASS",
+  "tested_source": "e1f38fcbcedcef173ce072b4d64aaa3d9c115c70",
+  "runs": [
+    {
+      "id": 49275282389,
+      "sha": "e1f38fcbcedcef173ce072b4d64aaa3d9c115c70",
+      "event": "push",
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49275282389",
+      "conclusion": "success"
+    },
+    {
+      "id": 49275289620,
+      "sha": "e1f38fcbcedcef173ce072b4d64aaa3d9c115c70",
+      "event": "pull_request",
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49275289620",
+      "conclusion": "success"
+    },
+    {
+      "id": 49275282384,
+      "sha": "e1f38fcbcedcef173ce072b4d64aaa3d9c115c70",
+      "event": "push",
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49275282384",
+      "conclusion": "success"
+    },
+    {
+      "id": 49275289686,
+      "sha": "e1f38fcbcedcef173ce072b4d64aaa3d9c115c70",
+      "event": "pull_request",
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49275289686",
+      "conclusion": "success"
+    }
+  ],
+  "verified_archives": [
+    {
+      "run": 49275282389,
+      "artifact_id": 16743513579,
+      "name": "qpb01-dynamic",
+      "sha256": "d14152ca6216a37e07fc97f4c581fd578a02ca7b3be3742fada78f1ebedd33fc",
+      "size_bytes": 1397,
+      "verified_download": true,
+      "zip_integrity": "PASS",
+      "files": [
+        {
+          "path": "dynamic-lean.log",
+          "bytes": 422,
+          "sha256": "84d28e6e5c0a080bb8a59f87161127d93415dbc57a779c7d8d48c9e0ca296ece",
+          "git_blob": "959db516fc5b134e7dda6b6af2d2366a61fa55fd"
+        },
+        {
+          "path": "dynamic.json",
+          "bytes": 3328,
+          "sha256": "ad37411adb15e79f31a84889db8f7ba275f4c37d9d034c64a1931ac87bbf3ea4",
+          "git_blob": "5b8bc62ca883bc49986c271751e9352c54e8b81b"
+        }
+      ]
+    },
+    {
+      "run": 49275289620,
+      "artifact_id": 16743499127,
+      "name": "qpb01-dynamic",
+      "sha256": "eb2d64012114471b3f9bdf4e670400844160fb074b7a4189c55ddb15bfb546a2",
+      "size_bytes": 1399,
+      "verified_download": true,
+      "zip_integrity": "PASS",
+      "files": [
+        {
+          "path": "dynamic-lean.log",
+          "bytes": 422,
+          "sha256": "84d28e6e5c0a080bb8a59f87161127d93415dbc57a779c7d8d48c9e0ca296ece",
+          "git_blob": "959db516fc5b134e7dda6b6af2d2366a61fa55fd"
+        },
+        {
+          "path": "dynamic.json",
+          "bytes": 3329,
+          "sha256": "7f1ef688ab75fe2ee3983535a8048a463b1b7dcde92de1179cd08ec099f4b95b",
+          "git_blob": "3458d57baed4cb9028df56b57a509f4d88a3fbed"
+        }
+      ]
+    },
+    {
+      "run": 49275282384,
+      "artifact_id": 16745565507,
+      "name": "qpb01-model-lean",
+      "sha256": "4178bca465a8ef79bcca9a26d883edd993c0fca4610781d7e1542a33c39d8c79",
+      "size_bytes": 2334,
+      "verified_download": true,
+      "zip_integrity": "PASS",
+      "files": [
+        {
+          "path": "lean.log",
+          "bytes": 627,
+          "sha256": "0572c2ef30a262638f6cfdf7004c8179830df54194bbc3c649fa2b82862a995e",
+          "git_blob": "33bbc95e7f828b5d9835146d46721450e9547379"
+        },
+        {
+          "path": "model.json",
+          "bytes": 33998,
+          "sha256": "7e81c3fb4294acf49212ada30959e567a49c0ac354c096048e82e2dfc9e92e35",
+          "git_blob": "47a71a14032b541d3c63627e80e7ddb421aa8e0c"
+        }
+      ]
+    },
+    {
+      "run": 49275282384,
+      "artifact_id": 16743193809,
+      "name": "qpb01-native",
+      "sha256": "67801c5bb68b1cdab6019ce9d667410c216aaf81de71fe0dcd4ef57569d64542",
+      "size_bytes": 1528,
+      "verified_download": true,
+      "zip_integrity": "PASS",
+      "files": [
+        {
+          "path": "native.json",
+          "bytes": 3870,
+          "sha256": "4f9b306da3161454667277ed403e7ff159b833df50a5d65fd29addc292254453",
+          "git_blob": "16459463c85adfec9f1c6b11a0a68fd5b1616146"
+        }
+      ]
+    },
+    {
+      "run": 49275289686,
+      "artifact_id": 16744134417,
+      "name": "qpb01-native",
+      "sha256": "57ee1cca93f33f66d15ba0885a354055946ee118f0da24d9317070362cd1fe5e",
+      "size_bytes": 1536,
+      "verified_download": true,
+      "zip_integrity": "PASS",
+      "files": [
+        {
+          "path": "native.json",
+          "bytes": 3871,
+          "sha256": "aadabc5c7ccfacf5bdf08793692a3320b96960c936d7c01a8f65d77c04875e6a",
+          "git_blob": "e148b1048dc8eae47277bbeb1cc2b80ba5016ad1"
+        }
+      ]
+    },
+    {
+      "run": 49275289686,
+      "artifact_id": 16742949852,
+      "name": "qpb01-model-lean",
+      "sha256": "a8059a0e4c3e1abfe1423dabab90b0f7c8d3f76b22c648a2b6d340057a0fe336",
+      "size_bytes": 2334,
+      "verified_download": true,
+      "zip_integrity": "PASS",
+      "files": [
+        {
+          "path": "lean.log",
+          "bytes": 627,
+          "sha256": "0572c2ef30a262638f6cfdf7004c8179830df54194bbc3c649fa2b82862a995e",
+          "git_blob": "33bbc95e7f828b5d9835146d46721450e9547379"
+        },
+        {
+          "path": "model.json",
+          "bytes": 33998,
+          "sha256": "7e81c3fb4294acf49212ada30959e567a49c0ac354c096048e82e2dfc9e92e35",
+          "git_blob": "47a71a14032b541d3c63627e80e7ddb421aa8e0c"
+        }
+      ]
+    }
+  ],
+  "verification": "Downloaded all six ZIPs through GitHub connector, independently computed SHA256 in Python, checked CRC/integrity and per-file digests and status. Model matched byte-for-byte; dynamic receipts differ only in timing; native accounting and standing matched. No keys.",
+  "tested_blobs": [
+    {
+      "path": ".github/workflows/qpb01-dynamic.yml",
+      "blob": "17a80926ed4dfdb9c0861bffb7c4620902fa8b7a"
+    },
+    {
+      "path": ".github/workflows/qpb01.yml",
+      "blob": "e1357a5fba84e9842bbf88195b94d58813d97466"
+    },
+    {
+      "path": "research/qpb-01/Standing.lean",
+      "blob": "00d7716deb7a48c9cd8032047dcb30ad6abc0746"
+    },
+    {
+      "path": "research/qpb-01/campaign.ts",
+      "blob": "bd64635678b47c67a482f188f56bfa3fc8e1a544"
+    },
+    {
+      "path": "research/qpb-01/driver.py",
+      "blob": "8fa39ac4ba5a4edb8d0da806749dd9454ea48fd1"
+    },
+    {
+      "path": "research/qpb-01/dynamic/Dynamic.lean",
+      "blob": "d120a5b5aa1de2e461a88265fab19d0870e84d81"
+    },
+    {
+      "path": "research/qpb-01/dynamic/dynamic.test.ts",
+      "blob": "844e9a4549cf264f224039c34f8120d83a1df0a4"
+    },
+    {
+      "path": "research/qpb-01/dynamic/dynamic.ts",
+      "blob": "abc3def856a9e946757aa508038285c53a4c4ff3"
+    },
+    {
+      "path": "research/qpb-01/model-result.json",
+      "blob": "47a71a14032b541d3c63627e80e7ddb421aa8e0c"
+    },
+    {
+      "path": "research/qpb-01/model.mjs",
+      "blob": "22d8b1b471210a42b927d96d1ac518c41e6b1dab"
+    },
+    {
+      "path": "research/qpb-01/standing.ts",
+      "blob": "ee4f0f1fdbe67394e8ed685606f4b8fca773aa40"
+    },
+    {
+      "path": "research/qproof-07/chain.py",
+      "blob": "223f7a41fbad7e88c8a8fa552521d0b8d88d176d"
+    },
+    {
+      "path": "research/qproof-07/gym.py",
+      "blob": "4e9efe9f6cef58913fc608495397e0b80c6308a0"
+    }
+  ],
+  "committed_artifact_blobs": {
+    "research/qpb-01/evidence/dynamic-push.json": "5b8bc62ca883bc49986c271751e9352c54e8b81b",
+    "research/qpb-01/evidence/dynamic-pr.json": "3458d57baed4cb9028df56b57a509f4d88a3fbed",
+    "research/qpb-01/evidence/native-push.json": "16459463c85adfec9f1c6b11a0a68fd5b1616146",
+    "research/qpb-01/evidence/native-pr.json": "e148b1048dc8eae47277bbeb1cc2b80ba5016ad1",
+    "research/qpb-01/evidence/dynamic-lean.log": "959db516fc5b134e7dda6b6af2d2366a61fa55fd",
+    "research/qpb-01/evidence/lean.log": "33bbc95e7f828b5d9835146d46721450e9547379",
+    "research/qpb-01/model-result.json": "47a71a14032b541d3c63627e80e7ddb421aa8e0c"
+  }
+}

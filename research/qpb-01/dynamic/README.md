@@ -31,4 +31,4 @@ Dynamic.lean gives conditional exact statement and authority, threshold arithmet
 
 ## Reproduce
 
-Use the same pinned upstream commit and lockfile as QPB-01. Copy dynamic.ts and dynamic.test.ts into upstream/core as qpb-dynamic.ts and qpb-dynamic.test.ts; strict tsc and node --import tsx qpb-dynamic.test.ts. Compile Dynamic.lean with pinned Lean 4.19.0. See separate workflow .github/workflows/qpb01-dynamic.yml. CPU only, synthetic/offline; no wallets or real funds. CI pending.
+Use the same pinned upstream commit and lockfile as QPB-01. Copy dynamic.ts and dynamic.test.ts into upstream/core as qpb-dynamic.ts and qpb-dynamic.test.ts; strict tsc and node --import tsx qpb-dynamic.test.ts. Compile Dynamic.lean with pinned Lean 4.19.0. See separate workflow .github/workflows/qpb01-dynamic.yml. CPU only, synthetic/offline; no wallets or real funds. Push and independent PR CI passed at e1f38fcbcedcef173ce072b4d64aaa3d9c115c70. See RESULTS.md and ../evidence/verified-artifacts.json.

@@ -1,0 +1,10 @@
+'QPB01.enrollment_binding' does not depend on any axioms
+'QPB01.unauthorized_outside_graph' does not depend on any axioms
+'QPB01.conditional_preservation' does not depend on any axioms
+'QPB01.late_reenrollment' depends on axioms: [propext, Quot.sound]
+'QPB01.allocation_sum' depends on axioms: [propext, Quot.sound]
+'QPB01.conservation' depends on axioms: [propext, Quot.sound]
+'QPB01.fee_bound' depends on axioms: [propext, Quot.sound]
+'QPB01.honest_intersection' depends on axioms: [propext, Quot.sound]
+'QPB01.nonadoption_counterexample' does not depend on any axioms
+'QPB01.native_not_overlay' depends on axioms: [propext]
