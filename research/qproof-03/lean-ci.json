@@ -1,0 +1,21 @@
+{
+  "commit": "f388b3ca872e041d7943991b09ac6b99c98a8def",
+  "proof_blob": "09fa43d207c0075763cb7df0ca7e5f6a079c2d1e",
+  "run_id": 49189102346,
+  "job_id": 151319776380,
+  "conclusion": "success",
+  "run_url": "https://github.com/patrickdugan/QproofVM/actions/runs/49189102346",
+  "public_theorems": 17,
+  "private_theorems": 1,
+  "command": "lean Lean/QproofVM.lean",
+  "selected_log_lines": [
+    "2026-12-14T01:03:42.1931069Z Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+    "2026-12-14T01:03:43.6384747Z Lean/QproofVM.lean:84:33: warning: unused variable `hf`",
+    "2026-12-14T01:03:43.6389060Z 'QproofVM.allocation_sum' depends on axioms: [propext, Quot.sound]",
+    "2026-12-14T01:03:43.6390782Z 'QproofVM.burn_exact' depends on axioms: [propext, Quot.sound]",
+    "2026-12-14T01:03:43.6392432Z 'QproofVM.step_accounting' depends on axioms: [propext, Quot.sound]",
+    "2026-12-14T01:03:43.6394290Z 'QproofVM.missing_authorization' does not depend on any axioms",
+    "2026-12-14T01:03:43.6396413Z 'QproofVM.root_exact' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "2026-12-14T01:03:43.6398333Z 'QproofVM.two_root_cutoff' depends on axioms: [propext, Quot.sound]"
+  ]
+}
