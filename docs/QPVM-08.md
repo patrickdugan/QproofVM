@@ -2,7 +2,7 @@
 
 ## Status
 
-REFERENCE_PASS; native campaign submitted to CI. Independent contract-local QproofVM. The new carrier is conditional on prior agreement on a signed finite allowlist. It does not introduce a registry, committee, sidechain or EspressoVM dependency. All experiments use synthetic keys and isolated regtest only.
+REFERENCE_PASS / NATIVE_TICKET_PASS / REORG_AUDIT_PASS. Full CI completed on hash-pinned Bitcoin Core 31.3. Independent contract-local QproofVM. The new carrier is conditional on prior agreement on a signed finite allowlist. It does not introduce a registry, committee, sidechain or EspressoVM dependency. All experiments use synthetic keys and isolated regtest only.
 
 ## 1. Why an opaque registration hash is insufficient
 
@@ -32,7 +32,7 @@ The large signature has moved into off-chain setup, not vanished. The delegation
 
 The reference suite passed 3,671 assertions using the pinned upstream SHA-256 implementation in the JS research runtime. It checks 555 membership proof cases, sampled up to 256 leaves (all leaves for sizes 1..32), exact codec roundtrips, index and sibling substitution, invalid payloads, 288 timing cases, duplicate records, context/pin/policy/scope failures, incomplete views, selected-body withholding and naked-hash negative controls. Reference SLH signatures are mocked. The Node CLI receipt is deterministic.
 
-The native harness derives two genuine plan certificates from actual funded compact seven-step plans, signs their allowlist using the actual upstream SLH-DSA fixture, and verifies the descriptor under its own context. It publishes invalid and valid membership records and a duplicate, compares the 101-byte ticket against the existing 17,293-byte full carrier using the same disposable fee input, and tests actual reorg replacement. The selected body is bound using real off-chain signature verification and the native funding snapshot; body withholding and later-body substitution are tested. The compact root audit is then replayed against the selected plan and the corresponding native arithmetic witness mined. All publication and spending actions remain isolated regtest. The native results require successful CI.
+The native harness derives two genuine plan certificates from actual funded compact seven-step plans, signs their allowlist using the actual upstream SLH-DSA fixture, and verifies the descriptor under its own context. It publishes invalid and valid membership records and a duplicate, compares the 101-byte ticket against the existing 17,293-byte full carrier using the same disposable fee input, and tests actual reorg replacement. The selected body is bound using real off-chain signature verification and the native funding snapshot; body withholding and later-body substitution are tested. The compact root audit is then replayed against the selected plan and the corresponding native arithmetic witness mined. All publication and spending actions remain isolated regtest. The native results passed and are retained below.
 
 The existing output-independent fraud predicate remains unchanged. Both otherwise valid competing payouts are accepted in the native experiment; the selected mined spend consumes the dispute output. This architecture continues to have no consensus-enforced output covenant or response-dependent penalty. Synthetic upstream signet enrollment is paired with an isolated regtest chain ID under a test-only namespace.
 
@@ -44,3 +44,36 @@ node settlement/ticket-regtest.cjs upstream-q-proof/explorer/dist/receipt-verifi
 ```
 
 Use the pinned upstream fixture and hash-pinned Core 31.3 binary used by earlier stages. The reference receipt is committed.
+
+## 5. Verified native results
+
+[Actions run 49214166004](https://github.com/patrickdugan/QproofVM/actions/runs/49214166004) passed at tested commit 35bca39d4df255e4c063519f6c3a99cf611afbdf. All preceding deterministic suites and five prior native campaigns also passed again.
+
+| New gate | Checks |
+|---|---:|
+| Membership, encoding, timing, withholding controls | 3,671 |
+| Native signed allowlist, registration, reorg and audit | 135 |
+| Total | 3,806 |
+
+The native fixture pre-agreed an actual SLH-DSA-signed two-member allowlist at activation height 127, with a three-block registration window and depth two. Both seven-step compact plans were funded independently. A malformed membership was ignored and a duplicate deduplicated. The earliest valid ticket selected plan A; withholding its signed body did not allow selection of B. After a reorg, the replacement ordering selected B. The exact selected body, original SLH-DSA plan signature and native funding mapping all verified. The subsequent transition anchor confirmed at height 132.
+
+| Registration measurement | Full QPP7 carrier | Two-member QPT8 ticket |
+|---|---:|---:|
+| Payload bytes | 17,293 | 101 |
+| Transaction vsize | 17,430 vB | 235 vB |
+| On-chain payload reduction | | 99.42% |
+| Transaction vsize reduction | | 98.65% |
+
+The two candidate transactions used the same confirmed disposable fee input; the full-certificate candidate was accepted by testmempoolaccept but not mined. The ticket carrier was mined. These are on-chain registration costs only. The pre-agreed delegation required 482 canonical JSON bytes and 17,088 raw signature bytes off-chain; the original fully signed plan bodies are also needed to bind the selected ticket. This method does not reduce the SLH-DSA signature size itself or guarantee lower aggregate communication.
+
+The seven-round compact root audit reconstructed the exact first wrong transition at step 2 of a reconvergent trace. Its fourteen publications carried 2,048 payload bytes and occupied 3,779 vB. The 994-vB native fraud witness was mined. Both candidate payout scripts were accepted, and the spent plan could not be rebound afterward. The native output-authorization and response-dependent penalty gates remain failed/open.
+
+The selection claim is conditional on agreement about the signed allowlist descriptor before activation and complete local canonical scans. Off-chain availability can determine whether a selected plan binds, while the selected digest stays fixed for a given view and delegation. Unknown unrelated hashes do not become authorized membership records. An authorized withheld body can still block the epoch; an authorized relay may publish its bearer ticket early. This mode deliberately fixes the finite candidate set before the window and does not replace open-ended plan registration.
+
+### Reproducibility
+
+The downloaded eighteen-file CI artifact (29,291 bytes) matched SHA-256 `4fb7b058abdbbbf3a4571694e6072f3107e2a9a1b0e6c75b47c0a7f6c8135ef5`. The archive integrity check passed, all twelve deterministic receipt Git blobs matched the tested source, and all six native receipt blobs matched the independently reconstructed CI log JSON. Every receipt records PASS. The file hashes and native log receipts are retained under receipts/qpvm08-ci.json and receipts/qpvm08-core.json.
+
+## Next gate
+
+Evaluate a separate open-ended registration mode using a scoped, pre-agreed one-time hash-signature verification key rather than a fixed list of already signed bodies. Compare carrier size, setup, one-time exposure and equivocation behavior with the finite allowlist. Require independently reviewed hash-signature assumptions and domain separation, retain the full SLH-DSA registration control, and preserve the no-fallback rule for unavailable authenticated bodies. Do not claim native Bitcoin payout or timeout enforcement from the client-side registration improvement.
