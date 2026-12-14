@@ -106,7 +106,7 @@ export function verifyEnrollment(s:Scan,pin:string,x:Stamped|undefined,cutoff:nu
   available(heights.length,'eligible settled timestamp absent');return {c,t,anchor:Math.min(...heights)};
 }
 export function rolePolicy(e:Enrollment):{policy:Policy;openings:Opening[]} {
-  need(e.claim.edge==='kick_off_timeout','dynamic edge');
+  need(e.claim.edge==='disprove','dynamic edge');
   return enrollPolicy({format:'qpb-dynamic-policy-regtest-v1',network:'regtest',genesis:GENESIS,
     contract:e.claim.contract_id,enrollment:enrollmentID(e),edge:'disprove',role:'existing_verifiers',count:2,threshold:2},
     e.claim.members.slice(1).map(m=>m.pq));
