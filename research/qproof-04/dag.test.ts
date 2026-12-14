@@ -86,6 +86,10 @@ test('pinned Type B receipts, real recipient bindings and joint DAG authorizatio
   assert.equal(m3.fee,45);assert.equal(m3.burn,10);
   links.set(t3.txid,signed(m3,t3.bindings,[43,44]));
   const good=open();confirmed(await good.resolve(op(t3.txid)),190,3);
+  assert.deepEqual(good.metrics(),{verifiedLinks:3,memoizedOutpoints:9});
+  confirmed(await good.resolve(op(t1.txid,1)),100,1);
+  confirmed(await good.resolve(op(t2.txid,1)),5,2);
+  assert.deepEqual(good.metrics(),{verifiedLinks:3,memoizedOutpoints:9});
 
   const omitted=new Map(links);omitted.delete(t1.txid);
   assert.equal((await open({links:omitted}).resolve(op(t3.txid))).kind,'unknown');
@@ -122,5 +126,5 @@ test('pinned Type B receipts, real recipient bindings and joint DAG authorizatio
   assert.equal((await open().resolve(op(double.txid))).kind,'invalid');
   console.log(JSON.stringify({status:'PASS_SYNTHETIC_UPSTREAM_DAG',algorithm:TEST_ALG,root_format:ra.claim.format,
     first_standing:[100,100,0],second_standing:[195,5],third_standing:[190],burn:10,
-    receipt_fingerprint_chars:receiptDigest(ra).length,link_depth:3,real_bitcoin_consensus:false}));
+    receipt_fingerprint_chars:receiptDigest(ra).length,link_depth:3,cache:good.metrics(),real_bitcoin_consensus:false}));
 });

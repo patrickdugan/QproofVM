@@ -91,6 +91,8 @@ export class Dag {
   private readonly conflict = new Set<string>();
   private readonly malformed = new Set<string>();
   private initialized = false;
+  private verifiedLinks = 0;
+  metrics() { return { verifiedLinks: this.verifiedLinks, memoizedOutpoints: this.memo.size }; }
 
   constructor(readonly headers: Snapshot, p: Policy, catalog: RootEntry[], pinnedCatalog: string,
       records: Map<string, TxRecord>, links: Map<string, Link>) {
@@ -184,6 +186,10 @@ export class Dag {
         // A transaction may not both issue local roots and carry standing in this epoch.
         ensure(!conf.tx.outs.some((_,i)=>this.roots.has(id+':'+i)),'root/transition overlap');
         const all = await this.verifyLink(id,link,nesting);
+        // A valid joint manifest authenticates every output atomically.
+        // Cache all siblings within this fixed verifier view.
+        for (const [i,r] of all.entries()) this.memo.set(id+':'+i,r);
+        this.verifiedLinks++;
         result = all[vout];
       }
     } catch(e) { result = bad(e); }

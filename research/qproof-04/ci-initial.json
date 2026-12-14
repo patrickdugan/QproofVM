@@ -1,0 +1,32 @@
+{
+  "commit": "b9047a53158547c3590e6712e04b580b879087ab",
+  "upstream": "415fe22f85de662fc7afa2a175ae870996ee83dc",
+  "run_id": 49191299663,
+  "job_id": 151326883259,
+  "conclusion": "success",
+  "run_url": "https://github.com/patrickdugan/QproofVM/actions/runs/49191299663",
+  "upstream_core": {
+    "pass": 52,
+    "fail": 0
+  },
+  "dag": {
+    "pass": 1,
+    "fail": 0
+  },
+  "selected_log_lines": [
+    "2026-12-14T01:22:55.7429834Z node: v22.16.0",
+    "2026-12-14T01:22:55.7798617Z v22.16.0",
+    "2026-12-14T01:23:15.8029598Z # tests 52",
+    "2026-12-14T01:23:15.8029964Z # pass 52",
+    "2026-12-14T01:23:15.8030139Z # fail 0",
+    "2026-12-14T01:23:15.8030509Z # skipped 0",
+    "2026-12-14T01:23:15.8030898Z # duration_ms 12440.262733",
+    "2026-12-14T01:23:20.2916192Z # {\"status\":\"PASS_SYNTHETIC_UPSTREAM_DAG\",\"algorithm\":\"SLH-DSA-SHA2-128f\",\"root_format\":\"qproof-output-v5\",\"first_standing\":[100,100,0],\"second_standing\":[195,5],\"third_standing\":[190],\"burn\":10,\"receipt_fingerprint_chars\":128,\"link_depth\":3,\"real_bitcoin_consensus\":false}",
+    "2026-12-14T01:23:20.2942793Z ok 1 - pinned Type B receipts, real recipient bindings and joint DAG authorization",
+    "2026-12-14T01:23:20.3148483Z # tests 1",
+    "2026-12-14T01:23:20.3151151Z # pass 1",
+    "2026-12-14T01:23:20.3156770Z # fail 0",
+    "2026-12-14T01:23:20.3157278Z # skipped 0",
+    "2026-12-14T01:23:20.3157708Z # duration_ms 4462.786164"
+  ]
+}

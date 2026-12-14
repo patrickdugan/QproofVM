@@ -37,4 +37,6 @@ jobs:
           cp research/qproof-04/dag.ts upstream/core/qproofvm-dag.ts
           cp research/qproof-04/dag.test.ts upstream/core/qproofvm-dag.test.ts
           cd upstream/core
+          printf '%s\n' '{"extends":"./tsconfig.json","include":["qproofvm-dag.ts","qproofvm-dag.test.ts"]}' > tsconfig.qproofvm.json
+          ./node_modules/.bin/tsc --project tsconfig.qproofvm.json --noEmit
           QPROOF_TEST_ALG=SLH-DSA-SHA2-128f node --import tsx --test qproofvm-dag.test.ts
