@@ -34,6 +34,14 @@ function run(hash,makeIO){
  ok(j.accept(binding,header,null,replay).status==="ACCEPTED_DATA_REQUIRED"&&calls===0,"withheld trace");
  const wrong=trace.slice();wrong[1]^=1;
  ok(j.accept(binding,header,wrong,replay).status==="UNKNOWN_ACCEPTED_SUCCESSOR"&&j.load()===null,"invalid intermediate state rejected");
+ // Authenticate the bad trace itself and reproduce the exact anchor and
+ // authorization identity. The rejection must be computation, not hashing.
+ const falseTransition={...transition,trace_root:p.tree(wrong).root};
+ const falseSig=sign(falseTransition,p.C.transition),falseRaw=p.encodeTx(blank,p.anchor(falseTransition,falseSig));
+ const falseHeader={...header,transition:falseTransition,transition_signature:falseSig,raw:falseRaw};
+ const falseEvidence={...evidence,anchor_txid:p.parse(falseRaw).txid,raw_hash:p.H("QPVM/DELEGATED-ANCHOR-RAW/v1",p.bytes(falseRaw)),transition_hash:p.objectHash("QPVM/DYNAMIC/TRANSITION/v1",falseTransition)};
+ const denied=j.accept(binding,falseHeader,wrong,()=>({...auth,evidence:falseEvidence,evidence_id:id(falseEvidence)}));
+ ok(denied.status==="UNKNOWN_ACCEPTED_SUCCESSOR"&&/execution/.test(denied.reason)&&j.load()===null,"signed fraudulent trace with matching root rejected by VM execution");
  ok(j.accept({...binding,standing:{...standing,status:"unknown"}},header,trace,replay).status==="UNKNOWN_ACCEPTED_SUCCESSOR"&&j.load()===null,"standing is rechecked");
  ok(j.accept(binding,header,trace,()=>({...auth,funding_state:"SOME_SPENT"})).status==="ACCEPTANCE_FUNDING_SPENT"&&j.load()===null,"spent funding blocks first acceptance");
  const a=j.accept(binding,header,trace,replay);

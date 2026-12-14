@@ -1,6 +1,8 @@
 # QPVM-16A: authorization replay across a consumed anchor
 
-Status: **candidate, full Node model and native qualification pending**. Base 12699ed7d9b041bba755c2316f036eca8681aad0; QPVM-15's passed CI does not qualify this code.
+Status: **FULL_QPVM16A_CI_PASS** at tested source c2c6246020e11fa5e75b873a1dbc2ea681704355. Base 12699ed7d9b041bba755c2316f036eca8681aad0.
+
+[CI run 49274540605](https://github.com/patrickdugan/QproofVM/actions/runs/49274540605) completed successfully: 12 isolated kernel checks, 75 integrated model/storage checks, and 181 native checks (268 total checks across these suites). All earlier deterministic and native regression steps passed. The authorization ID was identical before and after the 994-vB mined fraud spend; funding changed from ALL_UNSPENT to SOME_SPENT. Late choice conflict and grant revocation each froze replay. See [CI log and artifact metadata receipt](../receipts/qpvm16a-ci-summary.json). The archive digest is reported by GitHub; raw archive bytes were not independently hashed in this continuation.
 
 One locally approved delegated hop, with ordinary adoption, selection and binding guards unchanged. Historical authorization of an already mined parent spend is distinct from new authority, computation correctness, accepted state and payout. The root still signs both plan and transition. No EspressoVM, external registry, legacy promotion or consensus change.
 

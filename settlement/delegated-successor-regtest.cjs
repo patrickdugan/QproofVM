@@ -267,6 +267,12 @@ async function main(){
       ok(r.status==="DELEGATED_ANCHOR_AUTHORIZATION_REPLAYED"&&r.computation==="NOT_VERIFIED"&&r.funding_state==="ALL_UNSPENT","actual canonical consumed-anchor authorization replay");
       reopen(main);ok(replay(main).evidence_id===r.evidence_id,"reopened replay reproduces ID");
       replayReceipt=r;
+      // This is a genuinely signed, canonical bad trace, not merely a
+      // mutation of an honest trace commitment. Settle the journal's depth
+      // and exercise its independent full execution rejection.
+      mineEmpty();
+      const badView=replaySnapshot(),denied=main.store.acceptAnchor(env(main),context(badView.v),badView.v,local,header,bad,badView.snapshot,q);
+      ok(denied.status==="UNKNOWN_ACCEPTED_SUCCESSOR"&&/execution/.test(denied.reason)&&main.store.accepted()===null,"signed canonical fraud cannot enter accepted journal");
     }
     const audit=rootAudit.start(local,header),answer=r=>r.kind==="opening"?{merkle:tree.opening(r.index),opening:d.open(slotsA[r.index].secrets,bad[r.index]).map(k.hex)}:tree.split(r.level,r.index);
     let st=audit.state(),rounds=0;

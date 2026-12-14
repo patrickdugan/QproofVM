@@ -1,6 +1,6 @@
 # QPVM-16B: full-trace accepted successor and durable journal
 
-Candidate built on QPVM-16A c2c6246020e11fa5e75b873a1dbc2ea681704355. Full Node and native qualification pending. Synthetic fixtures and isolated Bitcoin Core regtest only.
+Candidate built on QPVM-16A c2c6246020e11fa5e75b873a1dbc2ea681704355, whose full CI passed. First 16B source 3bc8704270cd1041cd209d47eb80bae15c85684f passed the combined model/storage CI step in run 49275716628; full native qualification and qualification of the follow-up controls are pending. Synthetic fixtures and isolated Bitcoin Core regtest only.
 
 ## State machine and trust
 
@@ -17,3 +17,7 @@ The journal is a single exclusive publication with the existing POSIX fsync/link
 - QPVM16_REPLAY=1 retains the prior fraudulent anchor and mined fraud proof campaign separately. Earlier deterministic/native campaigns remain in CI.
 
 The honest case proves local client acceptance of the toy VM transition. It does not make Bitcoin consensus enforce the PQ standing, state, trace, payout or local journal.
+
+## Follow-up controls
+
+The signed fraudulent native trace is presented to the journal after the pinned depth settles; an execution failure must keep the journal empty. The model independently constructs a signed bad trace with its own matching root and anchor, so the negative control reaches the VM step check. If an anchor is missing, a complete current carrier scan can still ingest adverse evidence before returning a frozen state. Missing or incomplete chain facts cannot confer acceptance.

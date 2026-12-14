@@ -164,7 +164,13 @@ function createSuccessorKit(p,wire,pins,reg,ret,rot,lms,grantKit,shadowVerify,pl
    function acceptedReplay(env,local,view,bindingLocal,snapshot,q,header,retained){
      const saved=loadAdoption();
      if(!saved)return {status:"ADOPTION_REQUIRED"};
-     if(!snapshot)return {status:"UNKNOWN_ANCHOR_VIEW"};
+     if(!snapshot){
+       // Even when a reorg has removed the anchor, a complete local carrier
+       // scan may deliver sticky adverse evidence. Never treat this scan
+       // alone as a successful accepted-state replay.
+       const r=selectInView(env,local,view,true);
+       return r.status==="DELEGATED_REGISTRATION_SELECTED"?{status:"UNKNOWN_ANCHOR_VIEW"}:r;
+     }
      return replayAnchor(env,{...local,no_accepted_successor:retained===null},view,bindingLocal,header,
        {...snapshot,accepted_successor:retained?.record.successor??null,min_anchor_depth:saved.descriptor.policy.min_depth},q);
    }
