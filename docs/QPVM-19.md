@@ -1,6 +1,6 @@
 # QPVM-19A: root template permits for bounded accepted lineage
 
-Status: candidate; isolated model smoke 69/69 passed. Full Node and native qualification pending. Base QPVM-18A tested source aa5ad12db22aab6a6838bfed7bfed9420c29cb6b passed complete CI run 49290154120: 171 model checks, 709 three-acceptance native checks, all earlier regression steps. Three actual 159-vB anchors, third journal 75,709 canonical bytes, direct root permit revocation 17,261 vB (17,124-byte carrier). Downloaded 379,903-byte archive SHA-256 verified, ZIP integrity passed, all 45 JSON receipts report PASS.
+Status: candidate; isolated model smoke 69/69 passed. Full Node and native qualification pending. Base QPVM-18A tested source aa5ad12db22aab6a6838bfed7bfed9420c29cb6b passed complete CI run 49290154120: 171 model checks, 709 three-acceptance native checks, all earlier regression steps. Three actual 159-vB anchors, third journal 75,709 canonical bytes, direct root permit revocation 17,261 vB (17,124-byte carrier). Downloaded 379,903-byte archive SHA-256 verified, ZIP integrity passed, all 45 JSON receipts report PASS. See [qualification receipt](../receipts/qpvm18-ci-summary.json).
 
 ## Scope and mode
 
@@ -25,3 +25,5 @@ For k continuations the exact authority-signature subtotal is k*(17088+1292); th
 - Earlier QPVM-18 exact mode and all earlier campaigns remain separate regression steps.
 
 The template expands the authority relation to a signed finite family of scopes. It is not a byte-for-byte equivalent to independently choosing each future root permit. Seven native continuations, production custody, portable approval, cross-observer agreement, native payout and response penalties remain unqualified. Synthetic isolated regtest only. Trusted local chain history, serialized nonrollback storage and delivered evidence remain premises.
+
+The first attempt to run a full seven-continuation template model inside the isolated scripting environment exceeded its execution limit. The retained test exercises two complete continuation executions and separately derives all seven schedule slots; the earlier exact-mode eight-epoch model remains in regression.

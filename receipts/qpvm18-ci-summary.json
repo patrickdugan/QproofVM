@@ -1,0 +1,188 @@
+{
+  "status": "PASS",
+  "source": "aa5ad12db22aab6a6838bfed7bfed9420c29cb6b",
+  "run_id": 49290154120,
+  "job_id": 151655195663,
+  "model": {
+    "status": "PASS",
+    "checks": 171,
+    "accepted_epochs": 8,
+    "continuations": 7,
+    "revocation_payload_bytes": 17124,
+    "limitations": [
+      "symbolic root/LMS signatures, parent replay and RAM archive; actual protocol codec, selection, and full execution replay",
+      "first epoch is a trusted fixture; epochs two through eight execute the continuation relation",
+      "native and integrated durable recursion qualification separate"
+    ]
+  },
+  "native": {
+    "checks": 709,
+    "core_version": 310300,
+    "first_anchor": {
+      "txid": "524478808b30cdf08d994105e30e7f06cbd8d8fdb5e6eed5875cb375cbc9bb53",
+      "block": "652c659782786779cab47a36dbb9e0052a69e50f1bf665ae5ea17dc3b25f43ad",
+      "height": 136,
+      "vsize": 159
+    },
+    "second_anchor": {
+      "txid": "86798ee843bf6dcdd5f7920396ee931fbfeedee170245277afbcfef7915e8379",
+      "block": "4a1721ba5bacf4ae002bf9ca8084ac1befb42f3895699d8cb9a7b056f32bdaf0",
+      "height": 146,
+      "vsize": 159
+    },
+    "third": {
+      "acceptance": {
+        "status": "CONTINUATION_SUCCESSOR_ACCEPTED",
+        "record_id": "265682b3a427fe0b4a3821682b806900f9822ca37c255a87d8006b08c1362445",
+        "authorization_id": "cfde3ce57fb5492627ddc640c0587bfc308233505a6c091e3f7273549b9ffc87",
+        "successor": {
+          "epoch": 3,
+          "seal": {
+            "txid": "2c3a65bb7fe84ae4ca1b9d6668e9d07b0d254041ac2de364bc1258125583ac94",
+            "vout": 0
+          },
+          "state_root": "573a15015e71b343309ba1e925537b023e425c0c72833a90d6093d2476d581f4"
+        },
+        "computation": "FULL_TRACE_VERIFIED",
+        "funding_state": "ALL_UNSPENT"
+      },
+      "record_bytes": 75709,
+      "anchor": {
+        "txid": "2c3a65bb7fe84ae4ca1b9d6668e9d07b0d254041ac2de364bc1258125583ac94",
+        "block": "5a953fe399c828ba43f4ed271f0aa3897c5c9d1a663f2014cbf244343162e9b2",
+        "height": 156,
+        "vsize": 159
+      },
+      "permit_id": "130ab067cc7d341036d6d5c5c95addf0d2cb79e0687f5e308603017cc3d76a11",
+      "link_vsize": 1497,
+      "registration_vsize": 1497,
+      "revocation_vsize": 17261,
+      "revocation_payload_bytes": 17124,
+      "revocation_cause": "CONTINUATION_PERMIT_REVOKED"
+    }
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+      "conclusion": "success"
+    },
+    {
+      "name": "Fetch exact upstream fixture",
+      "conclusion": "success"
+    },
+    {
+      "name": "Check delegated successor model and durable store",
+      "conclusion": "success"
+    },
+    {
+      "name": "Reproduce deterministic receipts",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify signed dynamic slot plan and transcript",
+      "conclusion": "success"
+    },
+    {
+      "name": "Fetch hash-pinned Core 31.3 binary",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute isolated Bitcoin Core regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute dynamic commitment regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute signed-plan compact dispute on native regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute reconvergent trace audit and publication deadlines on regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute canonical registration and compact audit on isolated regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute signed allowlist ticket registration on isolated regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute delegated LMS registration on isolated regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute persistent LMS retirement and recovery on isolated regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute verified LMS evidence exchange and signed lineage conflict on regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Execute compact fork proof and approved recovery publication on regtest",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify cached known-arm conflict and isolated native fragment transport",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify scoped lifecycle grant candidates and isolated native evidence",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify delegated successor adoption and native dispute",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify honest accepted delegated transition and persistent journal",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify cross-epoch delegated continuation with actual funded second plan",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify second accepted native transition and independent continuation journal",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify three accepted native transitions and direct middle-permit revocation",
+      "conclusion": "success"
+    },
+    {
+      "name": "Retain public synthetic receipts",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "artifact": {
+    "id": 16752898942,
+    "name": "qpvm18-receipts",
+    "bytes": 379903,
+    "sha256": "7e2cc52a2e27b65df83da4ed4913c5ae83fc3bb07ddf3668330202479b13d832",
+    "zip_integrity": "PASS",
+    "entries": 45,
+    "all_json_status": "PASS",
+    "receipt_sha256": {
+      "qpvm17-model.json": "1223f1c1dd499c891c9bd29dc8e2db37944b2a167c0033d44e75ef4546fa11df",
+      "qpvm18-core.json": "f90afa0bba0f992b184203c4ab35f04d5a1625fb4e50aed75032af5f4ce4a457"
+    }
+  },
+  "verification": "Actual downloaded archive checked in local Python with hashlib, zipfile.testzip, and all JSON statuses."
+}
