@@ -1,0 +1,11 @@
+[package]
+name="qproof10-guest"
+version="0.1.0"
+edition="2021"
+publish=false
+[workspace]
+[dependencies]
+qproof-slh-core={path="../../core"}
+risc0-zkvm={version="=3.1.0",default-features=false,features=["std"]}
+[profile.release]
+overflow-checks=true

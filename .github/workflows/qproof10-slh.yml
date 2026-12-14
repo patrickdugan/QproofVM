@@ -1,0 +1,132 @@
+name: QPROOF-10 full SLH proof gate
+on:
+  push:
+    branches: ['research/qproof-10-slh-proof']
+    paths: ['research/qproof-10/**', '.github/workflows/qproof10-slh.yml']
+  pull_request:
+    paths: ['research/qproof-10/**', '.github/workflows/qproof10-slh.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: timechainimmortality/q-proof
+          ref: 415fe22f85de662fc7afa2a175ae870996ee83dc
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - name: Generate genuine deterministic public synthetic fixtures
+        run: |
+          set -euo pipefail
+          test "$(git -C upstream rev-parse HEAD)" = 415fe22f85de662fc7afa2a175ae870996ee83dc
+          npm ci --prefix upstream/core --ignore-scripts --no-audit --no-fund
+          mkdir -p research/qproof-10/run-receipts/fixtures
+          cp research/qproof-10/fixtures.ts upstream/core/qproof10-fixtures.ts
+          out="$PWD/research/qproof-10/run-receipts"
+          (cd upstream/core; node --import tsx qproof10-fixtures.ts "$out/fixtures") | tee "$out/noble.json"
+      - name: Full independent native verifier and path mutations
+        run: |
+          set -euo pipefail
+          rustc --version
+          cargo --version
+          cd research/qproof-10
+          cargo run --release --locked --manifest-path native/Cargo.toml -- "$PWD/run-receipts/fixtures" | tee run-receipts/native.json
+          echo QPROOF10_NATIVE_LOCK_BEGIN
+          cat native/Cargo.lock
+          echo QPROOF10_NATIVE_LOCK_END
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: qproof10-native
+          path: |
+            research/qproof-10/run-receipts
+            research/qproof-10/native/Cargo.lock
+          if-no-files-found: ignore
+  zkvm:
+    # One CPU-intensive attempt per revision; native qualification also runs on PR.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: timechainimmortality/q-proof
+          ref: 415fe22f85de662fc7afa2a175ae870996ee83dc
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - name: Generate exact independent fixture
+        run: |
+          set -euo pipefail
+          test "$(git -C upstream rev-parse HEAD)" = 415fe22f85de662fc7afa2a175ae870996ee83dc
+          npm ci --prefix upstream/core --ignore-scripts --no-audit --no-fund
+          mkdir -p research/qproof-10/run-receipts/fixtures
+          cp research/qproof-10/fixtures.ts upstream/core/qproof10-fixtures.ts
+          out="$PWD/research/qproof-10/run-receipts"
+          (cd upstream/core; node --import tsx qproof10-fixtures.ts "$out/fixtures") | tee "$out/zkvm-fixtures.json"
+      - name: Install pinned RISC Zero runtime and guest toolchain
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cargo install rzup --version 0.5.2 --locked
+          rzup install rust 1.97.0
+          rzup install r0vm 3.1.0
+          rzup show
+          echo "$HOME/.risc0/bin" >> "$GITHUB_PATH"
+      - name: Build guest and host
+        working-directory: research/qproof-10/zkvm
+        run: |
+          set -euo pipefail
+          rustc --version
+          r0vm --version
+          cargo generate-lockfile
+          cargo build --release --locked -j 2
+      - name: Execute full guest and attempt actual composite STARK
+        working-directory: research/qproof-10/zkvm
+        env:
+          RISC0_PROVER: ipc
+          RISC0_EXECUTOR: ipc
+          RISC0_DEV_MODE: '0'
+          RAYON_NUM_THREADS: '2'
+        run: |
+          set -euo pipefail
+          export RISC0_SERVER_PATH="$(command -v r0vm)"
+          /usr/bin/time -v timeout 25m target/release/qproof10-host ../run-receipts/fixtures/dag.bin composite | tee ../run-receipts/zkvm.jsonl
+      - name: Record resolved guest and host locks
+        if: always()
+        working-directory: research/qproof-10/zkvm
+        run: |
+          for f in Cargo.lock guest/Cargo.lock; do
+            if test -f "$f"; then
+              echo "QPROOF10_LOCK_BEGIN $f"
+              cat "$f"
+              echo "QPROOF10_LOCK_END $f"
+            fi
+          done
+      - name: Retain public proof data and resolution locks
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qproof10-zkvm
+          path: |
+            research/qproof-10/run-receipts
+            research/qproof-10/zkvm/Cargo.lock
+            research/qproof-10/zkvm/guest/Cargo.lock
+            research/qproof-10/zkvm/receipt.bin
+          if-no-files-found: ignore
