@@ -69,3 +69,7 @@ Upstream inspiration: [David Chaum's Q-Proof](https://github.com/timechainimmort
 ## QPVM-10
 
 [Durable LMS retirement and scoped recovery](docs/QPVM-10.md): public same-slot reuse evidence, branch-independent local archives, signed fresh-key rotation with an explicit unspent-parent guard. All 3,177 new checks passed, including public LMS reuse evidence surviving an orphaned branch, durable retirement, explicit fresh-key recovery, and a mined native fraud witness. No native payout guarantee.
+
+## QPVM-11
+
+[Bounded verified evidence exchange and signed lineage conflicts](docs/QPVM-11.md): a two-record-per-slot join, authenticated delta packets, durable observed lineage and portable fork evidence. Reference model passed; storage and native CI pending. Local agreement and evidence delivery are prerequisites; native payout remains unresolved.
