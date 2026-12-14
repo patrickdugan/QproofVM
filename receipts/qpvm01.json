@@ -1,0 +1,14 @@
+{
+  "checks": 8233,
+  "enumerated_verifier_inputs": 2048,
+  "verdict_counts": {
+    "UNKNOWN_CHAIN": 1536,
+    "LIVE": 256,
+    "UNAVAILABLE_SPEND": 128,
+    "REJECTED_SPEND": 127,
+    "ACCEPTED_SUCCESSOR": 1
+  },
+  "redirect_inputs": 16,
+  "status": "PASS",
+  "scope": "abstract verified-input policy and toy VM; no cryptographic or Bitcoin execution"
+}
