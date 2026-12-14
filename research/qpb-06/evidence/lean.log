@@ -1,0 +1,8 @@
+'QPB06.retained_antichain' depends on axioms: [propext]
+'QPB06.descendant_append_refused' depends on axioms: [propext]
+'QPB06.ancestor_append_refused' depends on axioms: [propext]
+'QPB06.stable_prefix' depends on axioms: [propext]
+'QPB06.late_anchor_refused' does not depend on any axioms
+'QPB06.depth_loss_refused' does not depend on any axioms
+'QPB06.absent_anchor' depends on axioms: [propext]
+'QPB06.absent_pin' depends on axioms: [propext]

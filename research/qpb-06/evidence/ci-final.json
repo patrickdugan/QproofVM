@@ -1,0 +1,173 @@
+{
+  "status": "QPB06_CATALOG_ADMISSION_PASS",
+  "tested_source": "5baf7b23113e563624209f302605479a1e9e5c21",
+  "runs": [
+    {
+      "run": 49328096067,
+      "job": 151789374594,
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49328096067",
+      "event": "push",
+      "conclusion": "success",
+      "artifact": {
+        "id": 16775302163,
+        "bytes": 1171,
+        "sha256": "57818411273c074163e52e005de30f6e4e9a70afad1a87e4027c9ae3c73c75a7",
+        "download_sha256_crc": "PASS"
+      }
+    },
+    {
+      "run": 49328111481,
+      "job": 151789437325,
+      "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49328111481",
+      "event": "pull_request",
+      "conclusion": "success",
+      "artifact": {
+        "id": 16777320223,
+        "bytes": 1171,
+        "sha256": "c5946f77c4b54a50d23eb56c8f08032c04a609bb2138a4fe0c7ffabc9e7235c3",
+        "download_sha256_crc": "PASS"
+      }
+    }
+  ],
+  "native": {
+    "status": "QPB06_CATALOG_ADMISSION_PASS",
+    "checks": 35,
+    "check_names": [
+      "sibling issuance permitted",
+      "duplicate root rejected",
+      "missing local parent refused",
+      "first append epoch",
+      "first batch consent checks",
+      "first root count",
+      "first anchor height",
+      "second append epoch",
+      "replayed both batch signatures",
+      "second root count",
+      "second anchor height",
+      "stable existing admission identities",
+      "stable scope",
+      "advanced head",
+      "complete replay",
+      "old head rejects appended list",
+      "omitted old prefix refused",
+      "reordered history refused",
+      "absent independent history pin",
+      "missing local review",
+      "missing candidate",
+      "wrong previous head",
+      "wrong independently reviewed batch",
+      "missing timestamp quarantined",
+      "timestamp bound to exact certificate",
+      "changed certificate refused by retained pin",
+      "changed certificate rejected even under candidate digest",
+      "incomplete full-list evidence",
+      "duplicate batch refused",
+      "stale view refused",
+      "changed during validation",
+      "depth loss refuses full catalog",
+      "first epoch still valid at depth loss",
+      "restored exact catalog",
+      "isolated network"
+    ],
+    "model": {
+      "cases": 32768,
+      "valid": 10976,
+      "invalid": 21792
+    },
+    "core_version": 310300,
+    "epochs": 2,
+    "roots": 3,
+    "actual_ots": true,
+    "anchor_heights": [
+      103,
+      103,
+      105
+    ],
+    "funding_vbytes": 203,
+    "anchor_vbytes": [
+      165,
+      154
+    ],
+    "certificate_bytes": [
+      69756,
+      69756
+    ],
+    "timestamp_bytes": [
+      227,
+      227
+    ],
+    "replay_slh_checks": [
+      3,
+      6
+    ],
+    "stable_admission_ids": true,
+    "native_settlement_verified": false,
+    "descriptor_semantics_review_external": true,
+    "local_catalog_pin_external": true,
+    "native_pq_settlement": false,
+    "private_material_retained": false
+  },
+  "lean": {
+    "theorems": 8,
+    "log": "'QPB06.retained_antichain' depends on axioms: [propext]\n'QPB06.descendant_append_refused' depends on axioms: [propext]\n'QPB06.ancestor_append_refused' depends on axioms: [propext]\n'QPB06.stable_prefix' depends on axioms: [propext]\n'QPB06.late_anchor_refused' does not depend on any axioms\n'QPB06.depth_loss_refused' does not depend on any axioms\n'QPB06.absent_anchor' depends on axioms: [propext]\n'QPB06.absent_pin' depends on axioms: [propext]\n"
+  },
+  "source_blobs": [
+    {
+      "path": ".github/workflows/qpb06.yml",
+      "blob": "b89f3661e5882c0a9fa25270a1c38e899e711988"
+    },
+    {
+      "path": "research/qpb-01/driver.py",
+      "blob": "8fa39ac4ba5a4edb8d0da806749dd9454ea48fd1"
+    },
+    {
+      "path": "research/qpb-01/standing.ts",
+      "blob": "ee4f0f1fdbe67394e8ed685606f4b8fca773aa40"
+    },
+    {
+      "path": "research/qpb-05/batch.ts",
+      "blob": "6e6fb6ca4a07eca5d3df9cdbe71d86bd495a2403"
+    },
+    {
+      "path": "research/qpb-06/Admission.lean",
+      "blob": "b220f59e72e2ae6b16289d149a2b4c37149f529a"
+    },
+    {
+      "path": "research/qpb-06/catalog.test.ts",
+      "blob": "c105b19e1f5cf9e7a063e4ac4cf85f0646898b04"
+    },
+    {
+      "path": "research/qpb-06/catalog.ts",
+      "blob": "012e1c0c77c516b652786c044dc47f04796e7ea9"
+    },
+    {
+      "path": "research/qpb-06/timestamp.ts",
+      "blob": "440614bd83bebeb5794aa2cf0bca25b363cb262a"
+    },
+    {
+      "path": "research/qproof-07/chain.py",
+      "blob": "223f7a41fbad7e88c8a8fa552521d0b8d88d176d"
+    },
+    {
+      "path": "research/qproof-07/gym.py",
+      "blob": "4e9efe9f6cef58913fc608495397e0b80c6308a0"
+    }
+  ],
+  "artifact_blobs": {
+    "research/qpb-06/evidence/admission.json": "3ca45a7bfb23c95a2c60958ff16d9181b4967263",
+    "research/qpb-06/evidence/lean.log": "95fa071c17fc0ceb28cb53734a3e7f39236b4762"
+  },
+  "downloaded_file_hashes": [
+    {
+      "path": "admission.json",
+      "bytes": 1894,
+      "sha256": "0e5817be2e9ff5ffcac4698bb40e7e747dfdd8f15e89c3cc5511b5a63415ad6f"
+    },
+    {
+      "path": "lean.log",
+      "bytes": 445,
+      "sha256": "a4cfcf5aed6956e5a49eba4145bd1de65a9560f9bf6d93b2110817511c01e1a6"
+    }
+  ],
+  "limits": "Regtest funding and actual OTS batch enrollment only; synthetic reviewed descriptors; no native settlement, full descriptor semantic verification, persistent local pin storage, cross-policy migration, or certified PQ security."
+}
