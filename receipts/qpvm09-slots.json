@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "checks": 162,
+  "slots": 32,
+  "public_key_bytes": 56,
+  "signature_bytes": 1292,
+  "limitations": [
+    "public deterministic fixture seed; no production signer",
+    "all 32 slots exercised; independent RFC vector suite is separate"
+  ]
+}

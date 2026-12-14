@@ -2,7 +2,7 @@
 
 ## Status
 
-RFC_VECTOR_PASS / REFERENCE_REGISTRATION_PASS. Generated-key, durable reservation, and native campaigns submitted to CI. QproofVM remains a contract-local architecture with no EspressoVM, registry, committee, sidechain or auxiliary consensus. Every fixture uses deliberately public synthetic keys and isolated regtest funds.
+RFC_VECTOR_PASS / REFERENCE_REGISTRATION_PASS / GENERATED_SLOTS_PASS / POSIX_LEDGER_PASS / NATIVE_REGISTRATION_PASS. Full CI passed on hash-pinned Bitcoin Core 31.3. QproofVM remains a contract-local architecture with no EspressoVM, registry, committee, sidechain or auxiliary consensus. Every fixture uses deliberately public synthetic keys and isolated regtest funds.
 
 QPVM-08 reduced on-chain registration to an authenticated membership ticket, but its signed allowlist required all eligible body digests in advance. This stage delegates a bounded signing key instead. It allows new certificate bodies after delegation, up to the number of unused one-time keys.
 
@@ -48,4 +48,39 @@ node settlement/lms-ledger.cjs
 node settlement/lms-regtest.cjs upstream-q-proof/explorer/dist/receipt-verifier.js
 ```
 
-The Node scripts require no npm dependencies. Use the pinned upstream fixture and Core 31.3 binary from previous stages. External vector and reference registration receipts are committed; generated-key, ledger and native results remain pending CI.
+The Node scripts require no npm dependencies. Use the pinned upstream fixture and Core 31.3 binary from previous stages. External vector, registration, generated-key, ledger and native receipts are committed.
+
+## 5. Verified results
+
+[Actions run 49216330400](https://github.com/patrickdugan/QproofVM/actions/runs/49216330400) passed at tested source commit 369dc76e3cd48514c2a9594fa8d72724e4938f00. All preceding deterministic tests and six earlier native campaigns passed again.
+
+| New gate | Checks |
+|---|---:|
+| RFC 8554 external LMS vectors | 26 |
+| Registration policy model | 303 |
+| Generated-key tests over every slot | 162 |
+| POSIX reservation ledger | 42 |
+| Native delegated registration, reorg and audit | 141 |
+| Total | 674 |
+
+Both independent RFC 8554 signatures verified. All 32 generated fixture slots signed and verified, rejected modified messages and authentication paths, and refused reuse. The reservation ledger admitted exactly one of eight concurrently competing processes for the same slot. Failed signing and empty-marker controls burned their slots. These tests do not simulate physical power loss or malicious disk rollback.
+
+The native test signed the delegation before either full plan body signature was produced. The two later signed-body digests used slots 0 and 1. The canonical ordering first selected slot 0 at height 129; the replacement branch selected slot 1. A separate deliberately conflicting mined branch produced two genuine signatures for distinct bodies under slot 0 and correctly returned LMS_REUSE_DETECTED. Both local reservation markers remained consumed after invalidation. Continuing to test a clean canonical selection after this exposed reuse was permitted solely because the fixture keys are public. A production observer needs permanent, independently retained retirement evidence across reorgs and out-of-window disclosure; this implementation's canonical selector does not implement such an observer.
+
+| Registration measurement | Full QPP7 | Delegated QPL9 |
+|---|---:|---:|
+| Payload | 17,293 B | 1,360 B |
+| Transaction vsize | 17,430 vB | 1,497 vB |
+| Reduction in vsize | | 91.41% |
+
+The full-certificate candidate passed testmempoolaccept; the compact LMS registration was mined. Both cost candidates used the same disposable fee input. The delegation adds 529 canonical JSON bytes and a 17,088-byte raw SLH-DSA signature off-chain; the selected original signed body is also required. Compared with QPVM-08's 101-byte two-member ticket, QPL9 is larger, but the candidate digests need not be determined at delegation. The native test already had funded plan contents, so it demonstrates post-delegation body signing, not arbitrary post-delegation funding creation.
+
+The subsequent signed transition anchor confirmed at height 132. The seven-round compact audit reconstructed the first erroneous step, consumed the correct dispute output and mined the 993-vB fraud witness. It still accepted both alternative payout destinations before mining. Withholding the first body produced LMS_DATA_REQUIRED and prevented fallback. Neither native payout authorization nor response-dependent penalties follow from delegated registration.
+
+### Artifact verification
+
+The downloaded 23-file artifact (33,586 bytes) matched SHA-256 `c04e39b05e382e6a9799e20b527267fb7bd8cb14629a0387cfe5a4dc21bea398`. A local ZIP integrity check passed and every JSON receipt reports PASS. Git blob IDs for the new generated-slot, ledger and seven native receipts were independently reconstructed from the CI logs and matched the downloaded bytes. Deterministic receipt blob IDs matched the tested tree. All SHA-256 and Git blob IDs are retained in receipts/qpvm09-ci.json.
+
+## Next gate
+
+Add a durable, branch-independent public reuse evidence/retirement mechanism with replay tests and explicit trust assumptions; test delegation key rotation and recovery without permitting a reused key to reenter service. Compare the RFC LMS carrier against the finite allowlist and full SLH-DSA control under availability and signer-state faults. Continue treating the native payout gate as unresolved under complete ECC compromise.

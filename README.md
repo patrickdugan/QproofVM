@@ -64,4 +64,4 @@ Upstream inspiration: [David Chaum's Q-Proof](https://github.com/timechainimmort
 
 ## QPVM-09
 
-[Scoped LMS delegated registration](docs/QPVM-09.md): 32 independently usable one-time slots, 1,360-byte authenticated carriers for new candidate bodies, explicit reuse detection and a fixture-only durable reservation ledger. External RFC 8554 vectors and registration model passed; native campaign pending CI. Native payout authorization remains unresolved.
+[Scoped LMS delegated registration](docs/QPVM-09.md): 32 independently usable one-time slots, 1,360-byte authenticated carriers for new candidate bodies, explicit reuse detection and a fixture-only durable reservation ledger. All 674 new checks passed, including external RFC vectors, all 32 slots, eight-process reservation contention, and native registration with observed same-slot reuse detection. LMS registration measured 1,497 vB versus a 17,430-vB full-certificate candidate. Native payout authorization remains unresolved.

@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "checks": 42,
+  "concurrent_processes": 8,
+  "successful_reservations": 1,
+  "slots": 32,
+  "limitations": [
+    "POSIX fixture-only ledger; no power-loss or disk-rollback certification",
+    "protected durable storage and unique seed custody required",
+    "no reorg-based slot reuse"
+  ]
+}
