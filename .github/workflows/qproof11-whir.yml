@@ -1,0 +1,76 @@
+name: QPROOF-11 WHIR SLH components
+on:
+  push:
+    branches: ['research/qproof-11-whir-slh']
+    paths: ['research/qproof-11/**', '.github/workflows/qproof11-whir.yml']
+  pull_request:
+    paths: ['research/qproof-11/**', '.github/workflows/qproof11-whir.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  whir:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [fors, hmsg]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: timechainimmortality/q-proof
+          ref: 415fe22f85de662fc7afa2a175ae870996ee83dc
+          path: upstream
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ethereum/spartan-whir
+          ref: 14d6da4211eda59e65cfd0af5e2dcd89d523edc3
+          path: whir
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - name: Generate and independently verify the exact Q10 fixture
+        run: |
+          set -euo pipefail
+          test "$(git -C upstream rev-parse HEAD)" = 415fe22f85de662fc7afa2a175ae870996ee83dc
+          test "$(git -C whir rev-parse HEAD)" = 14d6da4211eda59e65cfd0af5e2dcd89d523edc3
+          npm ci --prefix upstream/core --ignore-scripts --no-audit --no-fund
+          mkdir -p research/qproof-11/run-receipts/fixtures
+          cp research/qproof-10/fixtures.ts upstream/core/qproof10-fixtures.ts
+          out="$PWD/research/qproof-11/run-receipts"
+          (cd upstream/core; node --import tsx qproof10-fixtures.ts "$out/fixtures") | tee "$out/noble.json"
+          echo "fc3cf3e8bc02a548eafb07af56e31ddf4c59dc5c9742d6c761478a955adba5c8  $out/fixtures/dag.bin" | sha256sum --check
+          cargo run --release --locked --manifest-path research/qproof-10/native/Cargo.toml -- "$out/fixtures" > "$out/native.json"
+      - name: Build pinned standalone WHIR example
+        run: |
+          set -euo pipefail
+          rustc --version
+          cargo --version
+          cp research/qproof-11/components.rs whir/examples/qproof11.rs
+          cd whir
+          cargo build --release --locked --features parallel --example qproof11 -j 2
+      - name: Prove and verify exact component
+        env:
+          RAYON_NUM_THREADS: '2'
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          set -euo pipefail
+          out="$PWD/research/qproof-11/run-receipts"
+          /usr/bin/time -v -o "$out/$COMPONENT.time.txt" timeout 9m whir/target/release/examples/qproof11 "$out/fixtures/dag.bin" "$out" "$COMPONENT" | tee "$out/$COMPONENT.json"
+          cat "$out/$COMPONENT.time.txt"
+      - name: Retain public proofs and receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qproof11-${{ matrix.component }}
+          path: |
+            research/qproof-11/run-receipts/*.json
+            research/qproof-11/run-receipts/*.bin
+            research/qproof-11/run-receipts/*.txt
+          if-no-files-found: ignore
