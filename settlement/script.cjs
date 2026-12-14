@@ -1,7 +1,7 @@
 "use strict";
 
 function createScriptKit(sha256) {
-  const U=Uint8Array, O={ZERO:0,IF:0x63,ELSE:0x67,ENDIF:0x68,VERIFY:0x69,DROP:0x75,DUP:0x76,SWAP:0x7c,EQUAL:0x87,EQUALVERIFY:0x88,ADD:0x93,SUB:0x94,NUMNOTEQUAL:0x9e,GTE:0xa2,WITHIN:0xa5,SHA256:0xa8};
+  const U=Uint8Array, O={ZERO:0,IF:0x63,ELSE:0x67,ENDIF:0x68,VERIFY:0x69,TOALT:0x6b,FROMALT:0x6c,TWODROP:0x6d,TWODUP:0x6e,DROP:0x75,DUP:0x76,PICK:0x79,SWAP:0x7c,SIZE:0x82,EQUAL:0x87,EQUALVERIFY:0x88,ADD:0x93,SUB:0x94,NUMEQUALVERIFY:0x9d,NUMNOTEQUAL:0x9e,GTE:0xa2,WITHIN:0xa5,SHA256:0xa8};
   const need=(v,s)=>{if(!v)throw Error(s)};
   const cat=(...a)=>{let out=new U(a.reduce((n,x)=>n+x.length,0)),i=0;for(const x of a){out.set(x,i);i+=x.length}return out};
   const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");
@@ -75,7 +75,7 @@ function createScriptKit(sha256) {
     need(opcount<=201,"opcode limit");return {t,opcount,bytes:script.length};
   }
   function execute(compiled,witness){
-    const st=witness.map(x=>U.from(x)),cond=[];
+    const st=witness.map(x=>U.from(x)),cond=[],alt=[];
     need(st.length<=1000&&st.every(x=>x.length<=520),"initial stack");
     const pop=()=>{need(st.length>0,"stack underflow");return st.pop()};
     const top=()=>{need(st.length>0,"stack underflow");return st.at(-1)};
@@ -90,8 +90,14 @@ function createScriptKit(sha256) {
       if(item.push!==undefined){st.push(item.push);continue}
       switch(op){
         case O.DUP:st.push(top());break;
+        case O.TOALT:alt.push(pop());break;
+        case O.FROMALT:need(alt.length>0,'alt underflow');st.push(alt.pop());break;
+        case O.TWODROP:pop();pop();break;
+        case O.TWODUP:need(st.length>=2,'2dup');st.push(st.at(-2),st.at(-1));break;
+        case O.PICK:{const n=popn();need(n>=0&&n<st.length,'pick range');st.push(st[st.length-1-n]);break}
         case O.SWAP:{const b=pop(),a=pop();st.push(b,a);break}
         case O.DROP:pop();break;
+        case O.SIZE:st.push(num(top().length));break;
         case O.SHA256:st.push(sha256(pop()));break;
         case O.EQUAL:{const b=pop(),a=pop();st.push(bool(equal(a,b)));break}
         case O.EQUALVERIFY:{const b=pop(),a=pop();need(equal(a,b),"equalverify");break}
@@ -99,13 +105,14 @@ function createScriptKit(sha256) {
         case O.ADD:{const b=popn(),a=popn();st.push(num(a+b));break}
         case O.SUB:{const b=popn(),a=popn();st.push(num(a-b));break}
         case O.GTE:{const b=popn(),a=popn();st.push(bool(a>=b));break}
+        case O.NUMEQUALVERIFY:{const b=popn(),a=popn();need(a===b,'numequalverify');break}
         case O.NUMNOTEQUAL:{const b=popn(),a=popn();st.push(bool(a!==b));break}
         case O.WITHIN:{const max=popn(),min=popn(),x=popn();st.push(bool(min<=x&&x<max));break}
         default:throw Error("unsupported active opcode");
       }
-      need(st.length<=1000&&st.every(x=>x.length<=520),"stack limit");
+      need(st.length+alt.length<=1000&&st.every(x=>x.length<=520)&&alt.every(x=>x.length<=520),"stack limit");
     }
-    need(!cond.length,"unbalanced conditional");return st;
+    need(!cond.length,"unbalanced conditional");need(!alt.length,"reference compiler requires balanced altstack");return st;
   }
   function evaluate(script,witness){
     try{const c=tokens(script),st=execute(c,witness);return {ok:st.length===1&&truth(st[0]),stack:st.map(hex),opcount:c.opcount,bytes:c.bytes}}

@@ -41,3 +41,7 @@ node settlement/regtest.cjs upstream-q-proof/explorer/dist/receipt-verifier.js
 ```
 
 Upstream inspiration: [David Chaum's Q-Proof](https://github.com/timechainimmortality/q-proof/tree/415fe22f85de662fc7afa2a175ae870996ee83dc). QproofVM is an independent research project, not an official Chaum release. No upstream code is vendored.
+
+## QPVM-04
+
+[Dynamic post-funding slot authentication](docs/QPVM-04.md): raw and checksum radix-16 one-time commitments, variable-state fraud and equivocation scripts, exhaustive pair/triple recombination analysis, and an isolated regtest campaign. Payout authorization and trace-to-slot binding are separate unresolved gates.

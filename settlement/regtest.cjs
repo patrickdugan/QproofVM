@@ -132,4 +132,5 @@ async function main(){
     }else fs.rmSync(datadir,{recursive:true,force:true});
   }
 }
-main().then(r=>console.log(JSON.stringify(r,null,2))).catch(e=>{console.error(e);process.exitCode=1});
+if(require.main===module)main().then(r=>console.log(JSON.stringify(r,null,2))).catch(e=>{console.error(e);process.exitCode=1});
+module.exports={freePort,runBin,bech32};
