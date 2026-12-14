@@ -1,17 +1,24 @@
 {
   "milestone": "QPROOF-07",
-  "overall": "GYM_PREPARED_G0_PASS",
-  "tested_source": "7df0715760b102360907b6d9965e77c466dd57e7",
-  "ci": "https://github.com/patrickdugan/QproofVM/actions/runs/49211987059",
+  "overall": "QPROOF07_REGTEST_DAG_PASS",
+  "starting_commit": "6b40ff6b4db3991c3a2129bf3e7cc23d270ed754",
+  "tested_source": "acade0cdf5df51935fc52e43a0c6eb96646198f2",
+  "ci": [
+    "https://github.com/patrickdugan/QproofVM/actions/runs/49215136326",
+    "https://github.com/patrickdugan/QproofVM/actions/runs/49215141318"
+  ],
   "gates": {
     "G0": "PASS",
-    "G1": "NOT_RUN",
-    "G2": "NOT_RUN",
-    "G3": "NOT_RUN",
-    "G4": "NOT_RUN",
-    "G5": "NOT_RUN",
-    "G6": "NOT_RUN"
+    "G1": "PASS",
+    "G2": "PASS",
+    "G3": "PASS",
+    "G4": "PASS",
+    "G5": "PASS",
+    "G6": "PASS"
   },
-  "qualification": "G0 checks local-chain acquisition only. G4 full custody reorg matrix is still not run.",
-  "native_pq_settlement": false
+  "qualification": "G3 uses a regtest-only enrollment contract. G6 is a specification only. Bitcoin Core supplies consensus. Conflict visibility is local.",
+  "native_pq_settlement": false,
+  "upstream_regtest_receipts": false,
+  "global_completeness": false,
+  "succinct_proof_implemented": false
 }

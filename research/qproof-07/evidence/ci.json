@@ -1,0 +1,49 @@
+{
+  "tested_source": "acade0cdf5df51935fc52e43a0c6eb96646198f2",
+  "push": {
+    "run_id": 49215136326,
+    "job_id": 151403710568,
+    "conclusion": "success",
+    "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49215136326",
+    "artifact_id": 16717893494,
+    "artifact_digest": "sha256:1d1eea449416ca3d1a8ae557427bbe66e3552967668c29ec5ca084444c23ac72",
+    "excerpt": [
+      "2026-12-14T04:51:18.1099937Z Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+      "2026-12-14T04:51:18.1731165Z Ran 10 tests in 0.017s",
+      "2026-12-14T04:51:37.0333096Z # pass 52",
+      "2026-12-14T04:51:45.1997033Z # pass 3",
+      "2026-12-14T04:51:52.5532412Z Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+      "2026-12-14T04:51:55.3889086Z Lean accepted all four trace rows",
+      "2026-12-14T04:51:55.5438957Z   \"python\": \"3.12.3\",",
+      "2026-12-14T04:51:55.5439182Z   \"node\": \"v22.16.0\",",
+      "2026-12-14T04:51:55.5439440Z   \"npm\": \"10.9.2\",",
+      "2026-12-14T04:51:55.5440061Z   \"lean\": \"Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)\",",
+      "2026-12-14T04:51:55.5440826Z   \"bitcoind_sha256\": \"02e4491d63427e7a92a6b52e0686d5cb2ae530f403465027f97568d414fdb6db\",",
+      "2026-12-14T04:51:55.5455705Z     \"replay.json\": \"d44dc3db2da5acb52ab7fd132feaaffe5d05ca2ca01a62d052ee2baf52fd600c\"",
+      "2026-12-14T04:51:55.5456610Z REGTEST_REPLAY_CHECKS_PASSED 14 faults checked"
+    ]
+  },
+  "pull_request": {
+    "run_id": 49215141318,
+    "job_id": 151403726806,
+    "conclusion": "success",
+    "url": "https://github.com/patrickdugan/QproofVM/actions/runs/49215141318",
+    "artifact_id": 16718292483,
+    "artifact_digest": "sha256:a44eeb60244a6e004ac4546067d0cc268cbe6c244317ba7f6565dcf3138332b5",
+    "excerpt": [
+      "2026-12-14T04:51:36.8516566Z Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+      "2026-12-14T04:51:36.9371373Z Ran 10 tests in 0.027s",
+      "2026-12-14T04:51:59.6453838Z # pass 52",
+      "2026-12-14T04:52:12.2653457Z # pass 3",
+      "2026-12-14T04:52:22.7840278Z Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+      "2026-12-14T04:52:26.6353000Z Lean accepted all four trace rows",
+      "2026-12-14T04:52:26.8468312Z   \"python\": \"3.12.3\",",
+      "2026-12-14T04:52:26.8468590Z   \"node\": \"v22.16.0\",",
+      "2026-12-14T04:52:26.8468883Z   \"npm\": \"10.9.2\",",
+      "2026-12-14T04:52:26.8469716Z   \"lean\": \"Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)\",",
+      "2026-12-14T04:52:26.8470840Z   \"bitcoind_sha256\": \"02e4491d63427e7a92a6b52e0686d5cb2ae530f403465027f97568d414fdb6db\",",
+      "2026-12-14T04:52:26.8489210Z     \"replay.json\": \"294f117574315d8ddea854346458dd75ef446239eccec0b79b23d11fd3c7e79a\"",
+      "2026-12-14T04:52:26.8490020Z REGTEST_REPLAY_CHECKS_PASSED 14 faults checked"
+    ]
+  }
+}

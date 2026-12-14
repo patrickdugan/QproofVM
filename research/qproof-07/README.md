@@ -1,37 +1,73 @@
-# QPROOF-07 | Bitcoin Core regtest custody gym
+# QPROOF-07 | Core-backed custody replay
 
-Baseline QPROOF-06: 7c3a44b6f2891104eef6c090dd787ed2e781fb3d. This is the standing/custody track, independent from the active QPVM computation-contract track and EspressoVM. See [GATES.json](GATES.json) and [PROMPT.md](PROMPT.md).
+**QPROOF07_REGTEST_DAG_PASS** for the isolated regtest contract in
+[GATES.json](GATES.json). See the [report](REPORT.md), [gate status](STATUS.json),
+[receipts](evidence/), [optional proof specification](PROOF-INTERFACE.md) and
+[original research prompt](PROMPT.md). QPROOF-06 remains the separate upstream
+compatibility control. Bitcoin Core settles transactions. The local verifier
+assigns standing under a policy.
 
-## Prepared gym
+## Reproduce on x86-64 Linux
 
-`chain.py` is a dependency-free bounded raw-block reader for isolated Core regtest. It scans every active block from the pinned regtest genesis; recomputes header hash, previous linkage, fixed regtest target, stripped txid, transaction Merkle tree and exact branch; tracks confirmed input spenders and rejects duplicate txids/inputs. Its immutable snapshot records a local view digest and exposes only selected transaction evidence. It requires an unpruned, independently configured **full validating node** and a stable active tip. It is not a standalone consensus implementation or a production SPV trust model. Witness commitments, script validity, coinbase maturity and chain selection are delegated to the local Core node. Historical inclusion is distinct from current unspent status.
+Run from the repository root with Git, curl, tar, zstd, Python 3.12, Node 22.16.0
+or the recorded Node 24 version, and npm. Use absolute paths and a disposable
+checkout for upstream because staging adds untracked TypeScript files there.
+Both `npm ci` invocations use upstream lockfiles with lifecycle scripts disabled.
 
-`test_chain.py` uses genuine genesis bytes and structurally valid synthetic blocks. Its test transactions are not claimed consensus-valid. `gym.py` creates a fresh isolated temporary regtest node, mines maturity, funds a disposable wallet output, confirms A, rolls back A, confirms competing B on a same-height alternative branch, and extends the tip. It checks exact raw bytes, confirmed spentness against Core, Merkle proof binding and stale snapshot rejection. It never starts an external peer or uses existing wallet data. All transactions are regtest only.
-
-Pin Bitcoin Core 31.3 linux x86_64 archive hash as in GATES.json, consistent with the independent contract-track's already verified Core release. The workflow fetches and checks the archive before execution. Other platforms may use a verified build of 31.3 via BITCOIND. No real funds, secret keys, cookies or wallets are exported.
-
-## Commands
-
-```sh
+```bash
+set -euo pipefail
+sha256sum -c research/qproof-07/evidence/SOURCES.sha256
+sha256sum -c research/qproof-07/evidence/RESULTS.sha256
+tmp=$(mktemp -d)
+export UPSTREAM="$tmp/upstream" npm_config_cache="$tmp/npm"
+git clone https://github.com/timechainimmortality/q-proof.git "$UPSTREAM"
+git -C "$UPSTREAM" checkout --detach 415fe22f85de662fc7afa2a175ae870996ee83dc
+curl -fsSL --retry 3 https://bitcoincore.org/bin/bitcoin-core-31.3/bitcoin-31.3-x86_64-linux-gnu.tar.gz -o "$tmp/core.tar.gz"
+echo "864a06a5106e437a1b87b3c048cd7f14ee6140555262aae9d0e9e3b7bea87568  $tmp/core.tar.gz" | sha256sum -c
+tar -xzf "$tmp/core.tar.gz" -C "$tmp" bitcoin-31.3/bin/bitcoind
+export BITCOIND="$tmp/bitcoin-31.3/bin/bitcoind"
+curl -fsSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst -o "$tmp/lean.tar.zst"
+echo "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe  $tmp/lean.tar.zst" | sha256sum -c
+tar --zstd -xf "$tmp/lean.tar.zst" -C "$tmp"
+export PATH="$tmp/lean-4.19.0-linux/bin:$PATH"
 cd research/qproof-07
-python3 -m unittest -v test_chain
-BITCOIND=/path/to/verified/bitcoind python3 gym.py
+timeout 4h bash run.sh
 ```
 
-CI workflow: `.github/workflows/qproof07-gym.yml`. G0 smoke passed at tested source 7df0715760b102360907b6d9965e77c466dd57e7 on [Actions run 49211987059](https://github.com/patrickdugan/QproofVM/actions/runs/49211987059): 10/10 stdlib tests, verified Core 31.3 archive and 35/35 actual regtest checks. Both competing branches reached height 105; rollback returned to height 102, extension reached 106. See ci-g0.json for exact log-derived receipt and source blob hashes. G1-G5 are NOT_RUN.
+`run.sh` starts with the two original G0 commands below and then runs the
+remaining checks. The historical [G0 CI receipt](ci-g0.json) covers smoke only.
 
-## Critical compatibility boundary
+```bash
+python3 -m unittest -v test_chain
+BITCOIND="$BITCOIND" python3 gym.py
+```
 
-Pinned upstream Q-Proof supports mainnet, testnet4 and signet, **not regtest**. The v2 custody adapter currently accepts only test-only mainnet-format synthetic snapshots. Do not relabel actual regtest transactions or receipts as production mainnet, signet or testnet4. Implement an explicit, versioned regtest-only chain/enrollment adapter with the regtest genesis in the signed scope and distinct test-only timestamp semantics. Reusing upstream cryptographic primitives is appropriate; upstream Type B wire compatibility is a separate test gate. QPROOF-06 real upstream cryptographic fixtures remain a regression control.
+The integrated driver starts fresh local, peerless, cookie-authenticated nodes
+using temporary datadirs. The smoke and custody scenarios are independent.
+Disposable wallets are removed on exit. Never point this harness at a funded
+wallet or external RPC. Only `smoke.json`, `replay.json` and `suite.json` from
+ignored `run-receipts/` are intended for publication. Fresh keys, txids, blocks,
+digests, signature-dependent transaction lengths and timings vary. Compare
+gate outcomes, accounting and work with the checked-in receipts. To verify the
+retained trace with just Lean and Python, run
+`bash formal.sh "$PWD/evidence/replay.json"` here.
 
-Local chain facts and off-chain enrollment/conflict facts are independent trust boundaries. A full chain scan does not reveal privately withheld shadow receipts or alternate custody links. Chain evidence can show confirmed spentness and reorgs, not global standing completeness or native PQ payout authority.
+## Receiver interface
 
-## Output contract
-
-G0 is the scaffold smoke. G1-G5 are the actual campaign gates; G6 is optional. Keep each as PASS/FAIL/BLOCKED/NOT_RUN with exact evidence. Return QPROOF07_REGTEST_DAG_PASS only if G0-G5 pass. Never label the smoke alone as complete QPROOF-07. Bound work to 4 CPU-only hours, isolated chains of at most 256 blocks per scenario, 256 adversarial cases and 4 MiB wire admission. Record skipped gates and useful negative results. No changes to the parallel research/qproofvm-01 branch.
-
-Commit and push results to the named branch and verify remote hashes. Keep only scrubbed receipts, exact commands, dependency versions and test status. No wallet files, temporary datadir, RPC cookie, private keys or production records.
-
-### Additional trust notes
-
-`Snapshot.status` reports whether a confirmed spend was observed for a known historical output. It does not classify script-level spendability, OP_RETURN outputs, coinbase maturity or mempool spends. The native smoke cross-checks a normal wallet-funded output with `gettxout(..., false)`. A stable-tip check is a point-in-time check; use a fresh view or recheck immediately before consuming a current-state verdict. All cryptographic/chain conclusions remain scoped to the locally validated chain; the peer cannot provide its own trust pin. Direct local object interfaces require separate admission checks.
+1. Obtain `Scan` via a trusted local channel as in `scenario.py`. Use
+   `scan_active`, `Snapshot.export` and `Snapshot.status` followed by
+   `require_current`. Retain the verifier's export pin and supply a callback
+   which rechecks that exact snapshot against Core. Never derive a trust
+   pin from the peer. The full scanner enforces at most 256 active blocks.
+2. Select Policy, catalog and timestamp pins, local rival index and its
+   commitment independently. Call `decodeBundle(bytes)` before building
+   `new Dag(chain, policy, pins, decoded, local, budget)`. Local object APIs
+   are trusted. Catch admission errors with `classify` from `regtest.ts`.
+3. Call `historical(outpoint)` to resolve under the frozen scan or
+   `current(outpoint)` to recheck the tip and return confirmed spentness
+   separately. A stale scan requires a new local view. Use `project(outpoint)`
+   for dependency transport after historical verification. It preserves the
+   entire timestamped catalog and relevant rivals. `expected` prepares the
+   manifest for local signers. Neither helper asserts global availability.
+4. Treat an operational failure as a stop. Do not turn unknown standing into
+   zero. A current verdict only describes its check instant. Revalidate before use.
