@@ -46,6 +46,7 @@ function createTemplatePermitKit(p,wire,shadowVerify){
      base_lineage_hash:p.objectHash("QPVM/EPOCH-CONTINUATION-LINEAGE/v1",base),base_epoch:base.successor.epoch,contract:contract(base),...o};
  }
  function open(base,t,signature){
+   base=cp(base);t=cp(t);
    const expect=prepare(base,Object.fromEntries(fields.map(k=>[k,t[k]])));
    raw(signature);need(same(expect,t)&&shadowVerify(expect,signature,base.public_key,C)===true,"root template signature");
    const pin=id(t),first=t.base_epoch+1,last=t.base_epoch+t.count;
