@@ -1,0 +1,86 @@
+{
+  "commit": "889ce527e33bd0a175ef06640ce20259e02cbd59",
+  "run_id": 49235151143,
+  "job_id": 151468128571,
+  "run_url": "https://github.com/patrickdugan/QproofVM/actions/runs/49235151143",
+  "guest": {
+    "context_bytes": 31,
+    "hash_calls": 6158,
+    "image_id": [
+      3750719257,
+      2529705077,
+      2210194094,
+      929154983,
+      309818192,
+      1968249896,
+      3172474530,
+      4288498685
+    ],
+    "journal_bytes": 1050,
+    "message_bytes": 924,
+    "negative_guest_executions": [
+      "R",
+      "FORS",
+      "WOTS",
+      "last path",
+      "public key",
+      "context",
+      "message",
+      "dropped path bytes"
+    ],
+    "padded_sha256_blocks": 12536,
+    "status": "QPROOF10_GUEST_EXECUTION_PASS"
+  },
+  "guest_execution": "PASS",
+  "proof": "BLOCKED_TIMEOUT",
+  "timeout_seconds": 1500,
+  "selected_log_lines": [
+    "2026-12-14T07:26:25.5548342Z warning: package `spin v0.9.8` in Cargo.lock is yanked in registry `crates-io`",
+    "2026-12-14T07:26:25.5676962Z warning: package `pin-project-lite v0.2.16` in Cargo.lock is yanked in registry `crates-io`",
+    "2026-12-14T07:28:40.1755793Z risc0-r0vm 3.1.0",
+    "2026-12-14T07:30:32.4897283Z {\"context_bytes\":31,\"hash_calls\":6158,\"image_id\":[3750719257,2529705077,2210194094,929154983,309818192,1968249896,3172474530,4288498685],\"journal_bytes\":1050,\"message_bytes\":924,\"negative_guest_executions\":[\"R\",\"FORS\",\"WOTS\",\"last path\",\"public key\",\"context\",\"message\",\"dropped path bytes\"],\"padded_sha256_blocks\":12536,\"status\":\"QPROOF10_GUEST_EXECUTION_PASS\"}",
+    "2026-12-14T07:55:30.6365685Z Command exited with non-zero status 124",
+    "2026-12-14T07:55:30.6367490Z \tElapsed (wall clock) time (h:mm:ss or m:ss): 25:00.00",
+    "2026-12-14T07:55:30.6369148Z \tMaximum resident set size (kbytes): 64980",
+    "2026-12-14T07:55:30.6372024Z \tExit status: 124",
+    "2026-12-14T07:55:30.6946593Z ##[error]Process completed with exit code 124."
+  ],
+  "tested_blobs": [
+    {
+      "path": ".github/workflows/qproof10-slh.yml",
+      "blob": "bf66107d1a72d8047fa518265b5c22e77946a4c2"
+    },
+    {
+      "path": "research/qproof-10/core/src/lib.rs",
+      "blob": "c1e07aeb53da9fafc18c9e8df2c55e7c43878acb"
+    },
+    {
+      "path": "research/qproof-10/fixtures.ts",
+      "blob": "5ef901485d32e527a40c689e8e7deb8646db03e4"
+    },
+    {
+      "path": "research/qproof-10/zkvm/Cargo.toml",
+      "blob": "065bc912af484705a6c321731cd8d7c6cd7685cc"
+    },
+    {
+      "path": "research/qproof-10/zkvm/build.rs",
+      "blob": "bcf9f040203ec18395b746124ff95884f29717d7"
+    },
+    {
+      "path": "research/qproof-10/zkvm/guest/Cargo.toml",
+      "blob": "80d9b125e720f0849c17a6fb284e89783279a9c1"
+    },
+    {
+      "path": "research/qproof-10/zkvm/guest/src/main.rs",
+      "blob": "2b8c8a6d64f96c5d87b6877c670fd77d21e72f92"
+    },
+    {
+      "path": "research/qproof-10/zkvm/src/main.rs",
+      "blob": "98ec9443025abe844ceffc745f224dfcf7cb3ce0"
+    }
+  ],
+  "lock_files": [
+    "research/qproof-10/zkvm/Cargo.lock",
+    "research/qproof-10/zkvm/guest/Cargo.lock"
+  ]
+}
