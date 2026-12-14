@@ -1,6 +1,6 @@
 # QPVM-17B: two accepted transitions with a typed continuation journal
 
-Candidate on the QPVM-17 research branch. Initial 17A native run 49277354780 failed because the fixture's local accepted result shadowed the upstream crypto bundle; the preceding native and model suites passed. The fix is 4a3d968e865ff8c137d20eddcd702ad640619027. Rerun and this candidate's qualification are separate.
+Candidate on the QPVM-17 research branch. Initial 17A native run 49277354780 failed because the fixture's local accepted result shadowed the upstream crypto bundle; the preceding native and model suites passed. The fix is 4a3d968e865ff8c137d20eddcd702ad640619027. Corrected run 49285780049 and second-acceptance run 49286326414 are separate. At tested source 193d4c8a9b33e44d0361ceae82d4c0c1c8022da1 the isolated model passed 80 checks, and the combined Node SHA-256 model and storage step passed in CI. Native qualification remains pending. The original failed ZIP was downloaded and independently hashed (matching GitHub); its integrity passed and the 47-check model receipt is present, while qpvm17-core.json is empty. See the preserved failure receipt.
 
 ## Relation
 
