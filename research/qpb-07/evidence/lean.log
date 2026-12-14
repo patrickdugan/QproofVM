@@ -1,0 +1,8 @@
+'QPB07.retained_lookup' depends on axioms: [propext, Quot.sound]
+'QPB07.retained_inputs' depends on axioms: [propext, Quot.sound]
+'QPB07.retained_manifest' depends on axioms: [propext, Quot.sound]
+'QPB07.retained_verification' does not depend on any axioms
+'QPB07.no_creation' depends on axioms: [propext, Quot.sound]
+'QPB07.zero_ancestry' depends on axioms: [propext, Quot.sound]
+'QPB07.missing_catalog' depends on axioms: [propext]
+'QPB07.missing_event' depends on axioms: [propext]
