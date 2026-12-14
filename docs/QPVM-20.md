@@ -1,6 +1,6 @@
 # QPVM-20A: scoped LMS execution authority under one root template
 
-Status: candidate. Isolated 96-check symbolic model passes. Integrated Node and native qualification pending. QPVM-19A source 745d1a9dc3484164e039d00ccb7df500edc566c4 passed complete CI run 49294331924: 69 model checks, 739 native template checks, all earlier regressions. Native two derived scopes used one root template and 19,672 raw authority signature bytes. All three anchors measured 159 vB. Downloaded 386,548-byte ZIP verified independently against SHA-256, ZIP integrity passed, all 47 JSON receipts PASS.
+Status: candidate. Isolated 96-check symbolic model passes. Integrated Node and native qualification pending. QPVM-19A source 745d1a9dc3484164e039d00ccb7df500edc566c4 passed complete CI run 49294331924: 69 model checks, 739 native template checks, all earlier regressions. Native two derived scopes used one root template and 19,672 raw authority signature bytes. All three anchors measured 159 vB. Downloaded 386,548-byte ZIP verified independently against SHA-256, ZIP integrity passed, all 47 JSON receipts PASS. See [qualification receipt](../receipts/qpvm19-ci-summary.json).
 
 ## Explicit new authorization mode
 
