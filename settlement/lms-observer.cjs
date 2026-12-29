@@ -8,16 +8,16 @@ const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypt
 const need=(x,m)=>{if(!x)throw Error(m)};
 const syncDir=dir=>{const fd=fs.openSync(dir,"r");try{fs.fsyncSync(fd)}finally{fs.closeSync(fd)}};
 function mkdir(dir){fs.mkdirSync(dir,{mode:0o700});syncDir(path.dirname(dir));syncDir(dir)}
-function read(file){const st=fs.statSync(file);need(st.isFile()&&st.size<=131072,"archive record size");return JSON.parse(fs.readFileSync(file,"utf8"))}
+function read(file){const st=fs.lstatSync(file);need(st.isFile()&&st.size<=131072,"archive record size");return JSON.parse(fs.readFileSync(file,"utf8"))}
 function put(dir,name,value){
   const canonical=x=>x===null||typeof x!=="object"?JSON.stringify(x):Array.isArray(x)?"["+x.map(canonical).join(",")+"]":"{"+Object.keys(x).sort().map(k=>JSON.stringify(k)+":"+canonical(x[k])).join(",")+"}";
   const final=path.join(dir,name),content=canonical(value)+"\n",tmp=path.join(dir,".tmp-"+crypto.randomBytes(16).toString("hex"));
   const fd=fs.openSync(tmp,"wx",0o600);
   try{
     fs.writeFileSync(fd,content);fs.fsyncSync(fd);fs.closeSync(fd);
-  }catch(e){try{fs.closeSync(fd)}catch{}throw e}
+  }catch(e){try{fs.closeSync(fd)}catch{}try{fs.unlinkSync(tmp)}catch{}throw e}
   try{
-    try{fs.linkSync(tmp,final)}catch(e){if(e.code!=="EEXIST")throw e;need(fs.readFileSync(final,"utf8")===content,"conflicting durable record")}
+    try{fs.linkSync(tmp,final)}catch(e){if(e.code!=="EEXIST")throw e;const st=fs.lstatSync(final);need(st.isFile()&&st.size<=131072&&fs.readFileSync(final,"utf8")===content,"conflicting durable record")}
     syncDir(dir);
   }finally{fs.unlinkSync(tmp);syncDir(dir)}
 }
@@ -92,8 +92,11 @@ function guard(history,archive,registration,retirement){
       const prior=archive.status();if(prior.status==="LMS_KEY_RETIRED")return {status:"LMS_KEY_RETIRED",evidence:prior.evidence};
       // Include all observed local events, regardless of window/depth. Direct
       // mempool/side-branch observations are supplied separately by caller.
+      need(view&&Array.isArray(view.events),"local view");
       const visited=new Set();let attempts=0;
+      const proofPrefix="6a4dd40a51505230"+archive.key;
       for(const event of view.events){
+        need(event&&typeof event.script==="string","local event");
         if(visited.has(event.script))continue;visited.add(event.script);
         const r=registration.decode(event.script);
         if(r&&r.delegation===head.pin){
@@ -102,11 +105,14 @@ function guard(history,archive,registration,retirement){
           if(observed.status==="LMS_KEY_RETIRED")return {status:observed.status,evidence:observed.evidence};
         } else {
           // A proof is self-authenticating for a pinned key; its carrier is
-          // not required to be final or canonical.
-          if(typeof event.script!=="string"||event.script.length!==5552||!event.script.startsWith("6a4dd40a51505230"))continue;
+          // not required to be final or canonical. Scope budget to archive.key.
+          if(event.script.length!==5552||!event.script.startsWith(proofPrefix))continue;
           if(++attempts>128)return {status:"OBSERVATION_BUDGET_EXCEEDED"};
           const proof=retirement.decode(event.script);
-          if(proof&&proof.public_key===archive.key){const observed=archive.importProof(proof);return {status:observed.status,evidence:observed.evidence}}
+          if(proof&&proof.public_key===archive.key){
+            const observed=archive.importProof(proof);
+            if(observed.status==="LMS_KEY_RETIRED")return {status:observed.status,evidence:observed.evidence};
+          }
         }
       }
       return registration.select(local,view);

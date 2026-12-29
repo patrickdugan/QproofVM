@@ -44,6 +44,7 @@ function createClockKit(p){
     const audit=makeAudit(),pol=audit.policy;
     const result=(status,extra={})=>({status,session:audit.session,...extra});
     try{
+      need(exact(pol,["request_window","response_window","min_depth"])&&uint(pol.request_window,144)&&pol.request_window>=1&&uint(pol.response_window,144)&&pol.response_window>=1&&uint(pol.min_depth,144)&&pol.min_depth>=1,"audit clock policy");
       need(view&&uint(view.anchor_height)&&uint(view.tip_height)&&view.anchor_height<=view.tip_height&&hex(view.anchor_txid)&&view.anchor_txid===audit.anchor_txid,"local anchor/view");
       need(view.complete_from===view.anchor_height&&view.complete_through===view.tip_height&&Array.isArray(view.events),"complete canonical scan");
       const horizon=view.tip_height-pol.min_depth+1;

@@ -48,7 +48,7 @@ function createProtocol(hash, shadowVerify) {
   }
   function verifyOpening(root,len,o){
     try{
-      check(ishex(root,32)&&uint(len,256)&&len>=1&&exact(o,["index","state","branch"])&&uint(o.index,len-1)&&uint(o.state,255)&&Array.isArray(o.branch)&&o.branch.length===Math.ceil(Math.log2(len))&&o.branch.every(x=>ishex(x,32)),"opening");
+      check(ishex(root,32)&&uint(len,256)&&len>=1&&exact(o,["index","state","branch"])&&uint(o.index,len-1)&&uint(o.state,255)&&Array.isArray(o.branch)&&o.branch.length===Math.ceil(Math.log2(len))&&Object.keys(o.branch).length===o.branch.length&&Array.from({length:o.branch.length},(_,i)=>Object.prototype.hasOwnProperty.call(o.branch,i)&&ishex(o.branch[i],32)).every(Boolean),"opening");
       let x=leaf(o.index,o.state),j=o.index;for(const b of o.branch){x=j&1?node(b,x):node(x,b);j>>=1}return rootFor(len,x)===root;
     }catch{return false}
   }
@@ -73,7 +73,7 @@ function createProtocol(hash, shadowVerify) {
     check(count===1,"one seal input required");
     const inputs=[];for(let j=0;j<count;j++){const txid=hex(reverse(take(32))),vout=read(4),script=hex(take(cs())),sequence=read(4);inputs.push({txid,vout,script,sequence})}
     const nout=cs();check(nout===2,"two outputs required");const outputs=[];let total=0;
-    for(let j=0;j<nout;j++){const value=read(8),script=hex(take(cs()));total+=value;check(uint(value,MAX_MONEY)&&total<=MAX_MONEY,"money");outputs.push({value,script})}
+    for(let j=0;j<nout;j++){const value=read(8),script=hex(take(cs()));check(uint(value,MAX_MONEY),"money");total+=value;check(total<=MAX_MONEY,"money");outputs.push({value,script})}
     let witness=[];if(segwit){let n=cs();check(uint(n,1000)&&n>0,"superfluous/large witness");for(let j=0;j<n;j++)witness.push(hex(take(cs())))}
     const locktime=read(4);check(i===b.length,"trailing transaction bytes");
     const t={version,inputs,outputs,locktime,witness,segwit};t.txid=hex(reverse(hash(hash(stripped(t)))));return t;
