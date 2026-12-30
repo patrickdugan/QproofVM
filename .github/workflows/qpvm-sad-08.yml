@@ -1,0 +1,94 @@
+name: QPVM-SAD-08 Dynamic Bonds, Funded Reserve & Real Slot 0x02 FlashProve DA
+on:
+  pull_request:
+    paths:
+      - 'Lean/DynamicBondsAndCommitteeFree.lean'
+      - 'research/qpvm-sad-08/**'
+      - 'docs/QPVM-SAD-08.md'
+      - 'receipts/qpvm-sad-08-*.json'
+      - '.github/workflows/qpvm-sad-08.yml'
+  push:
+    branches:
+      - 'research/qpvm-sad-08'
+permissions:
+  contents: read
+jobs:
+  lean-sad-08:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install pinned Lean 4.19.0
+        run: |
+          curl --fail --location --retry 3 https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.19.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Verify Lean/DynamicBondsAndCommitteeFree.lean (zero sorry/admit/axiom)
+        run: |
+          lean --version
+          if grep -nE '(^|[[:space:]])(sorry|admit|axiom)[[:space:]]' Lean/DynamicBondsAndCommitteeFree.lean; then exit 1; fi
+          lean Lean/DynamicBondsAndCommitteeFree.lean
+
+  live-regtest-bonded-flashprove-sad-08:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install Bitcoin Core v28.1 (bitcoind + bitcoin-tx)
+        run: |
+          mkdir -p "$RUNNER_TEMP/bitcoin"
+          curl --fail --location --retry 3 \
+            "https://bitcoincore.org/bin/bitcoin-core-28.1/bitcoin-28.1-x86_64-linux-gnu.tar.gz" \
+            | tar -xz --strip-components=1 -C "$RUNNER_TEMP/bitcoin"
+          echo "$RUNNER_TEMP/bitcoin/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/bitcoin/bin/bitcoind" -version | head -n 2
+      - name: Build pinned anthropics/FlashProve Aeneas-verified Rust verifier (proved/out/fv)
+        run: |
+          git clone https://github.com/anthropics/FlashProve "$RUNNER_TEMP/FlashProve"
+          cd "$RUNNER_TEMP/FlashProve"
+          git checkout c0b901329435f3060a9b98720529ef1d5575ae69
+          PIN=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$PIN" --profile minimal --no-self-update --target x86_64-unknown-linux-musl
+          sh proved/unpack.sh proved/out
+          sh proved/build.sh native
+          FV_SHA=$(sha256sum proved/out/fv | awk '{print $1}')
+          echo "Built proved/out/fv sha256=$FV_SHA"
+          grep -q "^${FV_SHA}  " SUMS
+      - name: Build pinned real tl-whir-slot01 binary (worldfnd/whir)
+        working-directory: research/qpvm-sad-04/tl-whir-slot01
+        run: |
+          rustc --version
+          cargo build --release --locked
+      - name: Run Clippy, live Track A + Track B regtest suite, and cross-verification
+        run: |
+          export FLASHPROVE_DIR="$RUNNER_TEMP/FlashProve"
+          export FLASHPROVE_REPO_DIR="$RUNNER_TEMP/FlashProve"
+          export FLASHPROVE_FV_BIN="$RUNNER_TEMP/FlashProve/proved/out/fv"
+          export TL_WHIR_SLOT01_BIN="$PWD/research/qpvm-sad-04/tl-whir-slot01/target/release/tl-whir-slot01"
+          export BITCOIND_BIN="$RUNNER_TEMP/bitcoin/bin/bitcoind"
+          (
+            cd research/qpvm-sad-08/rust
+            cargo clippy --all-targets -- -D warnings
+            cargo build --release --bin tradelayer-slot01-da-bonded --bin qpvm_sad08_demo
+            export TL_SLOT01_DA_BONDED_BIN="$PWD/target/release/tradelayer-slot01-da-bonded"
+            cargo test --release -- --nocapture
+            "$PWD/target/release/qpvm_sad08_demo" --receipts-dir "$RUNNER_TEMP/sad08-receipts"
+          )
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/SHRINCS/shrincs-bip/9a04e765197b8699ba694a9e4be7e29d257aae34/impl/shrincs.py" \
+            -o "$RUNNER_TEMP/shrincs.py"
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/bitcoin/bips/880dfabfb7a50ed905bbbdebfbd82330d74f616e/bip-scoped-authorization-delegation/delegation.py" \
+            -o "$RUNNER_TEMP/delegation.py"
+          # Cross-verify freshly generated fixtures & receipt
+          python3 research/qpvm-sad-08/cross_verify_sad08.py \
+            --fixtures "$RUNNER_TEMP/sad08-receipts/qpvm-sad-08-sad-fixtures.json" \
+            --receipt "$RUNNER_TEMP/sad08-receipts/qpvm-sad-08-bonded-flashprove-receipt.json" \
+            --shrincs-py "$RUNNER_TEMP/shrincs.py" \
+            --delegation-py "$RUNNER_TEMP/delegation.py" \
+            --bitcoin-tx "$RUNNER_TEMP/bitcoin/bin/bitcoin-tx"
+          # Cross-verify committed fixtures & receipt in receipts/
+          python3 research/qpvm-sad-08/cross_verify_sad08.py \
+            --fixtures receipts/qpvm-sad-08-sad-fixtures.json \
+            --receipt receipts/qpvm-sad-08-bonded-flashprove-receipt.json \
+            --shrincs-py "$RUNNER_TEMP/shrincs.py" \
+            --delegation-py "$RUNNER_TEMP/delegation.py" \
+            --bitcoin-tx "$RUNNER_TEMP/bitcoin/bin/bitcoin-tx"
