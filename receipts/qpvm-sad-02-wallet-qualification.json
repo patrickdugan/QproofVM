@@ -1,0 +1,14 @@
+{
+  "experiment": "QPVM-SAD-02",
+  "status": "PASS",
+  "crash_boundaries_verified": 6,
+  "crash_after_wal_sync_burned_leaf": 0,
+  "post_recovery_next_leaf_used": 1,
+  "reorg_preserved_leaf_0_status": "BURNED_UNCERTAIN",
+  "reorg_preserved_leaf_1_status": "SIGNED",
+  "cpfp_parent_fee_sats": 760,
+  "cpfp_package_fee_sats": 25760,
+  "cpfp_parent_sat_vb": 1.98,
+  "cpfp_effective_package_sat_vb": 52.68,
+  "zero_ots_leaf_reuse_verified": true
+}

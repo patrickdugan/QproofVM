@@ -1,0 +1,13 @@
+[package]
+name = "qpvm-sad-wallet"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "QPVM-SAD-02: Recoverable SHRINCS + SLH-DSA P2MR wallet with BIP draft #2435 SAD delegation, crash-safe atomic WAL, proposal-aware consensus simulator, and test-only TradeLayer adapter"
+
+[dependencies]
+qpvm-sad = { path = "../../qpvm-sad-01/rust" }
+
+[profile.release]
+overflow-checks = true
+opt-level = 3
