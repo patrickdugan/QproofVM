@@ -1,0 +1,59 @@
+{
+  "milestone": "QPVM-SAD-06",
+  "status": "PASS",
+  "bitcoind_version": "Bitcoin Core version v27.0.0",
+  "node_interface": "deterministic_windowed_tradelayer_slot01_det_over_live_bitcoind_regtest",
+  "sad_consensus_status": "simulated_proposed_pending_activation",
+  "window_blocks": 2,
+  "tradelayer_core_pin": "8e179c7c463680baa2ee1cd612de5a43075d2b4b",
+  "whir_upstream_pin": "933192ec2f24bff41a6fd7712e367e98137c324a",
+  "tl_whir_slot01_pin": "0a1ac81d42ca8e2a99fe579d6261c60b8025af49",
+  "total_settlement_batches_settled": 6,
+  "node_process_invocations": 44,
+  "scenario_2_asymmetric_delayed_stall": {
+    "node_b_stalled_at_height": 118,
+    "node_b_blocked_height": 119,
+    "node_b_missing_reason": "missing_proof_blob",
+    "node_b_rollbacks_needed": 0,
+    "exact_main_hash_and_head_after_delivery": true
+  },
+  "scenario_3_corrupt_partial_stalls": {
+    "fault1_corrupt_proof": "proof_hash_mismatch",
+    "fault2_missing_manifest": "missing_manifest",
+    "fault3_missing_policy": "missing_policy",
+    "fault4_missing_linear_form": "missing_linear_form",
+    "node_c_rollbacks_needed": 0,
+    "exact_main_hash_and_head_after_heal": true
+  },
+  "scenario_4_canonical_window_retry_and_tamper": {
+    "expired_attempt1_rejected_pure_l1_reason": "zk:slot01:rejected:manifest_field_mismatch",
+    "retry_attempt2_stalled_node_b_then_settled": true,
+    "window_tamper_rejected_by_real_whir_reason": "zk:slot01:rejected:invalid_proof",
+    "zk_vault2_nonce2_reused_pinned_root": true,
+    "sad_leaf_expired": 3,
+    "sad_leaf_retry": 4
+  },
+  "scenario_5_stalled_during_reorg_and_cold_sync": {
+    "vault3a_id": "3f70d669896c9e2c4ae950e3dc2e0393c2dca1894b0426ca0c4c5e2970812c2f",
+    "vault3b_id": "6a17dfd09878eab037de719ddd3342e95b828ce4e9df1eb8ffc246faada38a24",
+    "node_b_stalled_on_fork_a_height": 131,
+    "node_b_auto_reorged_off_fork_a_without_fork_a_sidecar": true,
+    "stale_vault3a_replay_rejected_reason": "zk:slot01:rejected:invalid_proof",
+    "vault3b_settled_after_reorg": true,
+    "sad_fork_a_leaf_preserved_signed_after_reorg": true,
+    "sad_fork_b_leaf_monotonic": 7
+  },
+  "four_nodes_identical_main_hash": true,
+  "four_nodes_identical_chain_head_commitment": true,
+  "final_tip_height": 134,
+  "final_main_hash": "ebe8ea752f55cd3252d680381eabe112f894378935c64d4ca0dff1016c737b21",
+  "final_chain_head_commitment": "bd5fb24cd957cef2de35fcbf2f46ffda4356aab98053735203fa6c4200f94b5f",
+  "final_balances": {
+    "vault1_balance": 8500,
+    "vault1_nonce": 3,
+    "vault2_balance": 8800,
+    "vault2_nonce": 2,
+    "vault3b_balance": 4600,
+    "vault3b_nonce": 1
+  }
+}
