@@ -1,0 +1,22 @@
+[package]
+name = "qpvm-sad-bonded-flashprove"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.90"
+description = "QPVM-SAD-08: Fee- and payload-sensitive dynamic DA bonds, funded recovery reserve, real Slot 0x02 FlashProve multi-tx regtest receipts, and strict committee-free WHIR/NEAR-WHIR/FlashProve verification"
+publish = false
+
+[dependencies]
+qpvm-sad = { path = "../../qpvm-sad-01/rust" }
+qpvm-sad-wallet = { path = "../../qpvm-sad-02/rust" }
+qpvm-sad-integrated-whir = { path = "../../qpvm-sad-04/rust" }
+qpvm-sad-availability = { path = "../../qpvm-sad-05/rust" }
+qpvm-sad-deterministic-da = { path = "../../qpvm-sad-06/rust" }
+qpvm-sad-withholding-da = { path = "../../qpvm-sad-07/rust" }
+tradelayer-core = { git = "https://github.com/patrickdugan/TradeLayer-Rust", rev = "8e179c7c463680baa2ee1cd612de5a43075d2b4b" }
+
+[profile.release]
+opt-level = 3
+
+[profile.release.package.tradelayer-core]
+opt-level = 0
