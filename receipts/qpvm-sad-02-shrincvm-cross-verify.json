@@ -1,0 +1,62 @@
+{
+  "experiment": "QPVM-SAD-02",
+  "shrincs_py_sha256": "37fd6d8a771bafaf73ab1baf4524ca7d17f482d6e8128be27427c14701e13020",
+  "fixtures_verified": 6,
+  "all_pass": true,
+  "results": [
+    {
+      "fixture_id": "recoverable_shrincs_sad_n1",
+      "inputs": 1,
+      "txid": "05027c9c410805905416b8544ee776c9d5744a1bf6a3540cd1fa68cca7a693af",
+      "weight_units": 1115,
+      "shrincvm_py_verify": "PASS",
+      "bip2435_py_verify": "PASS",
+      "bitcoin_core_wire_decode": "PASS"
+    },
+    {
+      "fixture_id": "recoverable_shrincs_sad_n8",
+      "inputs": 8,
+      "txid": "1aba908ff4d16cef3a8fb2814672d9b562595fab1958d624b5178bf6d68d85f7",
+      "weight_units": 2739,
+      "shrincvm_py_verify": "PASS",
+      "bip2435_py_verify": "PASS",
+      "bitcoin_core_wire_decode": "PASS"
+    },
+    {
+      "fixture_id": "recoverable_shrincs_sad_n32",
+      "inputs": 32,
+      "txid": "1fbd59f297a4b3d9314c998fe6c5993f435e5c193e282fb70d7c6bbaa327deba",
+      "weight_units": 8307,
+      "shrincvm_py_verify": "PASS",
+      "bip2435_py_verify": "PASS",
+      "bitcoin_core_wire_decode": "PASS"
+    },
+    {
+      "fixture_id": "recoverable_shrincs_sad_n128",
+      "inputs": 128,
+      "txid": "1c5291699fd584b80f84f2388129b1a0b15d27add8ddd72c6c9ce0c989afbd58",
+      "weight_units": 30579,
+      "shrincvm_py_verify": "PASS",
+      "bip2435_py_verify": "PASS",
+      "bitcoin_core_wire_decode": "PASS"
+    },
+    {
+      "fixture_id": "emergency_csv_slh_dsa_recovery_1utxo",
+      "inputs": 1,
+      "txid": "b50b45f8ac3f846706facd4c9e10ebd744e7eabd036907e3758c6f41ab52c2bf",
+      "weight_units": 17596,
+      "shrincvm_py_verify": "SKIP_RECOVERY_SLH_DSA",
+      "bip2435_py_verify": "PASS",
+      "bitcoin_core_wire_decode": "PASS"
+    },
+    {
+      "fixture_id": "tradelayer_collateral_consolidation_32inputs",
+      "inputs": 32,
+      "txid": "e581dda1568e405672f7629ae4b13767c2f08d6a27b67127843a54ab4ed2e7b5",
+      "weight_units": 8683,
+      "shrincvm_py_verify": "PASS",
+      "bip2435_py_verify": "PASS",
+      "bitcoin_core_wire_decode": "PASS"
+    }
+  ]
+}

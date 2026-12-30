@@ -1,0 +1,18 @@
+{
+  "experiment": "QPVM-SAD-02",
+  "adapter_scope": "test_only_collateral_consolidation_boundary",
+  "consolidated_inputs": 32,
+  "l1_weight_units": 8683,
+  "l1_vbytes_ceil": 2171,
+  "l1_shrincs_stateful_sigs": 1,
+  "l1_sad_delegated_inputs": 31,
+  "op_return_payload_bytes": 79,
+  "vault_nonce_after": 1,
+  "payout_recipient": "bcrt1qtlworker01",
+  "payout_atoms": 50000,
+  "remaining_custody_atoms": 450000,
+  "main_hash_before": "75dadbbd18bcfed6a686037149fa4bcd825a8a0fb1b3306ec57a5e617462bedb",
+  "main_hash_after": "c20e8e24f507a2d4e8eeb87477cb0202e247c8e91f171821c6a58f99a3c35ced",
+  "tampered_whir_rejected_zero_drift": true,
+  "cross_party_anyof_aggregation_forbidden": true
+}
