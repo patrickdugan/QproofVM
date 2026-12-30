@@ -215,8 +215,8 @@ fn run_slh_dsa_sim(n: usize, sk: &slh_dsa::SlhSecretKey) -> (SimRow, SimRow) {
         .unwrap();
     let (sig0, sad_sstats) = slh_dsa::sign(sk, &sh0, SLH_CTX).unwrap();
     tx_sad.inputs[0].witness = vec![sig0, leaf_script, cb_d0];
-    for i in 1..n {
-        tx_sad.inputs[i].witness = del_witness.clone();
+    for input in tx_sad.inputs.iter_mut().skip(1) {
+        input.witness = del_witness.clone();
     }
     let sad_sign_ms = t_s1.elapsed().as_secs_f64() * 1e3;
 
