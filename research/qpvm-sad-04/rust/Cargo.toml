@@ -1,0 +1,20 @@
+[package]
+name = "qpvm-sad-integrated-whir"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.90"
+description = "QPVM-SAD-04: Integrated Recoverable SHRINCS Wallet (BIP 360/2435) + real TradeLayer-Rust Slot 0x01 DurableEconomicChain + real tl-whir-slot01 Keccak-WHIR subprocess verification"
+publish = false
+
+[dependencies]
+qpvm-sad = { path = "../../qpvm-sad-01/rust" }
+qpvm-sad-wallet = { path = "../../qpvm-sad-02/rust" }
+tradelayer-core = { git = "https://github.com/patrickdugan/TradeLayer-Rust", rev = "8e179c7c463680baa2ee1cd612de5a43075d2b4b" }
+
+[profile.release]
+opt-level = 3
+
+# Keep `qpvm-sad` / `qpvm-sad-wallet` (SHRINCS/SLH-DSA) at `opt-level = 3` while keeping
+# single-crate `tradelayer-core` LLVM codegen fast in local and hosted CI builds.
+[profile.release.package.tradelayer-core]
+opt-level = 0

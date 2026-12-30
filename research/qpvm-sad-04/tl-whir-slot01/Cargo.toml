@@ -1,0 +1,27 @@
+[workspace]
+members = ["."]
+resolver = "2"
+
+[package]
+name = "tl-whir-slot01"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "TradeLayer Slot 0x01 post-quantum Keccak-WHIR (Johnson decoding, 128-bit) prover & verifier CLI"
+
+[dependencies]
+whir = { git = "https://github.com/worldfnd/whir", branch = "main" }
+ark-ff = { version = "0.6", features = ["std"] }
+ark-serialize = "0.6"
+ciborium = "0.2"
+clap = { version = "4.5", features = ["derive"] }
+hex = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha3 = "0.10.8"
+thiserror = "2.0"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = 3
