@@ -1,0 +1,30 @@
+{
+  "experiment": "QPVM-SAD-03",
+  "shrincs_py_sha256": "37fd6d8a771bafaf73ab1baf4524ca7d17f482d6e8128be27427c14701e13020",
+  "fixtures_checked": 3,
+  "all_pass": true,
+  "results": [
+    {
+      "fixture_id": "epoch2_post_recovery_consolidation_12inputs",
+      "expected_proposed_consensus": "ACCEPT",
+      "bitcoin_core_wire_decode": "BIP141_WIRE_SYNTAX_PASS_ONLY",
+      "bip2435_proposed_consensus": "PASS",
+      "shrincvm_py_verify": "PASS"
+    },
+    {
+      "fixture_id": "tradelayer_slot01_whir_consolidation_32inputs",
+      "expected_proposed_consensus": "ACCEPT",
+      "bitcoin_core_wire_decode": "BIP141_WIRE_SYNTAX_PASS_ONLY",
+      "bip2435_proposed_consensus": "PASS",
+      "shrincvm_py_verify": "PASS"
+    },
+    {
+      "fixture_id": "wire_valid_proposed_consensus_invalid_orphan_delegate",
+      "expected_proposed_consensus": "REJECT_UNSATISFIED_DELEGATE",
+      "bitcoin_core_wire_decode": "BIP141_WIRE_SYNTAX_PASS_ONLY",
+      "bip2435_proposed_consensus": "REJECTED_AS_EXPECTED",
+      "shrincvm_py_verify": "N/A_ORPHAN_DELEGATE",
+      "note": "Proves Bitcoin Core BIP 141 wire decoding does NOT establish proposed-script consensus acceptance."
+    }
+  ]
+}
