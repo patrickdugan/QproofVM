@@ -1,0 +1,14 @@
+[package]
+name = "qpvm-sad-recovery-whir"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "QPVM-SAD-03: Multi-batch SHRINCS recovery lifecycle qualification across signer restarts and TradeLayer real Keccak-WHIR settlement backend with independent SAD collateral consolidation"
+
+[dependencies]
+qpvm-sad = { path = "../../qpvm-sad-01/rust" }
+qpvm-sad-wallet = { path = "../../qpvm-sad-02/rust" }
+
+[profile.release]
+overflow-checks = true
+opt-level = 3
