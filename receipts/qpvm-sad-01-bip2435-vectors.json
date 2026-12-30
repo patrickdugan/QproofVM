@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "track": "QPVM-SAD-01",
+  "status": "PASS",
+  "bip_draft_2435_commit": "880dfabfb7a50ed905bbbdebfbd82330d74f616e",
+  "published_txid": "aff08c3903c90652f4cf1cc75475593381398262245f2a18cfb51464df066756",
+  "published_wtxid": "617db438fa16e1cecda4f3e80b8a6e6321b68fa0904e228602c76f13b9e3ae9a",
+  "published_sighash": "26d98c30aa4ccd67f3cf948cd122a341da9942a96fd19c66782b5dfa25b89e76",
+  "minimum_depth1_empty_delegate_witness_bytes": 36,
+  "published_explicit_00_delegate_witness_bytes": 37,
+  "backward_equals_declarative": true,
+  "cases_passed": 17,
+  "cases": [
+    {"case":"published_signed_tx_valid","expected_accept":true,"observed_accept":true,"pass":true,"detail":"ACCEPT"},
+    {"case":"mutation_1_source_sig_flip","expected_accept":false,"observed_accept":false,"pass":true,"detail":"invalid_bip340_sig"},
+    {"case":"mutation_2_extra_stack_arg","expected_accept":false,"observed_accept":false,"pass":true,"detail":"ActiveDelegationWitnessShape(1)"},
+    {"case":"mutation_3_annex_on_active_delegation","expected_accept":false,"observed_accept":false,"pass":true,"detail":"ActiveDelegationWitnessShape(1)"},
+    {"case":"mutation_4_control_block_flip","expected_accept":false,"observed_accept":false,"pass":true,"detail":"RootMismatch(1)"},
+    {"case":"scope_01_B_DR","expected_accept":false,"observed_accept":false,"pass":true,"detail":"UnsatisfiedTargets([[96, 239, 105, 9, 137, 154, 230, 170, 58, 238, 137, 36, 136, 155, 112, 50, 32, 59, 164, 142, 174, 125, 128, 130, 177, 84, 6, 94, 180, 187, 56, 40]])"},
+    {"case":"scope_02_B_DB_DR","expected_accept":true,"observed_accept":true,"pass":true,"detail":"ACCEPT"},
+    {"case":"scope_03_DB_B_reversed","expected_accept":false,"observed_accept":false,"pass":true,"detail":"UnsatisfiedTargets([[165, 244, 221, 155, 217, 232, 102, 78, 197, 209, 185, 120, 25, 229, 35, 178, 151, 234, 156, 127, 141, 170, 11, 46, 150, 230, 70, 0, 96, 51, 62, 95]])"},
+    {"case":"scope_04_TB_DB_sibling_not_exported","expected_accept":false,"observed_accept":false,"pass":true,"detail":"UnsatisfiedTargets([[165, 244, 221, 155, 217, 232, 102, 78, 197, 209, 185, 120, 25, 229, 35, 178, 151, 234, 156, 127, 141, 170, 11, 46, 150, 230, 70, 0, 96, 51, 62, 95]])"},
+    {"case":"scope_05_B_DB_DD_leaf_D_not_exported","expected_accept":false,"observed_accept":false,"pass":true,"detail":"UnsatisfiedTargets([[181, 132, 49, 227, 51, 207, 66, 162, 91, 101, 83, 160, 61, 36, 129, 15, 85, 234, 87, 230, 8, 81, 37, 43, 98, 44, 37, 157, 102, 78, 13, 122]])"},
+    {"case":"scope_06_BA_ABT_fixed_ancestor","expected_accept":true,"observed_accept":true,"pass":true,"detail":"ACCEPT"},
+    {"case":"scope_07_BE_EBT_empty_sibling","expected_accept":true,"observed_accept":true,"pass":true,"detail":"ACCEPT"},
+    {"case":"scope_08_TB_EBT_unexported_sibling","expected_accept":false,"observed_accept":false,"pass":true,"detail":"UnsatisfiedTargets([[165, 244, 221, 155, 217, 232, 102, 78, 197, 209, 185, 120, 25, 229, 35, 178, 151, 234, 156, 127, 141, 170, 11, 46, 150, 230, 70, 0, 96, 51, 62, 95]])"},
+    {"case":"scope_09_BF_FBT_salted_root_mismatch","expected_accept":false,"observed_accept":false,"pass":true,"detail":"UnsatisfiedTargets([[211, 254, 207, 152, 211, 105, 244, 168, 166, 135, 225, 97, 137, 6, 48, 174, 191, 173, 101, 68, 91, 65, 232, 76, 54, 30, 143, 117, 86, 200, 159, 144]])"},
+    {"case":"scope_10_BFT_FBT_salted_root_match","expected_accept":true,"observed_accept":true,"pass":true,"detail":"ACCEPT"},
+    {"case":"scope_11_E_depth_zero","expected_accept":false,"observed_accept":false,"pass":true,"detail":"SiblingRequiresPositiveDepth(0)"},
+    {"case":"scope_12_F_depth_zero_root_no_origin","expected_accept":false,"observed_accept":false,"pass":true,"detail":"UnsatisfiedTargets([[53, 142, 217, 237, 68, 89, 70, 35, 22, 161, 134, 194, 25, 57, 105, 180, 189, 1, 224, 20, 50, 252, 13, 124, 192, 59, 134, 64, 255, 26, 77, 225]])"}
+  ]
+}

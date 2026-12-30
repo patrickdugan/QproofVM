@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "track": "QPVM-SAD-01",
+  "status": "PASS",
+  "cases_passed": 12,
+  "cases": [
+    {"case":"absent_source_rejected","category":"absent_source","pass":true,"detail":"UnsatisfiedTargets([[165, 244, 221, 155, 217, 232, 102, 78, 197, 209, 185, 120, 25, 229, 35, 178, 151, 234, 156, 127, 141, 170, 11, 46, 150, 230, 70, 0, 96, 51, 62, 95]])"},
+    {"case":"wrong_subtree_sibling_not_exported","category":"wrong_subtree","pass":true,"detail":"UnsatisfiedTargets([[210, 169, 123, 234, 176, 36, 53, 232, 94, 13, 37, 2, 219, 230, 128, 101, 191, 217, 138, 52, 196, 118, 248, 148, 130, 34, 121, 253, 131, 225, 156, 91]])"},
+    {"case":"sighash_anyonecanpay_rejected","category":"signature_coverage","pass":true,"detail":"SIGHASH_ALL|ANYONECANPAY allows third-party delegate splicing / fee siphoning"},
+    {"case":"sighash_none_rejected","category":"signature_coverage","pass":true,"detail":"SIGHASH_NONE leaves outputs unbound"},
+    {"case":"sighash_single_rejected","category":"signature_coverage","pass":true,"detail":"SIGHASH_SINGLE leaves non-matching batch outputs unbound"},
+    {"case":"reserved_selector_0x81_succeeds_and_exports_leaf","category":"reserved_selectors","pass":true,"detail":"ACCEPT"},
+    {"case":"control_block_even_parity_rejected","category":"framing","pass":true,"detail":"P2mrParse(1, InvalidControlByteParity)"},
+    {"case":"pending_key_early_rejection_cap","category":"resource_bounds","pass":true,"detail":"early rejection triggers at cap=1 for 400 WU synthetic limit"},
+    {"case":"premature_retirement_blocked","category":"ots_lifecycle","pass":true,"detail":"refused retirement with 8 unspent batch inputs"},
+    {"case":"crash_after_burn_blocks_leaf_reuse_across_reload","category":"ots_lifecycle","pass":true,"detail":"leaf 0 durably BurnedUncertain across disk reload; RBF reuse rejected"},
+    {"case":"p2a_cpfp_fee_sponsorship_zero_parent_mutation","category":"fee_sponsorship","pass":true,"detail":"TRUC v3 CPFP child spends zero-value P2A anchor without altering parent SIGHASH_DEFAULT"},
+    {"case":"independent_csv_slh_dsa_recovery_after_hot_retirement","category":"recovery_path","pass":true,"detail":"stranded UTXO recovered via independent CSV+SLH-DSA P2MR leaf after hot OTS retirement"}
+  ]
+}
