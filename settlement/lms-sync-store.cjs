@@ -10,7 +10,7 @@ const canonical=x=>x===null||typeof x!=="object"?JSON.stringify(x):Array.isArray
 const syncDir=dir=>{const fd=fs.openSync(dir,"r");try{fs.fsyncSync(fd)}finally{fs.closeSync(fd)}};
 function createDir(dir){fs.mkdirSync(dir,{mode:0o700});syncDir(path.dirname(dir));syncDir(dir)}
 function read(file,limit){
-  const st=fs.statSync(file);need(st.isFile()&&st.size<=limit,"sync storage size");
+  const st=fs.lstatSync(file);need(st.isFile()&&st.size<=limit,"sync storage size");
   const text=fs.readFileSync(file,"utf8"),v=JSON.parse(text);need(text===canonical(v)+"\n","noncanonical stored object");return v;
 }
 function exists(file){try{fs.lstatSync(file);return true}catch(e){if(e.code==="ENOENT")return false;throw e}}
