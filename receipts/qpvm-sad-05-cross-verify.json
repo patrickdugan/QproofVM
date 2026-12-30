@@ -1,0 +1,51 @@
+{
+  "experiment": "QPVM-SAD-05",
+  "shrincs_py_sha256": "37fd6d8a771bafaf73ab1baf4524ca7d17f482d6e8128be27427c14701e13020",
+  "receipt_audit_pass": true,
+  "distinct_monotonic_leaves_verified": [
+    0,
+    1,
+    4,
+    7
+  ],
+  "fixtures_checked": 4,
+  "all_pass": true,
+  "results": [
+    {
+      "fixture_id": "sad05_batch1_32in_std",
+      "inputs": 32,
+      "stateful_leaf_index": 0,
+      "sad_consensus_status": "simulated_proposed_pending_activation",
+      "bitcoin_core_wire_decode": "BIP141_WIRE_SYNTAX_PASS_ONLY",
+      "bip2435_proposed_consensus": "PASS",
+      "shrincvm_py_verify": "PASS"
+    },
+    {
+      "fixture_id": "sad05_batch2_16in_std",
+      "inputs": 16,
+      "stateful_leaf_index": 1,
+      "sad_consensus_status": "simulated_proposed_pending_activation",
+      "bitcoin_core_wire_decode": "BIP141_WIRE_SYNTAX_PASS_ONLY",
+      "bip2435_proposed_consensus": "PASS",
+      "shrincvm_py_verify": "PASS"
+    },
+    {
+      "fixture_id": "sad05_v2_zk_retry_8in",
+      "inputs": 8,
+      "stateful_leaf_index": 4,
+      "sad_consensus_status": "simulated_proposed_pending_activation",
+      "bitcoin_core_wire_decode": "BIP141_WIRE_SYNTAX_PASS_ONLY",
+      "bip2435_proposed_consensus": "PASS",
+      "shrincvm_py_verify": "PASS"
+    },
+    {
+      "fixture_id": "sad05_fork_b_4in_post_reorg",
+      "inputs": 4,
+      "stateful_leaf_index": 7,
+      "sad_consensus_status": "simulated_proposed_pending_activation",
+      "bitcoin_core_wire_decode": "BIP141_WIRE_SYNTAX_PASS_ONLY",
+      "bip2435_proposed_consensus": "PASS",
+      "shrincvm_py_verify": "PASS"
+    }
+  ]
+}

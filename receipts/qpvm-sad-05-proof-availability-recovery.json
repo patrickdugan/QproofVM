@@ -1,0 +1,59 @@
+{
+  "experiment": "QPVM-SAD-05",
+  "status": "PASS",
+  "scope": "Multi-node proof availability, delayed/missing/corrupt sidecar recovery, process restarts, and live bitcoind invalidateblock reorg replay through the actual TradeLayer-Rust node CLI (tradelayer-slot01) + real tl-whir-slot01. Proposed BIP 360/2435 SAD consensus remains simulated pending activation.",
+  "bitcoind_version": "Bitcoin Core version v27.0.0",
+  "node_interface": "real_tradelayer_slot01_cli_over_live_bitcoind_regtest",
+  "sad_consensus_status": "simulated_proposed_pending_activation",
+  "pins": {
+    "tradelayer_core_commit": "8e179c7c463680baa2ee1cd612de5a43075d2b4b",
+    "whir_upstream_commit": "933192ec2f24bff41a6fd7712e367e98137c324a",
+    "tl_whir_slot01_source_commit": "0a1ac81d42ca8e2a99fe579d6261c60b8025af49"
+  },
+  "summary": {
+    "total_settlement_batches_settled": 6,
+    "real_tradelayer_slot01_process_invocations": 47,
+    "final_tip_height": 128,
+    "final_main_hash": "00f71d1cd713648f5944f9a320b09b1e2462fc3c32fe48c8a4c378a3fb018303",
+    "final_chain_head_commitment_abc": "6196777366a34e5c0b27ef51b4b97ec6ba23272e3388fd1613e0f3cce754953d",
+    "vault1_standard": {"balance": 8500, "nonce": 3},
+    "vault2_zk": {"balance": 8800, "nonce": 2},
+    "vault3b_post_reorg": {"balance": 4600, "nonce": 1}
+  },
+  "scenario2_delayed_proof_and_hol_stall": {
+    "node_b_missing_proof_reason": "zk:slot01:rejected:missing_proof_blob",
+    "node_b_head_of_line_stall_reason": "zk:invalid:Registry(InvalidZkVaultNonce { expected: 1, got: 2 })",
+    "asymmetric_main_hash_divergence_observed": true,
+    "coordinator_rollback_replay_succeeded": true,
+    "converged_main_hash_with_node_a": true,
+    "converged_chain_head_commitment_with_node_a": true
+  },
+  "scenario3_corrupt_and_partial_sidecar_4_faults": {
+    "fault_3a_corrupt_proof_reason": "zk:slot01:rejected:proof_hash_mismatch",
+    "fault_3b_missing_manifest_reason": "zk:slot01:rejected:missing_manifest",
+    "fault_3c_missing_policy_reason": "zk:slot01:rejected:missing_policy",
+    "fault_3d_missing_linear_form_reason": "zk:slot01:rejected:missing_linear_form",
+    "zero_drift_across_all_4_faults": true,
+    "node_c_healed_and_converged": true
+  },
+  "scenario4_consensus_wide_miss_forward_retry": {
+    "all_nodes_agreed_on_miss_noop": true,
+    "forward_retry_settled_without_rollback": true,
+    "zk_vault2_nonce2_reused_pinned_root": true,
+    "proposed_sad_leaf_miss": 3,
+    "proposed_sad_leaf_retry": 4
+  },
+  "scenario6_live_invalidateblock_reorg_and_4node_convergence": {
+    "vault3a_fork_a_id": "f5b7c49b3b2c78acb1399fd1e4001fb201b588b296ec0497f8bbdd4acb8208ca",
+    "vault3b_fork_b_id": "fc4d91d37afe364a249e73db3d8ea64609d5148643eb09c4e135a0ebabce1c5d",
+    "fork_a_settled_before_reorg": true,
+    "auto_reorg_detected_without_manual_rollback": true,
+    "stale_vault3a_compact_replay_reason": "zk:slot01:rejected:invalid_proof",
+    "vault3b_settled_after_reorg": true,
+    "sad_fork_a_leaf_preserved_signed_after_reorg": true,
+    "sad_fork_b_leaf_monotonic": 7,
+    "four_nodes_identical_main_hash_a_b_c_d": true,
+    "four_nodes_identical_head_commitment_a_b_c_d": false,
+    "cold_genesis_head_commitment_note": "Nodes A/B/C saw consensus-wide missing proof at H_miss and applied forward retry at H_retry (identical chain_head_commitment across A/B/C); cold Node D had sidecar pre-staged from genesis so it settled v2_n1 at H_miss and rejected H_retry as InvalidZkVaultNonce — proving identical final economic state & main_hash while also surfacing a genuine receipt-history commitment subtlety when sidecar publication lags an earlier mined block."
+  }
+}
