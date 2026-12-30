@@ -1,0 +1,79 @@
+name: QPVM-SAD-07 Permanent Withholding Comparison (Bitcoin Witness vs PQ Quorum DA)
+on:
+  pull_request:
+    paths:
+      - 'Lean/WithholdingAndAvailabilitySchemes.lean'
+      - 'research/qpvm-sad-07/**'
+      - 'docs/QPVM-SAD-07.md'
+      - 'receipts/qpvm-sad-07-*.json'
+      - '.github/workflows/qpvm-sad-07.yml'
+  push:
+    branches:
+      - 'research/qpvm-sad-07'
+permissions:
+  contents: read
+jobs:
+  lean-sad-07:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install pinned Lean 4.19.0
+        run: |
+          curl --fail --location --retry 3 https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.19.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Verify Lean/WithholdingAndAvailabilitySchemes.lean (zero sorry/admit/axiom)
+        run: |
+          lean --version
+          if grep -nE '(^|[[:space:]])(sorry|admit|axiom)[[:space:]]' Lean/WithholdingAndAvailabilitySchemes.lean; then exit 1; fi
+          lean Lean/WithholdingAndAvailabilitySchemes.lean
+
+  live-regtest-withholding-comparison-sad-07:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install Bitcoin Core v28.1 (bitcoind + bitcoin-tx)
+        run: |
+          mkdir -p "$RUNNER_TEMP/bitcoin"
+          curl --fail --location --retry 3 \
+            "https://bitcoincore.org/bin/bitcoin-core-28.1/bitcoin-28.1-x86_64-linux-gnu.tar.gz" \
+            | tar -xz --strip-components=1 -C "$RUNNER_TEMP/bitcoin"
+          echo "$RUNNER_TEMP/bitcoin/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/bitcoin/bin/bitcoind" -version | head -n 2
+      - name: Build pinned real tl-whir-slot01 binary (worldfnd/whir)
+        working-directory: research/qpvm-sad-04/tl-whir-slot01
+        run: |
+          rustc --version
+          cargo build --release --locked
+      - name: Run Clippy, live 4-node regtest Scheme A vs Scheme B suite, and cross-verification
+        run: |
+          export TL_WHIR_SLOT01_BIN="$PWD/research/qpvm-sad-04/tl-whir-slot01/target/release/tl-whir-slot01"
+          export BITCOIND_BIN="$RUNNER_TEMP/bitcoin/bin/bitcoind"
+          (
+            cd research/qpvm-sad-07/rust
+            cargo clippy --all-targets -- -D warnings
+            cargo build --release --bin tradelayer-slot01-da --bin qpvm_sad07_demo
+            export TL_SLOT01_DA_NODE_BIN="$PWD/target/release/tradelayer-slot01-da"
+            cargo test --release -- --nocapture
+            "$PWD/target/release/qpvm_sad07_demo" --receipts-dir "$RUNNER_TEMP/sad07-receipts"
+          )
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/SHRINCS/shrincs-bip/9a04e765197b8699ba694a9e4be7e29d257aae34/impl/shrincs.py" \
+            -o "$RUNNER_TEMP/shrincs.py"
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/bitcoin/bips/880dfabfb7a50ed905bbbdebfbd82330d74f616e/bip-scoped-authorization-delegation/delegation.py" \
+            -o "$RUNNER_TEMP/delegation.py"
+          # Cross-verify freshly generated fixtures & receipt
+          python3 research/qpvm-sad-07/cross_verify_sad07.py \
+            --fixtures "$RUNNER_TEMP/sad07-receipts/qpvm-sad-07-sad-fixtures.json" \
+            --receipt "$RUNNER_TEMP/sad07-receipts/qpvm-sad-07-withholding-comparison.json" \
+            --shrincs-py "$RUNNER_TEMP/shrincs.py" \
+            --delegation-py "$RUNNER_TEMP/delegation.py" \
+            --bitcoin-tx "$RUNNER_TEMP/bitcoin/bin/bitcoin-tx"
+          # Cross-verify committed fixtures & receipt in receipts/
+          python3 research/qpvm-sad-07/cross_verify_sad07.py \
+            --fixtures receipts/qpvm-sad-07-sad-fixtures.json \
+            --receipt receipts/qpvm-sad-07-withholding-comparison.json \
+            --shrincs-py "$RUNNER_TEMP/shrincs.py" \
+            --delegation-py "$RUNNER_TEMP/delegation.py" \
+            --bitcoin-tx "$RUNNER_TEMP/bitcoin/bin/bitcoin-tx"

@@ -1,0 +1,22 @@
+[package]
+name = "qpvm-sad-withholding-da"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.90"
+description = "QPVM-SAD-07: Head-to-head live regtest comparison of complete Bitcoin-anchored witness proof publication (Scheme A) vs explicit 3-of-5 bonded PQ quorum DA with accountable challenge/fallback recovery (Scheme B) under permanent withholding attacks, including verifiable inference receipt scaling"
+publish = false
+
+[dependencies]
+qpvm-sad = { path = "../../qpvm-sad-01/rust" }
+qpvm-sad-wallet = { path = "../../qpvm-sad-02/rust" }
+qpvm-sad-integrated-whir = { path = "../../qpvm-sad-04/rust" }
+qpvm-sad-availability = { path = "../../qpvm-sad-05/rust" }
+qpvm-sad-deterministic-da = { path = "../../qpvm-sad-06/rust" }
+tradelayer-core = { git = "https://github.com/patrickdugan/TradeLayer-Rust", rev = "8e179c7c463680baa2ee1cd612de5a43075d2b4b" }
+
+[profile.release]
+opt-level = 3
+
+# Keep SHRINCS/SLH-DSA at opt-level=3 while avoiding single-crate LLVM codegen slowdown in tradelayer-core.
+[profile.release.package.tradelayer-core]
+opt-level = 0
