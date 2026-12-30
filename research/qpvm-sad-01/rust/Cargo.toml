@@ -1,0 +1,12 @@
+[package]
+name = "qpvm-sad"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "QPVM-SAD-01: Independent Scoped P2MR Authorization Delegation (BIP draft #2435 / BIP 360) resolver, FIPS 205 SLH-DSA, OTS lifecycle, and batch settlement simulator"
+
+[dependencies]
+
+[profile.release]
+overflow-checks = true
+opt-level = 3
