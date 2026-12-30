@@ -1,0 +1,83 @@
+name: QPVM-SAD-05 Proof Availability & Live Regtest TradeLayer Node Recovery
+on:
+  pull_request:
+    paths:
+      - 'Lean/ProofAvailabilityRecovery.lean'
+      - 'research/qpvm-sad-05/**'
+      - 'docs/QPVM-SAD-05.md'
+      - 'receipts/qpvm-sad-05-*.json'
+      - '.github/workflows/qpvm-sad-05.yml'
+  push:
+    branches:
+      - 'research/qpvm-sad-05'
+permissions:
+  contents: read
+jobs:
+  lean-sad-05:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install pinned Lean 4.19.0
+        run: |
+          curl --fail --location --retry 3 https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.19.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Verify Lean/ProofAvailabilityRecovery.lean (zero sorry/admit/axiom)
+        run: |
+          lean --version
+          if grep -nE '(^|[[:space:]])(sorry|admit|axiom)[[:space:]]' Lean/ProofAvailabilityRecovery.lean; then exit 1; fi
+          lean Lean/ProofAvailabilityRecovery.lean
+
+  live-regtest-node-availability-sad-05:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install Bitcoin Core v28.1 (bitcoind + bitcoin-tx)
+        run: |
+          mkdir -p "$RUNNER_TEMP/bitcoin"
+          curl --fail --location --retry 3 \
+            "https://bitcoincore.org/bin/bitcoin-core-28.1/bitcoin-28.1-x86_64-linux-gnu.tar.gz" \
+            | tar -xz --strip-components=1 -C "$RUNNER_TEMP/bitcoin"
+          echo "$RUNNER_TEMP/bitcoin/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/bitcoin/bin/bitcoind" -version | head -n 2
+      - name: Build pinned real tl-whir-slot01 binary (worldfnd/whir)
+        working-directory: research/qpvm-sad-04/tl-whir-slot01
+        run: |
+          rustc --version
+          cargo build --release --locked
+      - name: Build unmodified pinned TradeLayer-Rust tradelayer-slot01 node CLI
+        run: |
+          git clone https://github.com/patrickdugan/TradeLayer-Rust "$RUNNER_TEMP/TradeLayer-Rust"
+          git -C "$RUNNER_TEMP/TradeLayer-Rust" checkout 8e179c7c463680baa2ee1cd612de5a43075d2b4b
+          cargo build --manifest-path "$RUNNER_TEMP/TradeLayer-Rust/Cargo.toml" --bin tradelayer-slot01
+      - name: Run Clippy, live 4-node regtest availability/reorg suite, and cross-verification
+        run: |
+          export TL_WHIR_SLOT01_BIN="$PWD/research/qpvm-sad-04/tl-whir-slot01/target/release/tl-whir-slot01"
+          export TL_SLOT01_NODE_BIN="$RUNNER_TEMP/TradeLayer-Rust/target/debug/tradelayer-slot01"
+          export BITCOIND_BIN="$RUNNER_TEMP/bitcoin/bin/bitcoind"
+          (
+            cd research/qpvm-sad-05/rust
+            cargo clippy --all-targets -- -D warnings
+            cargo test --release -- --nocapture
+            cargo run --release --bin qpvm_sad05_demo -- --receipts-dir "$RUNNER_TEMP/sad05-receipts"
+          )
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/SHRINCS/shrincs-bip/9a04e765197b8699ba694a9e4be7e29d257aae34/impl/shrincs.py" \
+            -o "$RUNNER_TEMP/shrincs.py"
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/bitcoin/bips/880dfabfb7a50ed905bbbdebfbd82330d74f616e/bip-scoped-authorization-delegation/delegation.py" \
+            -o "$RUNNER_TEMP/delegation.py"
+          # Cross-verify freshly generated fixtures & receipt
+          python3 research/qpvm-sad-05/cross_verify_sad05.py \
+            --fixtures "$RUNNER_TEMP/sad05-receipts/qpvm-sad-05-sad-fixtures.json" \
+            --receipt "$RUNNER_TEMP/sad05-receipts/qpvm-sad-05-proof-availability-recovery.json" \
+            --shrincs-py "$RUNNER_TEMP/shrincs.py" \
+            --delegation-py "$RUNNER_TEMP/delegation.py" \
+            --bitcoin-tx "$RUNNER_TEMP/bitcoin/bin/bitcoin-tx"
+          # Cross-verify committed fixtures & receipt in receipts/
+          python3 research/qpvm-sad-05/cross_verify_sad05.py \
+            --fixtures receipts/qpvm-sad-05-sad-fixtures.json \
+            --receipt receipts/qpvm-sad-05-proof-availability-recovery.json \
+            --shrincs-py "$RUNNER_TEMP/shrincs.py" \
+            --delegation-py "$RUNNER_TEMP/delegation.py" \
+            --bitcoin-tx "$RUNNER_TEMP/bitcoin/bin/bitcoin-tx"

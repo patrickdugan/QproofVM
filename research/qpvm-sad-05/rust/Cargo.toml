@@ -1,0 +1,20 @@
+[package]
+name = "qpvm-sad-availability"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.90"
+description = "QPVM-SAD-05: Slot 0x01 proof availability, delayed/missing/corrupt sidecar recovery, multi-node restarts, and live regtest reorg replay through the actual TradeLayer-Rust node CLI (tradelayer-slot01) + real tl-whir-slot01 + proposed SAD wallet"
+publish = false
+
+[dependencies]
+qpvm-sad = { path = "../../qpvm-sad-01/rust" }
+qpvm-sad-wallet = { path = "../../qpvm-sad-02/rust" }
+qpvm-sad-integrated-whir = { path = "../../qpvm-sad-04/rust" }
+tradelayer-core = { git = "https://github.com/patrickdugan/TradeLayer-Rust", rev = "8e179c7c463680baa2ee1cd612de5a43075d2b4b" }
+
+[profile.release]
+opt-level = 3
+
+# Keep SHRINCS/SLH-DSA at opt-level=3 while avoiding single-crate LLVM codegen slowdown in tradelayer-core.
+[profile.release.package.tradelayer-core]
+opt-level = 0
